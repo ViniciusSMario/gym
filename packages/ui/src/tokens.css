@@ -1,0 +1,305 @@
+:root {
+  /* Tipografia */
+  /* Família Barlow (SIL OFL 1.1): cara de placa de academia, em três larguras (ADR-020) */
+  --shapeiro-font-display: 'Barlow Semi Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --shapeiro-font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Números grandes: condensada e forte, com cara de placar */
+  --shapeiro-font-numeric: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
+
+  /* Superfícies em camadas calmas (herança direta do Rito) */
+  --shapeiro-paper: #f5f5f3;
+  --shapeiro-tray: #ebebe8;
+  --shapeiro-card: #ffffff;
+  --shapeiro-field: #f4f3f0;
+  --shapeiro-hover: #f2f1ee;
+  --shapeiro-sidebar: #fafaf8;
+  /* Barra lateral em grafite, como o ícone do app (ADR-020) */
+  --shapeiro-rail: #18191d;
+  --shapeiro-rail-ink: #f4f2ee;
+  --shapeiro-rail-muted: rgba(244, 242, 238, 0.56);
+  --shapeiro-rail-hover: rgba(255, 255, 255, 0.06);
+  --shapeiro-rail-line: rgba(255, 255, 255, 0.08);
+  --shapeiro-rail-active: rgba(235, 109, 78, 0.16);
+
+  /* Tinta e divisores */
+  --shapeiro-ink: #16181d;
+  --shapeiro-ink-soft: #454954;
+  --shapeiro-ink-muted: #666a72;
+  --shapeiro-border: rgba(22, 24, 29, 0.08);
+  --shapeiro-border-strong: rgba(22, 24, 29, 0.16);
+  --shapeiro-track: rgba(22, 24, 29, 0.11);
+
+  /* Cartão escuro único de foco */
+  --shapeiro-focus-start: #181a20;
+  --shapeiro-focus-end: #242730;
+  --shapeiro-focus-ink: #f5f5f3;
+  --shapeiro-focus-muted: rgba(245, 245, 243, 0.68);
+  --shapeiro-focus-border: rgba(255, 255, 255, 0.12);
+  --shapeiro-focus-chip: rgba(255, 255, 255, 0.09);
+
+  /* Semântica contida e White Label */
+  --shapeiro-accent: #d95838;
+  --shapeiro-accent-bg: rgba(217, 88, 56, 0.11);
+  --shapeiro-brand-primary: var(--shapeiro-accent);
+  --shapeiro-positive: #267d4c;
+  --shapeiro-positive-bg: rgba(38, 125, 76, 0.11);
+  --shapeiro-warning: #b97316;
+  --shapeiro-warning-bg: rgba(185, 115, 22, 0.12);
+  --shapeiro-pure-white: #ffffff;
+
+  /* Sombras na cor da tinta (sem vidro borrado) */
+  --shapeiro-shadow-card: 0 1px 0 rgba(22, 24, 29, 0.03), 0 12px 28px -24px rgba(22, 24, 29, 0.28);
+  --shapeiro-shadow-menu: 0 20px 44px -20px rgba(22, 24, 29, 0.32);
+  --shapeiro-shadow-active: 0 6px 16px -10px rgba(22, 24, 29, 0.35);
+  --shapeiro-overlay: rgba(16, 18, 22, 0.44);
+
+  /* Alternador de tema */
+  --shapeiro-switch-bg: #ffffff;
+  --shapeiro-switch-thumb: #16181d;
+  --shapeiro-switch-icon: #ffffff;
+  --shapeiro-switch-inactive: #666a72;
+
+  /* Raios estruturais */
+  --shapeiro-radius-tray: 28px;
+  --shapeiro-radius-card: 22px;
+  --shapeiro-radius-control: 14px;
+  --shapeiro-radius-pill: 9999px;
+  /* Séries de gráfico (validadas para daltonismo e contraste; ver ADR-018). Uma série só usa a marca. */
+  --shapeiro-series-1: #0e7499;
+  --shapeiro-series-2: #d95838;
+  /* Tons dos cartões: uma família quente na cor da marca (ADR-018).
+     grafite = o destaque da tela · marca = número principal · rosado = só dinheiro/prazo atrasado · areia = neutro */
+  --shapeiro-tint-dark: #1d1e22;
+  --shapeiro-tint-dark-ink: #f6f4f0;
+  --shapeiro-tint-dark-muted: rgba(246, 244, 240, 0.66);
+  --shapeiro-tint-brand: #fde4d6;
+  --shapeiro-tint-brand-ink: #8a3518;
+  --shapeiro-tint-rose: #fbe1dc;
+  --shapeiro-tint-rose-ink: #9b2f22;
+  --shapeiro-tint-sand: #efede9;
+  --shapeiro-tint-sand-ink: #55514a;
+}
+
+html.tema-escuro,
+[data-theme='dark'],
+.dark {
+  --shapeiro-paper: #0b0d12;
+  --shapeiro-tray: #13161c;
+  --shapeiro-card: #1b1f27;
+  --shapeiro-series-1: #45a8cc;
+  --shapeiro-series-2: #eb6d4e;
+  /* No escuro o cartão de destaque inverte: papel claro com tinta escura */
+  --shapeiro-tint-dark: #f1ede6;
+  --shapeiro-tint-dark-ink: #16181d;
+  --shapeiro-tint-dark-muted: rgba(22, 24, 29, 0.64);
+  --shapeiro-tint-brand: #3a2419;
+  --shapeiro-tint-brand-ink: #f6ad8c;
+  --shapeiro-tint-rose: #3b201e;
+  --shapeiro-tint-rose-ink: #f29d8f;
+  --shapeiro-tint-sand: #22262d;
+  --shapeiro-tint-sand-ink: #c6c3bc;
+  --shapeiro-field: #232833;
+  --shapeiro-hover: #252b37;
+  --shapeiro-sidebar: #11141a;
+  --shapeiro-rail: #121418;
+  --shapeiro-rail-line: rgba(255, 255, 255, 0.07);
+
+  --shapeiro-ink: #f1efeb;
+  --shapeiro-ink-soft: #c7cbd3;
+  --shapeiro-ink-muted: #9ba1ac;
+  --shapeiro-border: rgba(255, 255, 255, 0.08);
+  --shapeiro-border-strong: rgba(255, 255, 255, 0.16);
+  --shapeiro-track: rgba(255, 255, 255, 0.12);
+
+  --shapeiro-focus-start: #222631;
+  --shapeiro-focus-end: #151820;
+  --shapeiro-focus-ink: #f5f5f3;
+  --shapeiro-focus-muted: rgba(245, 245, 243, 0.68);
+  --shapeiro-focus-border: rgba(255, 255, 255, 0.12);
+  --shapeiro-focus-chip: rgba(255, 255, 255, 0.08);
+
+  --shapeiro-accent: #eb6d4e;
+  --shapeiro-accent-bg: rgba(235, 109, 78, 0.16);
+  --shapeiro-brand-primary: var(--shapeiro-accent);
+  --shapeiro-positive: #47b575;
+  --shapeiro-positive-bg: rgba(71, 181, 117, 0.15);
+  --shapeiro-warning: #e09b3e;
+  --shapeiro-warning-bg: rgba(224, 155, 62, 0.16);
+
+  --shapeiro-shadow-card: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --shapeiro-shadow-menu: 0 24px 54px -18px rgba(0, 0, 0, 0.65);
+  --shapeiro-shadow-active: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+  --shapeiro-overlay: rgba(5, 7, 10, 0.68);
+
+  --shapeiro-switch-bg: #1b1f27;
+  --shapeiro-switch-thumb: #f1efeb;
+  --shapeiro-switch-icon: #16181d;
+  --shapeiro-switch-inactive: #9ba1ac;
+}
+
+/* Troca instantânea de tema sem arrasto entre superfícies */
+html.sem-transicao *,
+html.sem-transicao *::before,
+html.sem-transicao *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@keyframes shapeiro-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shapeiro-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Movimento (ADR-022): curvas fortes de saída; nada parte do zero (escala mínima 0.96). */
+:root {
+  --shapeiro-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shapeiro-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes shapeiro-page {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shapeiro-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shapeiro-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shapeiro-bubble {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shapeiro-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes shapeiro-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.shapeiro-anim-fade {
+  animation: shapeiro-fade 150ms ease;
+}
+
+.shapeiro-anim-drawer {
+  animation: shapeiro-slide-in 280ms var(--shapeiro-ease-drawer);
+}
+
+/* Troca de página: quase imperceptível, só na entrada (acontece dezenas de vezes por dia). */
+.shapeiro-anim-page {
+  animation: shapeiro-page 180ms var(--shapeiro-ease-out) backwards;
+}
+
+/* Aviso, alerta ou resultado que acabou de aparecer. */
+.shapeiro-anim-rise {
+  animation: shapeiro-rise 220ms var(--shapeiro-ease-out) backwards;
+}
+
+/* Confirmação de algo registrado (check-in, matrícula) e diálogos. */
+.shapeiro-anim-pop {
+  animation: shapeiro-pop 200ms var(--shapeiro-ease-out) backwards;
+}
+
+/* Mensagem nova no chat, crescendo do lado de quem escreveu. */
+.shapeiro-chat-in,
+.shapeiro-chat-in-mine {
+  animation: shapeiro-bubble 200ms var(--shapeiro-ease-out) backwards;
+  transform-origin: bottom left;
+}
+.shapeiro-chat-in-mine {
+  transform-origin: bottom right;
+}
+
+/* Traço que se desenha (check da matrícula feita). Use pathLength="1" no SVG. */
+.shapeiro-anim-draw {
+  stroke-dasharray: 1;
+  animation: shapeiro-draw 360ms var(--shapeiro-ease-out) 120ms backwards;
+}
+
+/* Entrada no sistema: os blocos do início chegam em sequência (uma vez por login). */
+.shapeiro-stagger > * {
+  animation: shapeiro-rise 320ms var(--shapeiro-ease-out) backwards;
+}
+.shapeiro-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.shapeiro-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.shapeiro-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.shapeiro-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.shapeiro-stagger > *:nth-child(n + 6) { animation-delay: 240ms; }
+
+/* Duas fotos do exercício alternando com corte seco, como um GIF (início e fim do movimento). */
+@keyframes shapeiro-frame-swap {
+  0%, 49.9% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+.shapeiro-anim-frames {
+  animation: shapeiro-frame-swap 1.8s linear infinite;
+}
+
+@keyframes shapeiro-spin {
+  to { transform: rotate(360deg); }
+}
+
+.shapeiro-anim-spin {
+  animation: shapeiro-spin 700ms linear infinite;
+}
+
+.shapeiro-anim-skeleton {
+  animation: shapeiro-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Movimento reduzido = mais suave, não zero: o que confirma uma ação vira só um fade curto, sem deslocamento. */
+@media (prefers-reduced-motion: reduce) {
+  .shapeiro-anim-page,
+  .shapeiro-anim-rise,
+  .shapeiro-anim-pop,
+  .shapeiro-chat-in,
+  .shapeiro-chat-in-mine,
+  .shapeiro-stagger > *,
+  .shapeiro-anim-drawer {
+    animation-name: shapeiro-fade !important;
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+  }
+  .shapeiro-anim-draw {
+    animation: none !important;
+    stroke-dasharray: none;
+  }
+}

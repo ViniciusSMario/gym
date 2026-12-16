@@ -1,0 +1,90 @@
+/** Textos da catraca e do WhatsApp. */
+export const turnstilePtBR = {
+  title: 'Catracas',
+  tabs: { checkin: 'Entrada', devices: 'Catracas' },
+  add: 'Nova catraca',
+  emptyTitle: 'Nenhuma catraca ligada',
+  emptyDescription: 'Com a catraca, o aluno passa com rosto, cartão ou QR do app e o check-in entra sozinho.',
+  state: { online: 'Funcionando', device: 'Catraca não responde', bridge: 'Computador da ponte fora do ar', never: 'Falta ligar', off: 'Desligada' },
+  lastSeen: 'Último sinal: {when}',
+  people: '{count} {count|pessoa com rosto ou cartão|pessoas com rosto ou cartão}',
+  kind: { CONTROL_ID: 'Control iD', RELAY: 'Outra marca, com relé de rede', SIMULATOR: 'Simulador' },
+  kindHint: {
+    CONTROL_ID: 'iDBlock, iDFace e iDFlex. Rosto, digital, cartão e QR do app.',
+    RELAY: 'Topdata, Henry, Toletus e outras com entrada de botoeira. QR do app e cartão, lidos no computador da recepção.',
+    SIMULATOR: 'Para treinar a equipe antes de a catraca chegar. Não abre nada.',
+  },
+  form: { createTitle: 'Nova catraca', editTitle: 'Editar catraca', name: 'Nome', namePlaceholder: 'Entrada principal', kind: 'Qual é a catraca', side: 'Sentido de quem entra', clockwise: 'Horário', anticlockwise: 'Anti-horário', enabled: 'Catraca em uso', save: 'Salvar', create: 'Criar e gerar código' },
+  pairing: {
+    title: 'Ligar {name}', code: 'Código de ligação', codeHint: 'Aparece só agora. Se perder, gere outro.', copy: 'Copiar código', copied: 'Copiado',
+    steps: [
+      'Baixe a ponte no computador da recepção, na mesma rede da catraca.',
+      'Descompacte e abra o arquivo iniciar-catraca.',
+      'Na página que abrir, cole o código e informe o IP da catraca.',
+    ],
+    download: 'Baixar a ponte', waiting: 'Esperando a ponte se conectar…', connected: 'Conectada. Pode fechar.', done: 'Fechar',
+  },
+  actions: { edit: 'Editar', pairing: 'Gerar outro código', remove: 'Apagar' },
+  renewTitle: 'Gerar outro código?', renewText: 'O código atual para de valer na hora e a catraca fica sem o sistema até você colar o novo na ponte.', renewConfirm: 'Gerar código',
+  removeTitle: 'Apagar {name}?', removeText: 'A ponte desta catraca para de funcionar. O histórico de entradas continua.', removeConfirm: 'Apagar catraca',
+  saved: 'Catraca atualizada.', removed: 'Catraca apagada.',
+  feed: {
+    title: 'Agora na catraca', empty: 'Ninguém passou ainda.', unknown: 'Não identificado', offline: 'sem internet',
+    entered: 'Entrou', allowed: 'Liberado', gaveUp: 'Desistiu', denied: 'Barrado', attention: 'Na tolerância',
+    method: { FACE: 'rosto', FINGER: 'digital', CARD: 'cartão', QR: 'QR do app', DESK: 'liberado na recepção', OTHER: 'catraca' },
+  },
+  release: {
+    open: 'Liberar visitante', title: 'Liberar uma passagem', reason: 'Quem é', name: 'Nome', phone: 'WhatsApp', phoneHint: 'Com o número, a visita entra no funil para vocês chamarem depois.',
+    reasons: { VISITOR: 'Veio conhecer a academia', DELIVERY: 'Entrega ou serviço', HELP: 'Aluno com dificuldade na catraca', OTHER: 'Outro' },
+    device: 'Catraca', submit: 'Liberar agora', waiting: 'Abrindo…', done: 'Liberada. Pode passar.', failed: 'Não abriu: {error}', expired: 'A catraca não respondeu a tempo.',
+  },
+  desk: { released: '{name} aberta.', failed: '{name} não respondeu. Abra na chave ou na botoeira.' },
+  credentials: {
+    title: 'Acesso na catraca', face: 'Rosto', card: 'Cartão ou chaveiro', none: 'Não cadastrado', since: 'Cadastrado em {date}', noDevice: 'Nenhuma catraca com cadastro por aqui está no ar.',
+    enrollFace: 'Cadastrar rosto', redoFace: 'Refazer rosto', enrollCard: 'Cadastrar cartão', redoCard: 'Trocar cartão', remove: 'Apagar rosto e cartão',
+    consent: 'A pessoa autorizou usar o rosto para entrar na academia. O rosto fica só na catraca e é apagado quando ela sair.',
+    faceTitle: 'Cadastrar rosto', cardTitle: 'Cadastrar cartão', start: 'Começar', device: 'Em qual catraca',
+    waitingFace: 'Peça para olhar para a câmera da catraca…', waitingCard: 'Peça para encostar o cartão na catraca…', done: 'Pronto, já pode passar.', expired: 'O tempo acabou. Tente de novo.', again: 'Tentar de novo',
+    typed: 'Ou passe no leitor USB / digite o número', saveCard: 'Salvar cartão', removeTitle: 'Apagar rosto e cartão?', removeText: 'A pessoa deixa de passar com rosto ou cartão. O QR do app continua.', removed: 'Rosto e cartão apagados.', cardSaved: 'Cartão salvo.',
+  },
+} as const;
+
+export const crmPtBR = {
+  title: 'WhatsApp',
+  tabs: { inbox: 'Conversas', funnel: 'Funil', automations: 'Avisos', connection: 'Conexão' },
+  stage: { NEW: 'Chegou agora', TALKING: 'Conversando', TRIAL: 'Aula marcada', VISITED: 'Veio conhecer', WON: 'Matriculou', LOST: 'Não fechou' },
+  source: { WHATSAPP: 'WhatsApp', WALK_IN: 'Passou na academia', REFERRAL: 'Indicação', INSTAGRAM: 'Instagram', OTHER: 'Outro' },
+  offline: { text: 'O WhatsApp da academia está desconectado. Nada chega nem sai.', action: 'Conectar', ask: 'Peça ao dono para conectar.' },
+  simulated: 'Modo de teste: nenhuma mensagem sai de verdade.',
+  inbox: {
+    search: 'Nome ou telefone', filters: { open: 'Abertas', unread: 'Não lidas', mine: 'Minhas', done: 'Concluídas' },
+    empty: { open: 'Nenhuma conversa aberta.', unread: 'Tudo respondido.', mine: 'Você não assumiu nenhuma conversa.', done: 'Nenhuma conversa concluída.', search: 'Nada encontrado.' },
+    pickTitle: 'Escolha uma conversa', pickDescription: 'A ficha do aluno aparece do lado enquanto você responde.', you: 'Você: ', back: 'Conversas', more: 'Há mais conversas. Use a busca.',
+    placeholder: 'Mensagem', notePlaceholder: 'Anotação só para a equipe', send: 'Enviar', saveNote: 'Anotar', note: 'Anotação', noteTag: 'Só a equipe vê', attach: 'Anexar foto ou PDF', quick: 'Respostas prontas',
+    older: 'Ver mensagens antigas', automatic: 'Aviso automático', failed: 'Não enviada', retry: 'Tentar de novo', today: 'Hoje', yesterday: 'Ontem',
+    status: { PENDING: 'Enviando', SENT: 'Enviada', DELIVERED: 'Entregue', READ: 'Lida', FAILED: 'Não enviada' },
+    done: 'Concluir', reopen: 'Reabrir', media: { image: 'Foto', audio: 'Áudio', video: 'Vídeo', document: 'Abrir documento', missing: 'Arquivo não baixado. Veja no celular.' },
+    removeFile: 'Tirar anexo', noMessages: 'Nenhuma mensagem ainda.',
+  },
+  quick: { title: 'Respostas prontas', empty: 'Salve o que você repete todo dia: preços, horários, endereço.', add: 'Nova resposta', name: 'Nome', namePlaceholder: 'Tabela de preços', body: 'Mensagem', save: 'Salvar', edit: 'Editar', remove: 'Apagar', use: 'Usar' },
+  context: {
+    title: 'Quem é', member: 'Ficha do aluno', sell: 'Vender plano', plan: 'Plano', due: 'Vence', lastVisit: 'Última visita', never: 'Nunca veio', charges: 'Em aberto', noCharges: 'Nada em aberto', receive: 'Receber',
+    assigned: 'Quem cuida', nobody: 'Ninguém', optedOut: 'Pediu para não receber avisos', optIn: 'Voltar a enviar avisos', lead: 'Interessado', enroll: 'Matricular', openLead: 'Abrir no funil', stranger: 'Este número não é de nenhum aluno.', addLead: 'Colocar no funil',
+  },
+  funnel: {
+    add: 'Novo interessado', month: 'Neste mês', arrived: 'chegaram', won: 'matricularam', lost: 'não fecharam', rate: 'de conversão', empty: 'Ninguém aqui', stale: 'parado há {count} {count|dia|dias}', trialAt: 'Aula {when}', chat: 'Conversar', enroll: 'Matricular', details: 'Abrir', next: 'Mover para {stage}',
+    form: { createTitle: 'Novo interessado', name: 'Nome', phone: 'WhatsApp', source: 'De onde veio', interest: 'O que procura', interestPlaceholder: 'Musculação à noite', notes: 'Anotações', trialAt: 'Aula experimental', assigned: 'Quem cuida', stage: 'Etapa', lostReason: 'Por que não fechou', save: 'Salvar', create: 'Adicionar', remove: 'Apagar', removeTitle: 'Apagar {name} do funil?', removeText: 'A conversa no WhatsApp continua.', wonHint: 'Vira "Matriculou" sozinho quando o plano é vendido.' },
+    saved: 'Interessado salvo.', removed: 'Interessado apagado.',
+  },
+  automations: {
+    today: 'Enviados hoje: {count} de {limit}', hours: 'Saem de segunda a sábado, das {from}h às {to}h, um por vez.', sent: '{count} em 30 dias', edit: 'Editar mensagem', days: 'Dias', message: 'Mensagem', variables: 'Toque para inserir', save: 'Salvar', turnOn: 'Ligar aviso',
+    previewTitle: 'Quem recebe se ligar agora', previewNone: 'Hoje ninguém receberia.', previewCount: '{count} {count|pessoa recebe|pessoas recebem} hoje', withoutPhone: '{count} sem telefone', saved: 'Aviso atualizado.', example: 'Como chega', onlyOwner: 'Só o dono liga e edita os avisos.',
+    optOut: 'O primeiro aviso de cada pessoa termina com "Para não receber mais avisos, responda PARAR." Quem responde PARAR sai da lista.',
+  },
+  connection: {
+    off: 'WhatsApp desconectado', offHint: 'Use o número da academia. O celular continua funcionando normalmente.', connect: 'Conectar número', connecting: 'Preparando o QR Code…', qrTitle: 'Leia com o celular da academia',
+    steps: ['Abra o WhatsApp no celular da academia.', 'Toque em Aparelhos conectados e em Conectar um aparelho.', 'Aponte a câmera para este código.'], qrAlt: 'QR Code para conectar o WhatsApp', connected: 'Conectado', since: 'Desde {date}',
+    disconnect: 'Desconectar', disconnectTitle: 'Desconectar o WhatsApp?', disconnectText: 'As conversas guardadas continuam aqui, mas nada chega nem sai até conectar de novo.', onlyOwner: 'Só o dono conecta o número da academia.',
+    careTitle: 'Para não perder o número', care: ['Esta ligação funciona como o WhatsApp Web e não é a API oficial da Meta. Disparo em massa pode bloquear o número.', 'Prefira um número que a academia já usa há meses com os alunos.', 'O sistema não tem disparo em massa e limita os avisos por dia.'],
+  },
+} as const;

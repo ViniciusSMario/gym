@@ -1,0 +1,18 @@
+# Com um domínio (ex.: academia.exemplo.com.br) o Caddy tira o certificado HTTPS sozinho.
+# Na rede local sem domínio, use SHAPEIRO_SITE=:80 (veja INSTALAR.md).
+{$SHAPEIRO_SITE} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

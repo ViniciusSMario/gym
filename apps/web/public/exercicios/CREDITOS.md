@@ -1,0 +1,328 @@
+# Créditos das imagens e vídeos de exercícios
+
+Dados e mídias vindos do [wger](https://wger.de), um projeto livre de treino. Cada arquivo mantém a licença original (CC-BY-SA 3.0/4.0, CC-BY 4.0 ou CC0) e os autores listados abaixo. As mídias foram reduzidas e convertidas (WebP/MP4 sem som, até 8 s); por serem obras derivadas de material CC-BY-SA, continuam sob a mesma licença. Os nomes em português são tradução revisada pelo projeto Shapeiro.
+
+- **Abdominal canivete com medicine ball** (Medicine ball booklet crunch) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/976/view/
+- **Abdominal com carga** (Weighted Crunch) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1648/view/
+- **Abdominal com cotovelo ao joelho** (Sit Up Elbow Thrust) — dados: Moffi; mídia: sem mídia. Fonte: https://wger.de/exercise/1479/view/
+- **Abdominal grupado sentado** (Seated Knee Tuck) — dados: utkb; mídia: sem mídia. Fonte: https://wger.de/exercise/1105/view/
+- **Abdominal no banco declinado** (Negative Crunches) — dados: wger.de; mídia: 427-1.webp: Colaboradores do wger (CC-BY-SA-3.0); 427-2.webp: Colaboradores do wger (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/427/view/
+- **Abdominal no banco inclinado** (Incline Crunches) — dados: wger.de; mídia: 171-1.webp: Everkinetic (CC-BY-SA-3.0); 171-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/171/view/
+- **Abdominal oblíquo** (Side Crunch) — dados: kwrindy; mídia: 576-1.webp: Everkinetic (CC-BY-SA-3.0); 576-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/576/view/
+- **Abdominal reto** (Crunches) — dados: wger.de; mídia: 167-1.webp: Colaboradores do wger (CC-BY-SA-3.0); 167-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/167/view/
+- **Abdominal russo (russian twist)** (Russian Twist) — dados: lion; mídia: sem mídia. Fonte: https://wger.de/exercise/1193/view/
+- **Afundo búlgaro no smith** (Smith Machine Split Squat) — dados: workout@rooven.anonaddy.me; mídia: 1593.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1593/view/
+- **Afundo caminhando com barra** (Barbell Lunges Walking) — dados: Colaboradores do wger; mídia: 802.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/802/view/
+- **Afundo caminhando com halteres** (Dumbbell Lunges Walking) — dados: wger.de; mídia: 206-1.webp: Everkinetic (CC-BY-SA-3.0); 206-2.webp: Everkinetic (CC-BY-SA-3.0); 206.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/206/view/
+- **Afundo com barra** (Barbell Lunges Standing) — dados: Mikko Ruohola; mídia: 46.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/46/view/
+- **Afundo com halteres** (Dumbbell Lunges Standing) — dados: wger.de; mídia: 205.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/205/view/
+- **Afundo lateral deslizando** (Sliding Lateral Lunge) — dados: RiccaBaro; mídia: sem mídia. Fonte: https://wger.de/exercise/1604/view/
+- **Afundo para trás** (Reverse lunges) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/999/view/
+- **Afundo para trás com barra** (Barbell Step Back Lunge) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1830/view/
+- **Afundo para trás com halteres** (Dumbbell Rear Lunge) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1651/view/
+- **Afundo unilateral com kettlebell** (Single-Leg Lunge with Kettlebell:) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1734/view/
+- **Agachamento V reverso na máquina** (Reverse V-Squat) — dados: aboksz; mídia: sem mídia. Fonte: https://wger.de/exercise/2620/view/
+- **Agachamento búlgaro** (Bulgarian split squats left) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/988/view/
+- **Agachamento búlgaro com halteres** (Bulgarian Squat with Dumbbells) — dados: AlucardEvil40; mídia: 1706.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1706/view/
+- **Agachamento frontal com barra** (Front Squats) — dados: sistab2; mídia: 257-1.webp: Everkinetic (CC-BY-SA-3.0); 257-2.webp: Everkinetic (CC-BY-SA-3.0); 257.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/257/view/
+- **Agachamento frontal com halteres** (Dumbbell Front Squat) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1640/view/
+- **Agachamento goblet com halter** (Dumbbell Goblet Squat) — dados: ataraxie67; mídia: sem mídia. Fonte: https://wger.de/exercise/203/view/
+- **Agachamento hack na máquina** (Hack Squats) — dados: hpmbala@gmail.com; mídia: 1414.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1414/view/
+- **Agachamento isométrico** (Isometric Squat to Failure) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1733/view/
+- **Agachamento lateral com halter** (Dumbbell Side Squat) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1653/view/
+- **Agachamento lento** (Slow Squat) — dados: Anon#2; mídia: sem mídia. Fonte: https://wger.de/exercise/1963/view/
+- **Agachamento livre com barra** (Squats) — dados: wger.de; mídia: 615.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/615/view/
+- **Agachamento no caixote** (Box squat) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/977/view/
+- **Agachamento no hack** (Leg Press on Hackenschmidt Machine) — dados: wger.de; mídia: 375-1.webp: Everkinetic (CC-BY-SA-3.0); 375-2.webp: Everkinetic (CC-BY-SA-3.0); 375.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/375/view/
+- **Agachamento no smith** (Squats on Multipress) — dados: wger.de; mídia: 341.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/341/view/
+- **Agachamento no smith (pés à frente)** (Smith machine squat) — dados: Tierrasverdes; mídia: 1747.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1747/view/
+- **Agachamento pistol (unilateral)** (Pistol Squat) — dados: minifigmaster125; mídia: sem mídia. Fonte: https://wger.de/exercise/456/view/
+- **Agachamento profundo com barra** (Barbell Full Squat) — dados: fabrice; mídia: sem mídia. Fonte: https://wger.de/exercise/1801/view/
+- **Agachamento pêndulo** (Pendular hack) — dados: polloperro; mídia: sem mídia. Fonte: https://wger.de/exercise/1521/view/
+- **Alongamento de bíceps em pé** (Standing biceps stretch left) — dados: Lynn_McIntyre; mídia: sem mídia. Fonte: https://wger.de/exercise/1232/view/
+- **Alongamento de flexores do quadril** (Hip Flexor Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1867/view/
+- **Alongamento de panturrilha apoiado** (Supported Calf Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1876/view/
+- **Alongamento de panturrilha em pé** (Standing Calf Stretch) — dados: erikocobra; mídia: sem mídia. Fonte: https://wger.de/exercise/1239/view/
+- **Alongamento de panturrilha sentado** (Sitting Calf Stretch (Dorsiflexion)) — dados: erikocobra; mídia: sem mídia. Fonte: https://wger.de/exercise/1274/view/
+- **Alongamento de posterior com elástico** (Lying Hamstring Stretch with Band) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1870/view/
+- **Alongamento de quadríceps** (Quadriceps Stretch) — dados: tobias08; mídia: sem mídia. Fonte: https://wger.de/exercise/2687/view/
+- **Alongamento de rotação externa do ombro** (External Rotation Stretch) — dados: Croak6728; mídia: sem mídia. Fonte: https://wger.de/exercise/1835/view/
+- **Alongamento de tornozelo com elástico** (Plantarflexion Stretch with Band) — dados: erikocobra; mídia: sem mídia. Fonte: https://wger.de/exercise/1275/view/
+- **Alongamento de tríceps** (Triceps stretch left) — dados: Lynn_McIntyre; mídia: sem mídia. Fonte: https://wger.de/exercise/1230/view/
+- **Alongamento do pombo** (Pigeon Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1872/view/
+- **Alongamento do trato iliotibial em pé** (Standing IT Band Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1875/view/
+- **Alongamento em avanço (corredor)** (Runners Lunge Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1874/view/
+- **Alongamento em figura 4 deitado** (Lying Figure Four Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1869/view/
+- **Alongamento joelho ao peito** (Knee to Chest Stretch) — dados: hpmbala@gmail.com; mídia: sem mídia. Fonte: https://wger.de/exercise/1452/view/
+- **Alongamento lateral de tronco** (Side stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1861/view/
+- **Arabesque unilateral** (Arabesque) — dados: cleen; mídia: sem mídia. Fonte: https://wger.de/exercise/1141/view/
+- **Aterrissagem unilateral controlada** (Single-Leg Soft-Landing Holds) — dados: aboksz; mídia: sem mídia. Fonte: https://wger.de/exercise/2619/view/
+- **Avanço (passada)** (Lunges) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/984/view/
+- **Avanço com rotação de tronco** (Lunge with Twist Stretch) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1868/view/
+- **Barra fixa com pegada neutra** (Neutral-grip pull-ups or TRX rows) — dados: 54str; mídia: sem mídia. Fonte: https://wger.de/exercise/1738/view/
+- **Barra fixa no graviton** (Pull Ups on Machine) — dados: wger.de; mídia: 477.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/477/view/
+- **Barra fixa pronada** (Pull-ups) — dados: wger.de; mídia: 475.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/475/view/
+- **Barra fixa supinada** (Chin Up) — dados: BFad07; mídia: 152-1.webp: Everkinetic (CC-BY-SA-3.0); 152-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/152/view/
+- **Bicicleta ergométrica** (Stationary bike cardio) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1618/view/
+- **Bird dog** (Bird Dog) — dados: Settebello; mídia: sem mídia. Fonte: https://wger.de/exercise/1572/view/
+- **Cadeira abdutora** (Machine Hip Abduction) — dados: Tierrasverdes; mídia: 1748.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1748/view/
+- **Cadeira adutora** (Seated Hip Adduction) — dados: flori; mídia: 12.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/12/view/
+- **Cadeira extensora** (Leg Extension) — dados: BFad07; mídia: sem mídia. Fonte: https://wger.de/exercise/369/view/
+- **Cadeira flexora** (Leg Curls (sitting)) — dados: wger.de; mídia: 366-1.webp: Everkinetic (CC-BY-SA-3.0); 366-2.webp: Everkinetic (CC-BY-SA-3.0); 366.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/366/view/
+- **Chute frontal para posterior de coxa** (Hamstring Kicks) — dados: captive0592; mídia: sem mídia. Fonte: https://wger.de/exercise/1387/view/
+- **Clean and press** (Clean and Press) — dados: nishant0712; mídia: sem mídia. Fonte: https://wger.de/exercise/1901/view/
+- **Clean and press com barra** (Barbell Clean and press) — dados: Rottekongen; mídia: sem mídia. Fonte: https://wger.de/exercise/1638/view/
+- **Coice de glúteo com elástico** (rubber band glute kickback) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1613/view/
+- **Coice de glúteo com halter** (Dumbbell donkey kick) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1616/view/
+- **Coice de glúteo em quatro apoios** (Kneeling kickbacks) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/990/view/
+- **Corrida chutando o glúteo** (Talons fesses) — dados: painDpice; mídia: sem mídia. Fonte: https://wger.de/exercise/1285/view/
+- **Crossover na polia** (Cable Cross-over) — dados: wger.de; mídia: 323-1.webp: Everkinetic (CC-BY-SA-3.0); 323-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/323/view/
+- **Crossover na polia baixa** (Low-Cable Cross-Over - NB) — dados: JackSparrow; mídia: sem mídia. Fonte: https://wger.de/exercise/1296/view/
+- **Crucifixo inclinado com halteres** (Incline Dumbbell Fly) — dados: tuckerm; mídia: sem mídia. Fonte: https://wger.de/exercise/308/view/
+- **Crucifixo inverso com halteres** (Rear Delt Raises) — dados: YYCfit; mídia: sem mídia. Fonte: https://wger.de/exercise/487/view/
+- **Crucifixo inverso na polia** (Cable Rear Delt Fly) — dados: cshep442; mídia: sem mídia. Fonte: https://wger.de/exercise/822/view/
+- **Crucifixo inverso no banco inclinado** (Incline Bench Reverse Fly) — dados: cshep442; mídia: sem mídia. Fonte: https://wger.de/exercise/828/view/
+- **Crucifixo na polia** (Fly With Cable) — dados: wger.de; mídia: 237-1.webp: Everkinetic (CC-BY-SA-3.0); 237-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/237/view/
+- **Crucifixo na polia baixa** (Low Pulley Cable Fly) — dados: FEFFO; mídia: 1270.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1270/view/
+- **Crucifixo na polia para peitoral inferior** (Cable Fly Lower Chest) — dados: daiben; mídia: 1691.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1691/view/
+- **Crucifixo na polia para peitoral superior** (Cable Fly Upper Chest) — dados: daiben; mídia: 1690.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1690/view/
+- **Crucifixo no TRX** (TRX/Rings Chest Fly) — dados: tuna2; mídia: sem mídia. Fonte: https://wger.de/exercise/2763/view/
+- **Crucifixo reto com halteres** (Fly With Dumbbells) — dados: wger.de; mídia: 238.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/238/view/
+- **Crucifixo sentado na polia** (Seated Cable chest fly) — dados: shushu; mídia: 1922.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1922/view/
+- **Círculos de quadril** (Hip Circles) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1862/view/
+- **Círculos de tornozelo** (Ankle Roll) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1864/view/
+- **Desenvolvimento com barra** (Shoulder Press, Barbell) — dados: wger.de; mídia: 566-1.webp: Everkinetic (CC-BY-SA-3.0); 566-2.webp: Everkinetic (CC-BY-SA-3.0); 566.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/566/view/
+- **Desenvolvimento com barra W** (Military Press mit SZ-Bar) — dados: mbozi1; mídia: sem mídia. Fonte: https://wger.de/exercise/418/view/
+- **Desenvolvimento com halteres** (Shoulder Press, Dumbbells) — dados: wger.de; mídia: 567-1.webp: Everkinetic (CC-BY-SA-3.0); 567-2.webp: Everkinetic (CC-BY-SA-3.0); 567.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/567/view/
+- **Desenvolvimento em pé com barra** (Overhead Barbell Press) — dados: nishant0712; mídia: sem mídia. Fonte: https://wger.de/exercise/1893/view/
+- **Desenvolvimento militar** (Overhead Press) — dados: Vazco; mídia: 687.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/687/view/
+- **Desenvolvimento na máquina** (Shoulder Press, on Machine) — dados: wger.de; mídia: 543-1.webp: wger.de (CC-BY-SA-3.0); 543-2.webp: wger.de (CC-BY-SA-3.0); 543.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/543/view/
+- **Desenvolvimento no smith** (Smith Press) — dados: novadani; mídia: sem mídia. Fonte: https://wger.de/exercise/916/view/
+- **Desenvolvimento unilateral com halter** (Single-arm dumbbell shoulder press) — dados: evtimovgeorg; mídia: sem mídia. Fonte: https://wger.de/exercise/1968/view/
+- **Devil press** (Devil’s Press) — dados: Settebello; mídia: sem mídia. Fonte: https://wger.de/exercise/1556/view/
+- **Elevação de joelhos** (Knee Raises) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/978/view/
+- **Elevação de joelhos na cadeira romana** (Captain's Chair Knee Raise) — dados: fen; mídia: sem mídia. Fonte: https://wger.de/exercise/2674/view/
+- **Elevação de ombros com halteres** (Shoulder Raise (Dumbbell)) — dados: Anastasious; mídia: sem mídia. Fonte: https://wger.de/exercise/1338/view/
+- **Elevação de panturrilha bilateral** (Double Leg Calf Raise) — dados: erikocobra; mídia: sem mídia. Fonte: https://wger.de/exercise/1243/view/
+- **Elevação de pernas deitado** (Leg Raises, Lying) — dados: wger.de; mídia: 377-1.webp: Everkinetic (CC-BY-SA-3.0); 377-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/377/view/
+- **Elevação de pernas na barra fixa** (Leg raises pull up bar) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/979/view/
+- **Elevação de pernas no banco declinado** (Decline Bench Leg Raise) — dados: nishant0712; mídia: sem mídia. Fonte: https://wger.de/exercise/1889/view/
+- **Elevação em Y no TRX** (TRX/Rings Y Raise) — dados: tuna2; mídia: sem mídia. Fonte: https://wger.de/exercise/2765/view/
+- **Elevação frontal com halteres** (Front Raises) — dados: Manu, wikipedia; mídia: 256.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/256/view/
+- **Elevação frontal na polia** (Front Raise (Cable)) — dados: barry; mídia: 1731.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1731/view/
+- **Elevação frontal na polia com barra** (Cable Front Raise with a small bar) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1745/view/
+- **Elevação lateral com halteres** (Lateral Raises) — dados: wger.de; mídia: 348-1.webp: Everkinetic (CC-BY-SA-3.0); 348-2.webp: Everkinetic (CC-BY-SA-3.0); 348.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/348/view/
+- **Elevação lateral curvado** (Bent-over Lateral Raises) — dados: apeschel; mídia: 82.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/82/view/
+- **Elevação lateral na máquina** (Machine Lateral Raise) — dados: roneydya; mídia: sem mídia. Fonte: https://wger.de/exercise/1654/view/
+- **Elevação lateral sentado na máquina** (Machine Side Lateral Raises) — dados: Tierrasverdes; mídia: 1744.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1744/view/
+- **Elevação lateral unilateral na polia** (Cable Lateral Raises (Single Arm)) — dados: carlos3c; mídia: sem mídia. Fonte: https://wger.de/exercise/1378/view/
+- **Elevação oblíqua de joelhos na cadeira romana** (Captain's Chair Oblique Knee Raise) — dados: fen; mídia: sem mídia. Fonte: https://wger.de/exercise/2675/view/
+- **Elevação posterior sentado com halteres** (Seated rear delt rise) — dados: philip; mídia: sem mídia. Fonte: https://wger.de/exercise/1098/view/
+- **Elevação pélvica com barra** (Hip Thrust) — dados: Bret Contreras; mídia: 294.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/294/view/
+- **Elevação pélvica com halter** (Dumbbell Hip Thrust) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1642/view/
+- **Elevação pélvica unilateral de lado** (Single-leg side glute press) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1735/view/
+- **Encolhimento com barra** (Shrugs, Barbells) — dados: wger.de; mídia: 571-1.webp: Everkinetic (CC-BY-SA-3.0); 571-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/571/view/
+- **Encolhimento com halteres** (Shrugs, Dumbbells) — dados: wger.de; mídia: 572-1.webp: Everkinetic (CC-BY-SA-3.0); 572-2.webp: Everkinetic (CC-BY-SA-3.0); 572.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/572/view/
+- **Encolhimento de ombros** (Shoulder Shrug) — dados: BFad07; mídia: 570.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/570/view/
+- **Encolhimento no smith** (Shrugs on Multipress) — dados: wger.de; mídia: 575.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/575/view/
+- **Esteira** (Treadmill Cardio) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1615/view/
+- **Extensão de quadril na polia** (Cable glute extension) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1131/view/
+- **Extensão lombar na máquina** (Seated Back Extension Machine) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1143/view/
+- **Extensão lombar no solo** (Lower Back Extensions) — dados: Anastasious; mídia: sem mídia. Fonte: https://wger.de/exercise/1348/view/
+- **Extensão terminal de joelho com elástico** (Band Terminal Knee extension) — dados: Rehab Hero; mídia: sem mídia. Fonte: https://wger.de/exercise/2494/view/
+- **Face pull com elástico** (Face pulls with yellow/green band) — dados: 54str; mídia: sem mídia. Fonte: https://wger.de/exercise/1732/view/
+- **Face pull curvado com halteres** (Dumbbell Bent Over Face Pull) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1639/view/
+- **Face pull na polia** (Facepull) — dados: abeworld; mídia: 222.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/222/view/
+- **Face pull no TRX** (TRX/Rings Face Pull) — dados: tuna2; mídia: sem mídia. Fonte: https://wger.de/exercise/2766/view/
+- **Flexora em pé** (Leg Curls (standing)) — dados: wger.de; mídia: 367-1.webp: Everkinetic (CC-BY-SA-3.0); 367-2.webp: Everkinetic (CC-BY-SA-3.0); 367.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/367/view/
+- **Flexão de braço** (Push-Up) — dados: Settebello; mídia: sem mídia. Fonte: https://wger.de/exercise/1551/view/
+- **Flexão de braço com carga** (Weighted push-ups) — dados: nishant0712; mídia: sem mídia. Fonte: https://wger.de/exercise/1902/view/
+- **Flexão de braço com palma** (Clap Push-UP) — dados: Settebello; mídia: sem mídia. Fonte: https://wger.de/exercise/1554/view/
+- **Flexão de braço com pegada fechada** (Close-grip Press-ups) — dados: philip; mídia: sem mídia. Fonte: https://wger.de/exercise/1086/view/
+- **Flexão de braço declinada** (Push-Ups | Decline) — dados: anon1337; mídia: sem mídia. Fonte: https://wger.de/exercise/1112/view/
+- **Flexão de braço em parada de mão** (Handstand Pushup) — dados: BFad07; mídia: sem mídia. Fonte: https://wger.de/exercise/282/view/
+- **Flexão de braço explosiva** (Explosive Push-Ups) — dados: ege; mídia: sem mídia. Fonte: https://wger.de/exercise/2529/view/
+- **Flexão de braço na ponta dos dedos** (Finger Pushup) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1217/view/
+- **Flexão de braço no TRX** (TRX/Rings Push-Up) — dados: tuna2; mídia: sem mídia. Fonte: https://wger.de/exercise/2764/view/
+- **Flexão de braço russa** (Russian Push Ups) — dados: ege; mídia: sem mídia. Fonte: https://wger.de/exercise/2530/view/
+- **Flexão escapular** (Scapular Pushups) — dados: nalhilal; mídia: sem mídia. Fonte: https://wger.de/exercise/2681/view/
+- **Flexão hindu** (Hindu Pushups) — dados: Imobard; mídia: sem mídia. Fonte: https://wger.de/exercise/1080/view/
+- **Flexão lateral com halter** (Dumbbell Side Bend) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1650/view/
+- **Flexão lateral de tronco** (Side bend) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1188/view/
+- **Flexão pike** (Pike Push Ups) — dados: Nash; mídia: sem mídia. Fonte: https://wger.de/exercise/454/view/
+- **Good morning com barra** (Good Morning) — dados: captive0592; mídia: 1392-1.webp: Everkinetic (CC-BY-SA-3.0); 1392-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/1392/view/
+- **Hand grip (preensão manual)** (Hand Grip) — dados: vince63; mídia: sem mídia. Fonte: https://wger.de/exercise/279/view/
+- **Hang power clean com halteres** (Dumbbell Hang Power Cleans) — dados: philip; mídia: sem mídia. Fonte: https://wger.de/exercise/1087/view/
+- **Hiperextensão lombar no banco** (Hyperextensions) — dados: wger.de; mídia: 301-1.webp: Everkinetic (CC-BY-SA-3.0); 301-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/301/view/
+- **Hollow hold (canoinha)** (Hollow Hold) — dados: Behrooz; mídia: sem mídia. Fonte: https://wger.de/exercise/297/view/
+- **Inclinação lateral de pescoço** (Head tilts) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1018/view/
+- **Isometria lateral com halteres** (Axe Hold) — dados: GrosseHund; mídia: sem mídia. Fonte: https://wger.de/exercise/31/view/
+- **Kettlebell swing** (Kettlebell Swing) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/960/view/
+- **Leg press 45°** (Leg Press) — dados: BFad07; mídia: 371.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/371/view/
+- **Leg press com pés afastados** (Leg Presses (wide)) — dados: wger.de; mídia: 374.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/374/view/
+- **Leg press com pés fechados** (Leg Presses (narrow)) — dados: wger.de; mídia: sem mídia. Fonte: https://wger.de/exercise/373/view/
+- **Levantamento terra** (Deadlifts) — dados: wger.de; mídia: 184.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/184/view/
+- **Levantamento terra com kettlebell** (Kettlebell deadlifts) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1003/view/
+- **Levantamento terra no rack** (Rack Deadlift) — dados: Mahoney; mídia: 484-1.webp: Everkinetic (CC-BY-SA-3.0); 484-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/484/view/
+- **Levantamento terra romeno (stiff)** (Romanian Deadlift) — dados: pjwirth; mídia: 507.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/507/view/
+- **Levantamento terra sumô** (Sumo Deadlift) — dados: magdy; mídia: 630.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/630/view/
+- **Liberação de adutores com rolo** (Foam Roller Adductors) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1860/view/
+- **Liberação de glúteo com rolo** (Foam Roller Gluteus) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1859/view/
+- **Liberação de panturrilha com rolo** (Calves foam roller) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1854/view/
+- **Liberação de posterior de coxa com rolo** (Hamstring Foam roller) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1855/view/
+- **Liberação de quadríceps com rolo** (Foam Roller quadriceps) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1858/view/
+- **Liberação de tibial anterior com rolo** (Foam Roller Anterior tibialis) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1856/view/
+- **Liberação de trato iliotibial com rolo** (Foam Roller Iliotibial band) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1857/view/
+- **Liberação miofascial das costas com rolo** (Blackroll) — dados: Anastasious; mídia: sem mídia. Fonte: https://wger.de/exercise/1363/view/
+- **Marcha com joelhos altos** (Marching High Knees) — dados: Anon#2; mídia: sem mídia. Fonte: https://wger.de/exercise/1965/view/
+- **Mergulho entre dois bancos** (Dips Between Two Benches) — dados: wger.de; mídia: 197-1.webp: Everkinetic (CC-BY-SA-3.0); 197-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/197/view/
+- **Mergulho no solo** (Floor dips) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1000/view/
+- **Mesa flexora** (Leg Curl) — dados: BFad07; mídia: sem mídia. Fonte: https://wger.de/exercise/364/view/
+- **Mesa flexora deitado** (Leg Curls (laying)) — dados: wger.de; mídia: 365-1.webp: Everkinetic (CC-BY-SA-3.0); 365-2.webp: Everkinetic (CC-BY-SA-3.0); 365.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/365/view/
+- **Mobilidade de punho** (Wrist rocks) — dados: nalhilal; mídia: sem mídia. Fonte: https://wger.de/exercise/2680/view/
+- **Mobilidade de tornozelo (balanço)** (ankle dorsiflexion rocks) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1804/view/
+- **Mobilidade de tornozelo com elástico** (Banded Ankle Mobility) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1865/view/
+- **Nórdico reverso** (Reverse Nordic Curl) — dados: karly; mídia: 909.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/909/view/
+- **Pallof press** (Pallof Press) — dados: prevail90; mídia: sem mídia. Fonte: https://wger.de/exercise/1194/view/
+- **Palmas acima da cabeça** (Claps over the head) — dados: Lynn_McIntyre; mídia: sem mídia. Fonte: https://wger.de/exercise/1223/view/
+- **Panturrilha em pé** (Standing Calf Raises) — dados: wger.de; mídia: 622.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/622/view/
+- **Panturrilha no leg press** (Calf Press Using Leg Press Machine) — dados: nate303303; mídia: sem mídia. Fonte: https://wger.de/exercise/146/view/
+- **Panturrilha sentado com halter** (Seated Dumbbell Calf Raise) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1620/view/
+- **Panturrilha sentado na máquina** (Sitting Calf Raises) — dados: wger.de; mídia: 590.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/590/view/
+- **Paralelas (mergulho)** (Dips) — dados: BFad07; mídia: 194.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/194/view/
+- **Paralelas no TRX** (TRX/Rings Dip) — dados: tuna2; mídia: sem mídia. Fonte: https://wger.de/exercise/2767/view/
+- **Passada lateral com quadril** (Hip-Out and Hip-In Lateral Steps) — dados: aboksz; mídia: sem mídia. Fonte: https://wger.de/exercise/2618/view/
+- **Perdigueiro (quatro apoios)** (Quadriped Arm and Leg Raise) — dados: utkb; mídia: sem mídia. Fonte: https://wger.de/exercise/957/view/
+- **Polichinelo** (Jumping Jacks) — dados: student1234; mídia: sem mídia. Fonte: https://wger.de/exercise/320/view/
+- **Ponte de glúteo** (Glute Bridge) — dados: tdprice12; mídia: sem mídia. Fonte: https://wger.de/exercise/265/view/
+- **Postura da criança (alongamento)** (Child's pose) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1002/view/
+- **Prancha** (Plank) — dados: YYCfit / BFad07; mídia: sem mídia. Fonte: https://wger.de/exercise/458/view/
+- **Prancha com remada unilateral** (Single Arm Plank to Row) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1022/view/
+- **Prancha com toque no ombro** (Plank Shoulder Taps) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/1091/view/
+- **Prancha frontal** (Front Plank) — dados: hektkaso; mídia: sem mídia. Fonte: https://wger.de/exercise/1307/view/
+- **Prancha grupada (tuck planche)** (Tuck planche) — dados: ISSACS; mídia: sem mídia. Fonte: https://wger.de/exercise/1916/view/
+- **Pulldown Mentzer** (Mentzer Pulldown) — dados: Mike Mentzer; mídia: sem mídia. Fonte: https://wger.de/exercise/1971/view/
+- **Pulldown com braços estendidos na polia** (Straight-Arm Pulldown (Cable)) — dados: barry; mídia: 1726.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1726/view/
+- **Pullover com corda na polia** (Rope Pullover/row) — dados: Rottekongen; mídia: sem mídia. Fonte: https://wger.de/exercise/1634/view/
+- **Pullover com halter no banco** (Cross-Bench Dumbbell Pullovers) — dados: powerade69; mídia: 161.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/161/view/
+- **Pullover na polia alta** (High-pulley pullover) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1137/view/
+- **Push press** (Push Press) — dados: sistab2; mídia: sem mídia. Fonte: https://wger.de/exercise/478/view/
+- **Puxada alta (pulldown)** (Lat Pull Down (Straight Back)) — dados: drthurlow; mídia: 355.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/355/view/
+- **Puxada alta adaptada** (Modified pulldown) — dados: Rottekongen; mídia: sem mídia. Fonte: https://wger.de/exercise/1635/view/
+- **Puxada alta com pegada fechada** (Close-grip Lat Pull Down) — dados: tuckerm; mídia: sem mídia. Fonte: https://wger.de/exercise/158/view/
+- **Puxada alta com pegada neutra** (Neutral-grip chest pulldown) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1136/view/
+- **Puxada alta curvado com halteres** (Bent High Pulls) — dados: lakerbeezel; mídia: sem mídia. Fonte: https://wger.de/exercise/79/view/
+- **Puxada alta fechada supinada** (Close-grip supinated lat pulldown) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1127/view/
+- **Puxada alta na máquina com anilhas** (Plate-Loaded Lat Pulldown) — dados: trs1800; mídia: 2623.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/2623/view/
+- **Puxada alta no banco inclinado** (Incline bench pulldown) — dados: Franpol; mídia: 1138.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1138/view/
+- **Remada Meadows** (Meadows Row) — dados: carlos3c; mídia: 1304.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1304/view/
+- **Remada Pendlay** (Pendelay Rows) — dados: Nallitnas; mídia: 448.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/448/view/
+- **Remada alta com barra W** (Upright Row, SZ-bar) — dados: wger.de; mídia: 693.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/693/view/
+- **Remada alta com halteres** (Upright Row w/ Dumbbells) — dados: koreyhinton; mídia: sem mídia. Fonte: https://wger.de/exercise/694/view/
+- **Remada alta no smith** (Upright Row, on Multi Press) — dados: wger.de; mídia: sem mídia. Fonte: https://wger.de/exercise/691/view/
+- **Remada baixa na polia** (Long-Pulley (low Row)) — dados: wger.de; mídia: 394-1.webp: Everkinetic (CC-BY-SA-3.0); 394-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/394/view/
+- **Remada cavalinho (barra T)** (Rowing, T-bar) — dados: wger.de; mídia: 513-1.webp: Everkinetic (CC-BY-SA-3.0); 513-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/513/view/
+- **Remada com halteres apoiada no banco inclinado** (Incline Chest-Supported Dumbbell Row) — dados: carlos3c; mídia: sem mídia. Fonte: https://wger.de/exercise/1283/view/
+- **Remada curvada com barra** (Bent Over Rowing) — dados: wger.de; mídia: 83-1.webp: Everkinetic (CC-BY-SA-3.0); 83-2.webp: Everkinetic (CC-BY-SA-3.0); 83.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/83/view/
+- **Remada curvada com halteres** (Bent Over Dumbbell Rows (Two Arms)) — dados: karthikrrk; mídia: 2669.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/2669/view/
+- **Remada curvada com pegada supinada** (Bent Over Rowing Reverse) — dados: wger.de; mídia: 84-1.webp: Everkinetic (CC-BY-SA-3.0); 84-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/84/view/
+- **Remada inclinada nas argolas** (Incline Row - Rings) — dados: wintercyan; mídia: sem mídia. Fonte: https://wger.de/exercise/2678/view/
+- **Remada invertida** (Inverted Rows) — dados: Gavru; mídia: sem mídia. Fonte: https://wger.de/exercise/1198/view/
+- **Remada lateral unilateral na polia** (Lateral Rows on Cable, One Armed) — dados: wger.de; mídia: 349.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/349/view/
+- **Remada na máquina articulada** (Leverage Machine Iso Row) — dados: tuckerm; mídia: 380.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/380/view/
+- **Remada na máquina com pegada fechada** (Remo maquina agarre estrecho) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1119/view/
+- **Remada na máquina com pegada supinada** (Remo maquina agarre estrecho supino) — dados: Franpol; mídia: sem mídia. Fonte: https://wger.de/exercise/1120/view/
+- **Remada no TRX** (TRX Rows) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/959/view/
+- **Remada para posterior de ombro com halteres** (Dumbbell rear delt row) — dados: Lynn_McIntyre; mídia: sem mídia. Fonte: https://wger.de/exercise/1227/view/
+- **Remada sentada com triângulo** (Seated V-Grip Row) — dados: amaesc; mídia: 1928.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1928/view/
+- **Remada sentada na máquina** (Seated Row (Machine)) — dados: barry; mídia: 1725.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1725/view/
+- **Remada sentada na polia** (Seated Cable Row) — dados: Franpol; mídia: 1117.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1117/view/
+- **Remada sentado com pegada fechada** (Rowing seated, narrow grip) — dados: wger.de; mídia: 512.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/512/view/
+- **Remada unilateral** (Single arm row) — dados: Rottekongen; mídia: sem mídia. Fonte: https://wger.de/exercise/1637/view/
+- **Remada unilateral com halter (serrote)** (Bent Over Dumbbell Rows (Single Arm)) — dados: sebk; mídia: 81.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/81/view/
+- **Remada unilateral com mochila** (Single-Arm Backpack Row) — dados: AlejandroOS; mídia: sem mídia. Fonte: https://wger.de/exercise/2773/view/
+- **Remada unilateral curvado** (One Arm Bent Row) — dados: anto.kreegyr; mídia: sem mídia. Fonte: https://wger.de/exercise/1186/view/
+- **Remada unilateral na polia** (Unilateral Cable row) — dados: Rottekongen; mídia: sem mídia. Fonte: https://wger.de/exercise/1621/view/
+- **Roda abdominal** (Ab wheel) — dados: lhegedus; mídia: sem mídia. Fonte: https://wger.de/exercise/1573/view/
+- **Rollout abdominal com barra** (Barbell Ab Rollout) — dados: sevae; mídia: sem mídia. Fonte: https://wger.de/exercise/41/view/
+- **Rosca Scott com barra** (Preacher Curls) — dados: cgoob883; mídia: 465-1.webp: Everkinetic (CC-BY-SA-3.0); 465-2.webp: Everkinetic (CC-BY-SA-3.0); 465.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/465/view/
+- **Rosca Scott unilateral com halter** (Single-arm Preacher Curl) — dados: tuckerm; mídia: 584.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/584/view/
+- **Rosca aberta com halteres** (Dumbbell wide bicep curls) — dados: Lynn_McIntyre; mídia: sem mídia. Fonte: https://wger.de/exercise/1225/view/
+- **Rosca alternada** (Alternating bicep curls) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1012/view/
+- **Rosca alternada com halteres** (Alternating Biceps Curls With Dumbbell) — dados: Franpol; mídia: 1192.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1192/view/
+- **Rosca bíceps no TRX** (Biceps with TRX) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/958/view/
+- **Rosca com desenvolvimento** (Dumbbell bicep curl to press) — dados: Lynn_McIntyre; mídia: sem mídia. Fonte: https://wger.de/exercise/1226/view/
+- **Rosca concentrada na polia** (Cable Concentration Curl) — dados: cshep442; mídia: sem mídia. Fonte: https://wger.de/exercise/1109/view/
+- **Rosca de punho com barra** (Barbell Wrist Curl) — dados: burenl; mídia: sem mídia. Fonte: https://wger.de/exercise/51/view/
+- **Rosca de punho supinada** (Forearm Curls (underhand grip)) — dados: Anastasious; mídia: sem mídia. Fonte: https://wger.de/exercise/1333/view/
+- **Rosca direta com barra** (Biceps Curls With Barbell) — dados: wger.de; mídia: 91-1.webp: Everkinetic (CC-BY-SA-3.0); 91-2.webp: Everkinetic (CC-BY-SA-3.0); 91.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/91/view/
+- **Rosca direta com barra W** (Biceps Curls With SZ-bar) — dados: wger.de; mídia: sem mídia. Fonte: https://wger.de/exercise/94/view/
+- **Rosca direta com halteres** (Biceps Curls With Dumbbell) — dados: wger.de; mídia: 92-1.webp: Everkinetic (CC-BY-SA-3.0); 92-2.webp: Everkinetic (CC-BY-SA-3.0); 92.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/92/view/
+- **Rosca direta na polia** (Biceps Curl With Cable) — dados: wger.de; mídia: 95-1.webp: Everkinetic (CC-BY-SA-3.0); 95-2.webp: Everkinetic (CC-BY-SA-3.0); 95.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/95/view/
+- **Rosca em W sentado** (Seated W Curl) — dados: M9; mídia: sem mídia. Fonte: https://wger.de/exercise/1448/view/
+- **Rosca inclinada com halteres** (Dumbbell Incline Curl) — dados: ExRx; mídia: sem mídia. Fonte: https://wger.de/exercise/204/view/
+- **Rosca inversa com barra** (Reverse Grip Barbell Curls) — dados: sTiKyt; mídia: sem mídia. Fonte: https://wger.de/exercise/1290/view/
+- **Rosca martelo alternada** (Alternating dumbbell hammer curl) — dados: Mariano_O; mídia: sem mídia. Fonte: https://wger.de/exercise/1567/view/
+- **Rosca martelo com halteres** (Hammer Curls) — dados: wger.de; mídia: 272-1.webp: Everkinetic (CC-BY-SA-3.0); 272-2.webp: Everkinetic (CC-BY-SA-3.0); 272.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/272/view/
+- **Rosca martelo na polia com corda** (Hammercurls on Cable) — dados: wger.de; mídia: 275-1.webp: Everkinetic (CC-BY-SA-3.0); 275-2.webp: Everkinetic (CC-BY-SA-3.0); 275.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/275/view/
+- **Rosca na polia com barra reta** (Straight Bar Cable Curls) — dados: novadani; mídia: sem mídia. Fonte: https://wger.de/exercise/912/view/
+- **Rosca unilateral com kettlebell** (one-handed kettlebell curls) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/975/view/
+- **Rotação com anilha (volante)** (Bus Drivers) — dados: novadani; mídia: sem mídia. Fonte: https://wger.de/exercise/915/view/
+- **Rotação de pescoço** (Head turns) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1007/view/
+- **Rotação de quadril deitado** (Hip Crossover) — dados: Davidgj32; mídia: sem mídia. Fonte: https://wger.de/exercise/1863/view/
+- **Rotação de tronco** (Torso Twist) — dados: brucem; mídia: sem mídia. Fonte: https://wger.de/exercise/1377/view/
+- **Rotação de tronco com medicine ball** (Medicine ball twist) — dados: clafal; mídia: sem mídia. Fonte: https://wger.de/exercise/1089/view/
+- **Rotação externa na polia** (Cable External Rotation) — dados: lauroernesto; mídia: sem mídia. Fonte: https://wger.de/exercise/142/view/
+- **Rotação interna deitado de lado** (Side-laying interior rotation) — dados: CptnFatbeard; mídia: sem mídia. Fonte: https://wger.de/exercise/1582/view/
+- **Salto com joelhos altos** (High Knee Jumps) — dados: nate303303; mídia: sem mídia. Fonte: https://wger.de/exercise/285/view/
+- **Salto lateral com impulso** (Lateral Push Off) — dados: cleen; mídia: sem mídia. Fonte: https://wger.de/exercise/1325/view/
+- **Skipping (joelhos altos)** (High knees) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/983/view/
+- **Snatch com halter** (dumbbell snatch) — dados: Aleid; mídia: sem mídia. Fonte: https://wger.de/exercise/1947/view/
+- **Step jack** (Step Jack) — dados: Anon#2; mídia: sem mídia. Fonte: https://wger.de/exercise/1962/view/
+- **Subida no step** (Step-ups) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/981/view/
+- **Supino com halteres juntos (hex press)** (Dumbbell Hex Press) — dados: Anastasious; mídia: sem mídia. Fonte: https://wger.de/exercise/1353/view/
+- **Supino com pegada fechada** (Bench Press Narrow Grip) — dados: wger.de; mídia: 76-1.webp: Everkinetic (CC-BY-SA-3.0); 76-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/76/view/
+- **Supino declinado com barra** (Decline Bench Press Barbell) — dados: wger.de; mídia: 185-1.webp: Everkinetic (CC-BY-SA-3.0); 185-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/185/view/
+- **Supino declinado na máquina** (Hammerstrength Decline Chest Press) — dados: Colaboradores do wger; mídia: sem mídia. Fonte: https://wger.de/exercise/1831/view/
+- **Supino inclinado com barra** (Incline Bench Press - Barbell) — dados: wger.de; mídia: 538-1.webp: Everkinetic (CC-BY-SA-3.0); 538-2.webp: Everkinetic (CC-BY-SA-3.0); 538.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/538/view/
+- **Supino inclinado com halteres** (Incline Bench Press - Dumbbell) — dados: wger.de; mídia: 537-1.webp: Everkinetic (CC-BY-SA-3.0); 537-2.webp: Everkinetic (CC-BY-SA-3.0); 537.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/537/view/
+- **Supino inclinado na máquina** (Legend Incline Bench Press) — dados: Colaboradores do wger; mídia: 1773.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1773/view/
+- **Supino inclinado na polia** (Cable Chest Press - Incline) — dados: Shiladree; mídia: 1660.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1660/view/
+- **Supino inclinado no smith** (Incline Bench Press - MP) — dados: wger.de; mídia: 539-1.webp: Everkinetic (CC-BY-SA-3.0); 539-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/539/view/
+- **Supino levemente inclinado no smith** (Smith Machine Slight Incline Press) — dados: novadani; mídia: sem mídia. Fonte: https://wger.de/exercise/925/view/
+- **Supino na máquina** (Chest Press) — dados: wger.de; mídia: sem mídia. Fonte: https://wger.de/exercise/129/view/
+- **Supino na máquina articulada** (Leverage Machine Chest Press) — dados: tuckerm; mídia: sem mídia. Fonte: https://wger.de/exercise/379/view/
+- **Supino no chão com halteres** (Dumbbell Floor Press) — dados: admin; mídia: sem mídia. Fonte: https://wger.de/exercise/1084/view/
+- **Supino reto com barra** (Bench Press) — dados: sistab2; mídia: 73-1.webp: Everkinetic (CC-BY-SA-3.0); 73-2.webp: Everkinetic (CC-BY-SA-3.0); 73.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/73/view/
+- **Supino reto com halteres** (Benchpress Dumbbells) — dados: wger.de; mídia: 75-1.webp: Everkinetic (CC-BY-SA-3.0); 75-2.webp: Everkinetic (CC-BY-SA-3.0); 75.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/75/view/
+- **Supino reto na máquina** (Flat Machine Press) — dados: daiben; mídia: 1694.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1694/view/
+- **Tate press com halteres** (Dumbell Tate Press) — dados: beagle; mídia: sem mídia. Fonte: https://wger.de/exercise/1824/view/
+- **Terra romeno com halteres** (Dumbbell Romanian Deadlift) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1652/view/
+- **Terra sumô com halter** (Dumbbell sumo deadlift) — dados: philip; mídia: sem mídia. Fonte: https://wger.de/exercise/1088/view/
+- **Terra sumô com kettlebell** (kettlebell sumo deadlift) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1612/view/
+- **Terra unilateral com halter** (Single-Leg Deadlift with Dumbbell) — dados: Tierrasverdes; mídia: sem mídia. Fonte: https://wger.de/exercise/1736/view/
+- **Terra unilateral com kettlebell** (Kettlebell One Legged Deadlift) — dados: AlucardEvil40; mídia: sem mídia. Fonte: https://wger.de/exercise/1641/view/
+- **Trap press (trapézio)** (Trap press) — dados: CptnFatbeard; mídia: sem mídia. Fonte: https://wger.de/exercise/1581/view/
+- **Tríceps acima da cabeça** (Overhead Triceps Extension) — dados: benjamin.yildiz@proton.me; mídia: sem mídia. Fonte: https://wger.de/exercise/1519/view/
+- **Tríceps coice com halter** (Tricep Dumbbell Kickback) — dados: http://www.bodybuilding.com/; mídia: 655.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/655/view/
+- **Tríceps coice na polia** (Cable Tricep Kickback) — dados: Expenses7000; mídia: 1509.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1509/view/
+- **Tríceps corda** (Tricep Rope Pushdowns) — dados: nishant0712; mídia: 1900.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1900/view/
+- **Tríceps cruzado na polia alta** (High-Cable Cross Tricep Extention - NB) — dados: JackSparrow; mídia: sem mídia. Fonte: https://wger.de/exercise/1298/view/
+- **Tríceps francês com barra** (Barbell Triceps Extension) — dados: sevae; mídia: sem mídia. Fonte: https://wger.de/exercise/50/view/
+- **Tríceps francês com halter** (Dumbbell Triceps Extension) — dados: tuninx; mídia: 211.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/211/view/
+- **Tríceps francês na polia** (Overhead Cable Tricep Extension) — dados: Expenses7000; mídia: 1513.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1513/view/
+- **Tríceps francês sentado com halter** (Triceps Overhead (Dumbbell)) — dados: Anastasious; mídia: sem mídia. Fonte: https://wger.de/exercise/1336/view/
+- **Tríceps na polia** (Triceps Extensions on Cable) — dados: wger.de; mídia: 659.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/659/view/
+- **Tríceps na polia com barra** (Triceps Extensions on Cable With Bar) — dados: wger.de; mídia: 660.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/660/view/
+- **Tríceps pulley** (Tricep Pushdown on Cable) — dados: cshep442; mídia: sem mídia. Fonte: https://wger.de/exercise/805/view/
+- **Tríceps pulley com barra V** (Triceps Pushdown) — dados: anto.kreegyr; mídia: sem mídia. Fonte: https://wger.de/exercise/1185/view/
+- **Tríceps testa com barra W** (Skullcrusher SZ-bar) — dados: wger.de; mídia: 246-1.webp: Everkinetic (CC-BY-SA-3.0); 246-2.webp: Everkinetic (CC-BY-SA-3.0); 246.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/246/view/
+- **Tríceps testa com halteres** (Skullcrusher Dumbbells) — dados: wger.de; mídia: 245.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/245/view/
+- **Tríceps testa deitado** (Lying Triceps Extensions) — dados: Moffi; mídia: 1480.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1480/view/
+- **Tríceps unilateral na polia** (One Arm Triceps Extensions on Cable) — dados: Colaboradores do wger; mídia: 803.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/803/view/
+- **Tríceps unilateral na polia (pegada neutra)** (Single-arm cable pushdown) — dados: evtimovgeorg; mídia: 1969.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1969/view/
+- **Voador (peck deck)** (Butterfly) — dados: wger.de; mídia: 135-1.webp: Everkinetic (CC-BY-SA-3.0); 135-2.webp: Everkinetic (CC-BY-SA-3.0). Fonte: https://wger.de/exercise/135/view/
+- **Voador inverso (peck deck)** (Pec deck rear delt fly) — dados: eufvksruh; mídia: 1775.mp4: Goulart (CC-BY-SA-4.0). Fonte: https://wger.de/exercise/1775/view/
+- **Voador na máquina** (Machine chest fly) — dados: novadani; mídia: sem mídia. Fonte: https://wger.de/exercise/926/view/
+- **Vácuo abdominal** (Stomach Vacuum) — dados: TimoteoG; mídia: sem mídia. Fonte: https://wger.de/exercise/2673/view/
+- **Wall ball** (Wall balls) — dados: philip; mídia: sem mídia. Fonte: https://wger.de/exercise/1100/view/

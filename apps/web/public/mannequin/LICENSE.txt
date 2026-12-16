@@ -1,0 +1,10 @@
+Manequim 3D do Shapeiro — origem dos dados
+
+body.bin e body.json foram gerados por tools/mannequin/build_body.py a partir dos dados do
+MakeHuman distribuídos no pacote Anny 0.6.2 (pasta anny/data/mpfb2):
+
+- Malha base e deformações (targets) do MakeHuman / MPFB2: CC0 1.0 Universal (domínio público).
+- Pacote Anny: Copyright (C) 2025 NAVER Corporation, Apache License 2.0
+  (https://github.com/naver/anny). Só os dados CC0 foram usados; nenhum código do Anny entra no Shapeiro.
+
+Não foram usados dados SMPL/SMPL-X (licença não comercial).

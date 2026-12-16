@@ -1,0 +1,20 @@
+CATRACA DO SHAPEIRO
+
+1. Use um computador que fica ligado na recepção, na mesma rede da catraca.
+2. Windows: abra iniciar-catraca.cmd. Mac ou Linux: abra iniciar-catraca.command.
+   Se faltar o Node.js, instale a versão LTS de nodejs.org e abra de novo.
+3. A página http://localhost:4380 abre sozinha. Cole o código de ligação
+   (no Shapeiro: Check-in, aba Catracas, Nova catraca).
+4. Informe o IP da catraca ou do relé, salve e clique em "Abrir uma vez para testar".
+
+Control iD (iDBlock, iDFace, iDFlex): rosto, digital, cartão e QR do app.
+Outras marcas: funciona com um relé de rede (Shelly, por exemplo) ligado na
+entrada de botoeira da catraca. A pessoa passa o QR do app ou o cartão num leitor
+USB ligado neste computador.
+
+Se a internet cair, a catraca continua com a última lista. Se este computador
+desligar, a Control iD passa a liberar quem tem cadastro nela.
+
+Dê um IP fixo para a catraca e para este computador no roteador.
+Em caso de incêndio ou falta de energia a catraca deve destravar sozinha: isso é
+da instalação elétrica dela, confira com quem instalou.

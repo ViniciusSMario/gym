@@ -1,0 +1,19 @@
+import { Module } from '@nestjs/common';
+import { AssessmentsModule } from '../assessments/assessments.module';
+import { AuthModule } from '../auth/auth.module';
+import { CrossfitModule } from '../crossfit/crossfit.module';
+import { ExercisesModule } from '../exercises/exercises.module';
+import { ProgressModule } from '../progress/progress.module';
+import { WorkoutsModule } from '../workouts/workouts.module';
+import { CsrfOriginGuard } from '../../common/guards/csrf-origin.guard';
+import { CheckinCodeService } from './checkin-code.service';
+import { MemberAppController, MemberAppStaffController, MemberAuthController } from './member-app.controller';
+import { MemberAppService } from './member-app.service';
+import { MemberAuthGuard } from './member-auth.guard';
+
+@Module({
+  imports: [AuthModule, WorkoutsModule, ProgressModule, AssessmentsModule, CrossfitModule, ExercisesModule],
+  controllers: [MemberAuthController, MemberAppController, MemberAppStaffController],
+  providers: [MemberAppService, CheckinCodeService, MemberAuthGuard, CsrfOriginGuard],
+})
+export class MemberAppModule {}

@@ -1,0 +1,39 @@
+{
+  "name": "shapeiro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema gratuito e self-hosted para academias (monorepo npm workspaces)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@shapeiro/api",
+    "dev:web": "npm run dev --workspace=@shapeiro/web",
+    "build:packages": "npm run build --workspace=@shapeiro/contracts && npm run build --workspace=@shapeiro/ui",
+    "build": "npm run build:packages && npm run build --workspace=@shapeiro/api && npm run build --workspace=@shapeiro/web",
+    "typecheck": "npm run build:packages && npm run typecheck --workspace=@shapeiro/contracts && npm run typecheck --workspace=@shapeiro/ui && npm run typecheck --workspace=@shapeiro/api && npm run typecheck --workspace=@shapeiro/web",
+    "lint": "npm run lint --workspace=@shapeiro/web",
+    "test": "npm run build:packages && npm run test --workspace=@shapeiro/contracts && npm run test --workspace=@shapeiro/api && npm run test --workspace=@shapeiro/web",
+    "prisma:validate": "npm run prisma:validate --workspace=@shapeiro/api",
+    "prisma:generate": "npm run prisma:generate --workspace=@shapeiro/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@shapeiro/api",
+    "prisma:migrate:deploy": "npm run prisma:migrate:deploy --workspace=@shapeiro/api",
+    "prisma:studio": "npm run prisma:studio --workspace=@shapeiro/api",
+    "prisma:seed": "npm run prisma:seed --workspace=@shapeiro/api",
+    "db:up": "docker compose up -d postgres redis",
+    "db:up:storage": "docker compose --profile storage up -d postgres redis minio",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
+  }
+}

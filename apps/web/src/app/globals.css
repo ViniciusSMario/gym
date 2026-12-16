@@ -1,0 +1,217 @@
+@import '@shapeiro/ui/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Família Barlow (SIL OFL 1.1, ver /fontes/OFL-barlow.txt): texto, títulos e números. */
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fontes/barlow-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fontes/barlow-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fontes/barlow-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('/fontes/barlow-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('/fontes/barlow-semi-condensed-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('/fontes/barlow-semi-condensed-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fontes/barlow-condensed-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--shapeiro-paper);
+    color: var(--shapeiro-ink);
+    font-family: var(--shapeiro-font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--shapeiro-font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rolagem discreta (menu lateral): fina e só aparece com o mouse em cima. */
+.shapeiro-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.shapeiro-scroll:hover, .shapeiro-scroll:focus-within { scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+.shapeiro-scroll::-webkit-scrollbar { width: 6px; }
+.shapeiro-scroll::-webkit-scrollbar-track { background: transparent; }
+.shapeiro-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.shapeiro-scroll:hover::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+/* Esmaece o pé da lista para mostrar que tem mais embaixo (o último item tem folga para sair do esmaecido). */
+.shapeiro-scroll-fade { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), rgba(0, 0, 0, 0.18)); mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), rgba(0, 0, 0, 0.18)); }
+
+/* Impressão das fichas (treino e avaliação): só o papel, sempre claro. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, html[data-theme='dark'], html.dark {
+    color-scheme: light;
+    --shapeiro-paper: #ffffff;
+    --shapeiro-card: #ffffff;
+    --shapeiro-field: #f5f5f3;
+    --shapeiro-ink: #15171c;
+    --shapeiro-ink-soft: #3a3d45;
+    --shapeiro-ink-muted: #6b6e76;
+    --shapeiro-border: #e2e2de;
+    --shapeiro-border-strong: #b9b9b3;
+    --shapeiro-accent: #d95838;
+    --shapeiro-positive: #267d4c;
+    --shapeiro-tint-dark: #1d1e22;
+    --shapeiro-tint-dark-ink: #f6f4f0;
+    --shapeiro-tint-dark-muted: rgba(246, 244, 240, 0.66);
+    --shapeiro-tint-brand: #fde4d6;
+    --shapeiro-tint-brand-ink: #8a3518;
+    --shapeiro-tint-rose: #fbe1dc;
+    --shapeiro-tint-rose-ink: #9b2f22;
+    --shapeiro-tint-sand: #efede9;
+    --shapeiro-tint-sand-ink: #55514a;
+    --shapeiro-series-1: #0e7499;
+    --shapeiro-series-2: #d95838;
+  }
+  body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  [data-toast], [role='status'] { display: none !important; }
+}
+
+/* ===== Fundo "cabuloso" das telas de acesso (login / primeiro acesso) ===== */
+.auth-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(130% 120% at 100% 0%, #1c1016 0%, transparent 52%),
+    radial-gradient(120% 120% at 0% 100%, #101119 0%, transparent 55%),
+    linear-gradient(160deg, #0c0b10 0%, #09090c 100%);
+}
+.auth-scene::before {
+  /* grade fina que some nas bordas */
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 62px 62px;
+  -webkit-mask-image: radial-gradient(125% 95% at 50% 8%, #000 28%, transparent 76%);
+  mask-image: radial-gradient(125% 95% at 50% 8%, #000 28%, transparent 76%);
+}
+.auth-scene::after {
+  /* grão sutil por cima de tudo */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.auth-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(74px);
+  will-change: transform;
+  pointer-events: none;
+}
+.auth-blob-1 {
+  width: 46vw;
+  height: 46vw;
+  left: -10vw;
+  top: -12vw;
+  opacity: 0.5;
+  background: radial-gradient(circle at 50% 50%, #e2623c, transparent 68%);
+  animation: auth-drift-1 19s ease-in-out infinite;
+}
+.auth-blob-2 {
+  width: 38vw;
+  height: 38vw;
+  right: -8vw;
+  top: 4vw;
+  opacity: 0.38;
+  background: radial-gradient(circle at 50% 50%, #c23a2a, transparent 68%);
+  animation: auth-drift-2 23s ease-in-out infinite;
+}
+.auth-blob-3 {
+  width: 42vw;
+  height: 42vw;
+  left: 24vw;
+  bottom: -20vw;
+  opacity: 0.28;
+  background: radial-gradient(circle at 50% 50%, #4b45c7, transparent 70%);
+  animation: auth-drift-3 27s ease-in-out infinite;
+}
+@keyframes auth-drift-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 4vw, 0) scale(1.12); }
+}
+@keyframes auth-drift-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5vw, 6vw, 0) scale(1.09); }
+}
+@keyframes auth-drift-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5vw, -6vw, 0) scale(1.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-blob { animation: none !important; }
+}
