@@ -5,7 +5,7 @@
  */
 export const PEDAGIO = {
   /** Seu usuário no X, sem o @. */
-  xUsuario: 'mongarde_',
+  xUsuario: 'mongarde',
   /** Onde fica a versão completa (Korely). Deixe vazio para esconder o botão. */
   korely: 'https://korely.com.br',
   /** Cafezinho opcional por Pix. Deixe 'chave' vazio para esconder o card. */

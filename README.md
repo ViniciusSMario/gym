@@ -23,7 +23,7 @@ Treino no celular do aluno, avaliação física com manequim 3D, catraca, WhatsA
 &nbsp;
 <a href="https://deidegraca.com.br/shapeiro"><img src="https://img.shields.io/badge/%E2%96%B6%20Testar%20a%20demo-16181d?style=for-the-badge" alt="Testar a demo" height="44" /></a>
 &nbsp;
-<a href="https://x.com/mongarde_"><img src="https://img.shields.io/badge/Siga%20no%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Seguir @mongarde_ no X" height="44" /></a>
+<a href="https://x.com/mongarde"><img src="https://img.shields.io/badge/Siga%20no%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Seguir @mongarde no X" height="44" /></a>
 
 <br /><br />
 
@@ -35,7 +35,7 @@ Treino no celular do aluno, avaliação física com manequim 3D, catraca, WhatsA
 
 O Shapeiro é grátis. O pedágio não custa nada, só faz isso aqui antes de instalar:
 
-- [ ] [Seguir o @mongarde_ no X](https://x.com/mongarde_)
+- [ ] [Seguir o @mongarde no X](https://x.com/mongarde)
 - [ ] [Visitar o deidegraca.com.br](https://deidegraca.com.br)
 - [ ] ⭐ Dar uma estrela aqui no Shapeiro
 
@@ -237,4 +237,4 @@ Entre na [comunidade do X no WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJ
 
 **Issues e Pull Requests estão desligados.** 🙏 Não é abandono, é de propósito: esta versão fica como está. Quer algo diferente? Faça um fork e deixe do seu jeito.
 
-**Achou um bug?** Conta na [comunidade do WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r) ou chama o [@mongarde_](https://x.com/mongarde_) no X. 🧡
+**Achou um bug?** Conta na [comunidade do WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r) ou chama o [@mongarde](https://x.com/mongarde) no X. 🧡
