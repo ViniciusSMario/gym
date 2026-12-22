@@ -117,7 +117,7 @@ export function CardArt({ name, width = 150, lineOpacity = 0.42, className }: Ca
   );
 }
 
-/** A assinatura "//" do Shapeiro: um traço na cor da marca e outro na cor do texto. */
+/** A assinatura "//" do produto: um traço na cor da marca e outro na cor do texto. */
 export function SlashMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 18 18" width={18} height={18} aria-hidden="true" focusable="false" className={cn('shrink-0', className)}>

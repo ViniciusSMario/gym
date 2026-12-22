@@ -23,7 +23,7 @@ test.describe('Catraca e WhatsApp com o dono da academia A (E2E-30)', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     const use = testInfo.project.use;
-    bridge = spawn(process.execPath, [resolve(__dirname, '../public/catraca/shapeiro-catraca.mjs')], { env: { ...process.env, CATRACA_PORTA: String(PORT), CATRACA_PASTA: folder }, stdio: 'ignore' });
+    bridge = spawn(process.execPath, [resolve(__dirname, '../public/catraca/supineiro-catraca.mjs')], { env: { ...process.env, CATRACA_PORTA: String(PORT), CATRACA_PASTA: folder }, stdio: 'ignore' });
     context = await browser.newContext({ baseURL: use.baseURL, locale: use.locale, timezoneId: use.timezoneId, viewport: use.viewport });
     page = await context.newPage();
     await assertRealBackendReady(page);

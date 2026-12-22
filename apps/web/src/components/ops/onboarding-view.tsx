@@ -13,8 +13,8 @@ import { apiErrorFeedback, type FieldErrors } from '../../lib/form-errors';
 import { FormAlert } from '../admin/form-alert';
 import { useSession } from '../session-provider';
 import { ThemeSwitch } from '../theme-switch';
-import { ShapeiroMark } from '../brand/shapeiro-mark';
-import { ShapeiroMascot } from '../brand/shapeiro-mascot';
+import { ProductMark } from '../brand/product-mark';
+import { ProductMascot } from '../brand/product-mascot';
 import { AuthScene } from '../auth/auth-scene';
 import { EyeIcon, EyeOffIcon } from '../auth/eye-icons';
 
@@ -96,7 +96,7 @@ export function OnboardingView() {
       <header className="relative z-10 px-4 py-4 sm:px-8">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3">
-            <ShapeiroMark className="h-9 w-9 shrink-0 text-[var(--shapeiro-accent)]" />
+            <ProductMark className="h-9 w-9 shrink-0 text-[var(--shapeiro-accent)]" />
             <p className="font-display text-[17px] font-bold leading-none tracking-[-0.01em] text-white">{ptBR.brand.name}</p>
           </Link>
           <ThemeSwitch />
@@ -115,7 +115,7 @@ export function OnboardingView() {
                   {copy.eyebrow}
                 </span>
                 <div>
-                  <ShapeiroMascot className="mb-5 h-16 w-16" state={pending ? 'working' : message ? 'blocked' : 'idle'} mood="happy" />
+                  <ProductMascot className="mb-5 h-16 w-16" state={pending ? 'working' : message ? 'blocked' : 'idle'} mood="happy" />
                   <h2 className="font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.015em]">{copy.panelTitle}</h2>
                   <p className="mt-3 max-w-[34ch] text-[14px] leading-relaxed text-white/85">{copy.panelText}</p>
                 </div>

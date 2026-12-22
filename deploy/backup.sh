@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shapeiro — backup completo: banco de dados + arquivos enviados (fotos, GIFs, vídeos).
+# Supineiro — backup completo: banco de dados + arquivos enviados (fotos, GIFs, vídeos).
 #
 #   Instalação com Docker (padrão):   ./deploy/backup.sh
 #   Instalação sem Docker:            DATABASE_URL=... STORAGE_LOCAL_DIR=apps/api/uploads ./deploy/backup.sh --local

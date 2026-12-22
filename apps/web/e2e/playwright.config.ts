@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Configuração Playwright E2E da Fase 0 — Shapeiro.
+ * Configuração Playwright E2E da Fase 0 — Supineiro.
  * Pré-requisito real (sem mocks): API (@shapeiro/api), Web (@shapeiro/web) e PostgreSQL de teste ativos.
  * Execução (a partir da raiz do monorepo):
  *   npm run test:e2e:install --workspace=@shapeiro/web   # uma vez: baixa o Chromium do Playwright

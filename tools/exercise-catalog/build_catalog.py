@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera o catálogo de exercícios do Shapeiro a partir do wger (https://wger.de).
+"""Gera o catálogo de exercícios do Supineiro a partir do wger (https://wger.de).
 
 Uso (a partir da raiz do repositório):
     python3 -I tools/exercise-catalog/build_catalog.py --cache /caminho/para/cache

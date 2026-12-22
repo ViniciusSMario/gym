@@ -1,51 +1,22 @@
-<p align="center"><a href="#bugs-e-prs"><img src="https://img.shields.io/badge/%F0%9F%90%9E%20Bugs%20e%20PRs-leia%20antes-ef4444?style=for-the-badge" alt="Bugs e PRs: leia antes"></a></p>
-
 <div align="center">
 
-<img src=".github/readme/mascote.png" width="150" alt="Shapeiro, o kettlebell de pelúcia" />
+<img src=".github/readme/logo.svg" width="130" alt="Símbolo do Supineiro: alguém fazendo supino" />
 
-# Shapeiro
+# Supineiro
 
-**Do check-in ao shape. Sistema para academias, grátis, aberto e rodando no seu PC ou VPS.**
+**Você cuida do treino, ele cuida da academia.**
 
-Treino no celular do aluno, avaliação física com manequim 3D, catraca, WhatsApp, mensalidades e CrossFit no mesmo lugar, sem mensalidade e sem limite de alunos.
-
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e?style=flat-square)](./LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-um%20comando-2496ed?style=flat-square&logo=docker&logoColor=white)](#instalação-rápida)
-[![Next.js 15](https://img.shields.io/badge/Next.js-15-16181d?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org)
-[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169e1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
-[![Testes](https://img.shields.io/badge/testes-421%20passando-22c55e?style=flat-square)](#comandos-disponíveis)
-[![Open source](https://img.shields.io/badge/open%20source-0800-eb6d4e?style=flat-square)](#bugs-e-prs)
-
-<br />
-
-<a href="#instalação-rápida"><img src="https://img.shields.io/badge/%E2%AC%87%20Como%20instalar-d9532f?style=for-the-badge" alt="Como instalar" height="44" /></a>
-&nbsp;
-<a href="https://deidegraca.com.br/shapeiro"><img src="https://img.shields.io/badge/%E2%96%B6%20Testar%20a%20demo-16181d?style=for-the-badge" alt="Testar a demo" height="44" /></a>
-&nbsp;
-<a href="https://x.com/mongarde"><img src="https://img.shields.io/badge/Siga%20no%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Seguir @mongarde no X" height="44" /></a>
-
-<br /><br />
-
-<img src=".github/readme/capa.jpg" alt="Do check-in ao shape. Shapeiro, de graça." width="100%" />
+Treino no celular do aluno, avaliação física com manequim 3D, catraca, WhatsApp, mensalidades e CrossFit no mesmo lugar, com a logo e a cor da sua academia.
 
 </div>
-
-## 🚧 Pedágio
-
-O Shapeiro é grátis. O pedágio não custa nada, só faz isso aqui antes de instalar:
-
-- [ ] [Seguir o @mongarde no X](https://x.com/mongarde)
-- [ ] [Visitar o deidegraca.com.br](https://deidegraca.com.br)
-- [ ] ⭐ Dar uma estrela aqui no Shapeiro
 
 ## Instalação rápida
 
 Precisa do [Docker](https://docs.docker.com/get-docker/). No Windows, rode dentro do WSL 2.
 
 ```bash
-git clone https://github.com/matheusmongarde/shapeiro.git
-cd shapeiro/deploy
+git clone https://github.com/ViniciusSMario/gym.git
+cd gym/deploy
 [ -f .env ] || printf 'SHAPEIRO_URL=http://localhost\nSHAPEIRO_SITE=:80\nCOOKIE_SECURE=false\nPOSTGRES_PASSWORD=%s\nJWT_ACCESS_SECRET=%s\n' $(openssl rand -hex 24) $(openssl rand -hex 32) > .env
 docker compose up -d --build
 ```
@@ -54,17 +25,11 @@ Abra <http://localhost> e crie a conta de quem manda na academia. As senhas do s
 
 Vai colocar num servidor, com domínio e HTTPS? Veja [Num servidor](#num-servidor-vps-use-um-domínio-com-https).
 
-## Atualizações
-
-- **16/12/2026 · Primeira versão. 🏋️** O Shapeiro sai do forno: app do aluno com treino do dia e cronômetro de descanso, avaliação física com manequim 3D, 324 exercícios, check-in com **catraca**, **WhatsApp** com funil de interessados, planos, mensalidades, fechamento do dia, agenda de aulas e CrossFit com modo TV.
-
 ## Sobre
 
 Sistema de gestão para uma academia, box ou estúdio. Junta o celular do aluno, a recepção, o professor e o dono numa aplicação só, com os dados no seu computador ou servidor.
 
 > Cada pessoa abre no que é dela: o **aluno** vê o treino de hoje; a **recepção**, quem entrou e quem deve; o **professor**, as fichas e quem precisa de atenção; o **dono**, o mês inteiro.
-
-Esta é a versão básica, completa para o dia a dia e sua para usar e mudar. A que cresce e ganha novidade é a da [Korely](https://korely.com.br).
 
 ## O app do aluno
 
@@ -83,6 +48,7 @@ Abre no navegador do celular, sem loja de aplicativos. A recepção libera o ace
 - **Evolução:** metas com prazo, frequência, recordes, gráfico de carga e o antes e depois lado a lado.
 - **Agenda de aulas:** semana inteira, vagas por turma e reserva.
 - **CrossFit:** WOD do dia, benchmarks, RX e Scale, pódio e modo TV com cronômetro.
+- **Marca da academia:** logo, nome e cor no login, no painel, no app do aluno e nas fichas impressas.
 - **Dono:** recebido no mês, atrasos, frequência, regras da academia numa tela só e auditoria de tudo que mexe com dinheiro ou acesso.
 
 ## Telas
@@ -131,8 +97,8 @@ Telas reais, numa academia de teste. Os alunos são inventados.
 Aponte o domínio para o servidor, abra as portas 80 e 443 e preencha o `deploy/.env` a partir do exemplo:
 
 ```bash
-git clone https://github.com/matheusmongarde/shapeiro.git
-cd shapeiro/deploy
+git clone https://github.com/ViniciusSMario/gym.git
+cd gym/deploy
 cp .env.example .env
 nano .env
 docker compose up -d --build
@@ -190,8 +156,8 @@ npm run dev:web    # em outro terminal, http://localhost:3000
 | `npm run dev:api` / `npm run dev:web` | Inicia a API e a interface para desenvolvimento. |
 | `npm run build` | Gera os pacotes, a API e a interface de produção. |
 | `npm run typecheck` | Verifica os tipos TypeScript. |
-| `npm test` | Contratos, regras de negócio e manequim (272 testes). |
-| `npm run test:e2e --workspace=@shapeiro/api` | Integração com PostgreSQL de verdade (149 testes). Use um banco só de teste. |
+| `npm test` | Contratos, regras de negócio e manequim (277 testes). |
+| `npm run test:e2e --workspace=@shapeiro/api` | Integração com PostgreSQL de verdade (154 testes). Use um banco só de teste. |
 
 ## Estrutura do projeto
 
@@ -216,25 +182,13 @@ deploy/               Docker Compose, HTTPS, backup e restauração
 - [Guia de instalação](INSTALAR.md): servidor, rede da academia, backup, catraca, WhatsApp e problemas comuns
 - [Créditos dos exercícios](apps/web/public/exercicios/CREDITOS.md)
 
-## Projeto
+## Origem e licença
 
-Shapeiro é desenvolvido por [Matheus Mongarde](https://github.com/matheusmongarde).
+O Supineiro é baseado no [Shapeiro](https://github.com/matheusmongarde/shapeiro), de Matheus Mongarde, publicado sob a licença [MIT](./LICENSE). O código interno ainda usa `shapeiro` em nomes técnicos (pacotes, variáveis do `.env`, banco e contêineres), para não quebrar instalações que já existem.
 
 ### Créditos
 
-- Mascote feito com o [Open Bot Avatar](https://github.com/DominikScholz/open-bot-avatar), de Dominik Scholz (MIT).
+- Símbolo animado com o [Open Bot Avatar](https://github.com/DominikScholz/open-bot-avatar), de Dominik Scholz (MIT).
 - Exercícios do [wger](https://wger.de), com autor e licença de cada um em [CREDITOS.md](apps/web/public/exercicios/CREDITOS.md).
 - Manequim 3D com a malha do [MakeHuman](http://www.makehumancommunity.org/) (CC0), tirada do [Anny](https://github.com/naver/anny) (Apache 2.0).
 - Fonte [Barlow](https://github.com/jpt/barlow) (SIL Open Font License 1.1).
-
-### Comunidade
-
-Entre na [comunidade do X no WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r) para trocar ideias e receber as novidades primeiro.
-
-## Bugs e PRs
-
-**Este projeto é de vocês.** O código está inteiro aqui, de graça. Baixe, modifique, adapte para o seu cliente, venda, monte sua empresa em cima dele e vá ganhar dinheiro. Sério, fique à vontade: foi para isso que ele foi aberto.
-
-**Issues e Pull Requests estão desligados.** 🙏 Não é abandono, é de propósito: esta versão fica como está. Quer algo diferente? Faça um fork e deixe do seu jeito.
-
-**Achou um bug?** Conta na [comunidade do WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r) ou chama o [@mongarde](https://x.com/mongarde) no X. 🧡

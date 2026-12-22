@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shapeiro — restaura um backup feito pelo deploy/backup.sh. APAGA os dados atuais e põe os do backup.
+# Supineiro — restaura um backup feito pelo deploy/backup.sh. APAGA os dados atuais e põe os do backup.
 #
 #   Instalação com Docker (padrão):   ./deploy/restore.sh backups/shapeiro-backup-....tar.gz
 #   Instalação sem Docker:            DATABASE_URL=... STORAGE_LOCAL_DIR=... ./deploy/restore.sh arquivo.tar.gz --local
@@ -22,8 +22,8 @@ ARQUIVO="$(cd "$(dirname "$ARQUIVO")" && pwd)/$(basename "$ARQUIVO")"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-tar -C "$WORK" -xzf "$ARQUIVO" manifesto.txt banco.dump arquivos.tar || falha "o arquivo não é um backup do Shapeiro."
-grep -q '^shapeiro-backup 1$' "$WORK/manifesto.txt" || falha "o arquivo não é um backup do Shapeiro."
+tar -C "$WORK" -xzf "$ARQUIVO" manifesto.txt banco.dump arquivos.tar || falha "o arquivo não é um backup do Supineiro."
+grep -q '^shapeiro-backup 1$' "$WORK/manifesto.txt" || falha "o arquivo não é um backup do Supineiro."
 for parte in banco.dump arquivos.tar; do
   esperado="$(sed -n "s/^$parte=//p" "$WORK/manifesto.txt")"
   [ "$(sha "$WORK/$parte")" = "$esperado" ] || falha "$parte está corrompido (soma sha256 não confere)."

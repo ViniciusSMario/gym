@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { PRODUCT_NAME } from '@shapeiro/contracts';
 import type { AvatarMood, AvatarState } from 'open-bot-avatar';
 import type { MountedAvatar } from 'open-bot-avatar/dom';
-import { SHAPEIRO_AVATAR } from './shapeiro-avatar';
-import { ShapeiroMark } from './shapeiro-mark';
+import { PRODUCT_AVATAR } from './product-avatar';
+import { ProductMark } from './product-mark';
 
 type Props = {
   state?: AvatarState;
@@ -21,10 +22,10 @@ function accentColor(): string {
 }
 
 /**
- * Mascote vivo do Shapeiro (Open Bot Avatar): pisca, olha para o ponteiro e muda de estado.
+ * Mascote vivo do produto (Open Bot Avatar): pisca, olha para o ponteiro e muda de estado.
  * Antes de montar (e sem JavaScript) mostra o logo plano. Respeita "reduzir movimento" do sistema.
  */
-export function ShapeiroMascot({ state = 'idle', mood = 'neutral', className, followPointer = true }: Props) {
+export function ProductMascot({ state = 'idle', mood = 'neutral', className, followPointer = true }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const avatar = useRef<MountedAvatar | null>(null);
 
@@ -35,7 +36,7 @@ export function ShapeiroMascot({ state = 'idle', mood = 'neutral', className, fo
       if (cancelled || !host.current) return;
       host.current.replaceChildren();
       avatar.current = mountAvatar(host.current, {
-        definition: SHAPEIRO_AVATAR, color: accentColor(), followPointer, state, mood, label: 'Shapeiro',
+        definition: PRODUCT_AVATAR, color: accentColor(), followPointer, state, mood, label: PRODUCT_NAME,
       });
       // Troca de tema claro/escuro muda a cor de destaque.
       observer = new MutationObserver(() => avatar.current?.update({ color: accentColor() }));
@@ -57,7 +58,7 @@ export function ShapeiroMascot({ state = 'idle', mood = 'neutral', className, fo
 
   return (
     <div ref={host} className={className} data-testid="brand-mascot">
-      <ShapeiroMark className="h-full w-full text-[var(--shapeiro-accent)]" />
+      <ProductMark className="h-full w-full text-[var(--shapeiro-accent)]" />
     </div>
   );
 }

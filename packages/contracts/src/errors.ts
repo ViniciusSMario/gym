@@ -43,7 +43,7 @@ export const ApiErrorBodySchema = z.object({
 export type ApiErrorBody = z.infer<typeof ApiErrorBodySchema>;
 
 /**
- * Envelope padrão de erro para todas as respostas >= 400 da API Shapeiro.
+ * Envelope padrão de erro para todas as respostas >= 400 da API.
  */
 export const ApiErrorEnvelopeSchema = z.object({
   error: ApiErrorBodySchema,

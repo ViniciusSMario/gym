@@ -191,7 +191,7 @@ function PairingDrawer({ pairing, linked, onClose }: { pairing: { name: string; 
             </li>
           ))}
         </ol>
-        <a href="/catraca/shapeiro-catraca.zip" download data-testid="turnstile-download"
+        <a href="/catraca/supineiro-catraca.zip" download data-testid="turnstile-download"
           className="inline-flex h-11 w-fit items-center rounded-full bg-[var(--shapeiro-brand-primary)] px-5 text-[14px] font-medium text-[var(--shapeiro-on-brand)] hover:opacity-90">{p.download}</a>
         <div className="flex flex-col gap-2">
           <label className="text-[13px] font-medium text-[var(--shapeiro-ink-soft)]" htmlFor="pairing-code">{p.code}</label>

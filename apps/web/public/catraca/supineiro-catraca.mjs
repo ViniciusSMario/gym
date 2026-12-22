@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 /**
- * Ponte da catraca do Shapeiro. Roda no computador da recepção, na mesma rede da catraca.
+ * Ponte da catraca do Supineiro. Roda no computador da recepção, na mesma rede da catraca.
  * Precisa só do Node 20 ou mais novo: não instala mais nada.
  *
- *   node shapeiro-catraca.mjs           abre http://localhost:4380
+ *   node supineiro-catraca.mjs           abre http://localhost:4380
  *
  * O que fica neste computador: o código de ligação, a senha da catraca e a última lista de quem pode
  * entrar (para funcionar sem internet). Rosto e digital ficam só dentro da catraca.
  */
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir, networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 import { createSocket } from 'node:dgram';
 
 const VERSION = '1.0.0';
 const PORT = Number(process.env.CATRACA_PORTA || 4380);
-const DIR = process.env.CATRACA_PASTA || join(homedir(), '.shapeiro-catraca');
+/** Quem já usava a ponte com o nome antigo continua com a mesma pasta: catracas ligadas, lista e passagens guardadas. */
+const OLD_DIR = join(homedir(), '.shapeiro-catraca');
+const DIR = process.env.CATRACA_PASTA || (existsSync(OLD_DIR) ? OLD_DIR : join(homedir(), '.supineiro-catraca'));
 const SLOW = 3500; // a catraca desiste de esperar em 5 s; antes disso a ponte decide com a lista guardada
 const MAX_QUEUE = 5000;
 
@@ -38,7 +40,7 @@ const cleanCard = (v) => String(v ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/,
 const config = readJson('config.json', { devices: [] });
 const devices = new Map();
 
-// ------------------------------------------------------------------ Conversa com o Shapeiro
+// ------------------------------------------------------------------ Conversa com o Supineiro
 
 class ApiError extends Error { constructor(status, message) { super(message); this.status = status; } }
 async function api(d, method, path, body, timeout = 8000) {
@@ -48,7 +50,7 @@ async function api(d, method, path, body, timeout = 8000) {
   });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.error?.message || `O Shapeiro respondeu ${res.status}.`);
+  if (!res.ok) throw new ApiError(res.status, data?.error?.message || `O Supineiro respondeu ${res.status}.`);
   return data;
 }
 
@@ -95,10 +97,10 @@ class ControlId {
     const address = `${ip}:${PORT}/cid/${this.d.cfg.secret}`;
     if (this.ready && this.address === address) return;
     const found = await this.call('load_objects', { object: 'devices' }).catch(() => ({ devices: [] }));
-    const mine = (found.devices ?? []).find((x) => x.name === 'Shapeiro');
+    const mine = (found.devices ?? []).find((x) => x.name === 'Supineiro' || x.name === 'Shapeiro');
     let id = mine?.id;
     if (mine && mine.ip !== address) await this.call('modify_objects', { object: 'devices', values: { ip: address }, where: { devices: { id } } });
-    if (!mine) id = (await this.call('create_objects', { object: 'devices', values: [{ name: 'Shapeiro', ip: address, public_key: '' }] })).ids?.[0];
+    if (!mine) id = (await this.call('create_objects', { object: 'devices', values: [{ name: 'Supineiro', ip: address, public_key: '' }] })).ids?.[0];
     if (!id) throw new Error('Não consegui cadastrar esta ponte na catraca.');
     await this.call('set_configuration', { online_client: { server_id: String(id) } });
     const online = { extract_template: '0', max_request_attempts: '3' };
@@ -243,7 +245,7 @@ class Device {
   }
   async loopHello() {
     while (!this.stopped) {
-      try { await this.hello(); } catch (e) { this.online = false; this.error = e.status === 401 ? e.message : 'Sem conexão com o Shapeiro. A catraca segue com a última lista.'; }
+      try { await this.hello(); } catch (e) { this.online = false; this.error = e.status === 401 ? e.message : 'Sem conexão com o Supineiro. A catraca segue com a última lista.'; }
       await sleep(this.online ? 20_000 : 5_000);
     }
   }
@@ -460,7 +462,7 @@ const server = createServer(async (req, res) => {
   } catch (e) { return json(400, { error: e instanceof Error ? e.message : 'Falhou.' }); }
 });
 
-const PAGE = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catraca · Shapeiro</title>
+const PAGE = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catraca · Supineiro</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,"Segoe UI",sans-serif;background:#f3f2ef;color:#1b1b1a}
 main{max-width:760px;margin:0 auto;padding:40px 20px 80px}h1{font-size:30px;letter-spacing:-.02em;margin:0 0 24px}h2{font-size:20px;margin:0}
@@ -474,7 +476,7 @@ button.s{background:#e9e7e1;color:#1b1b1a}button:disabled{opacity:.5}:focus-visi
 #t.v{display:flex}#t.y{background:#14713a}#t.w{background:#a65f00}#t.n{background:#b3331b}#t b{font-size:clamp(40px,9vw,120px);line-height:1.05;letter-spacing:-.03em}#t span{font-size:clamp(20px,3.4vw,40px);margin-top:18px}
 #t button{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.18)}#t video{width:min(420px,70vw);border-radius:18px;margin-top:28px}#t.y video,#t.w video,#t.n video{display:none}
 </style></head><body><main><h1>Catraca</h1><div id="l"></div>
-<section class="c"><h2>Ligar uma catraca</h2><label for="k">Código de ligação (Shapeiro, em Check-in → Catracas)</label><textarea id="k" spellcheck="false"></textarea><div class="r" style="margin-top:12px"><button id="g">Ligar</button></div><p class="e" id="ge" role="alert"></p></section></main>
+<section class="c"><h2>Ligar uma catraca</h2><label for="k">Código de ligação (Supineiro, em Check-in → Catracas)</label><textarea id="k" spellcheck="false"></textarea><div class="r" style="margin-top:12px"><button id="g">Ligar</button></div><p class="e" id="ge" role="alert"></p></section></main>
 <div id="t" role="status" aria-live="assertive"><button id="x">Fechar</button><b id="tb"></b><span id="ts"></span><video id="v" muted playsinline hidden></video></div>
 <script>
 const $=(i)=>document.getElementById(i),esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>'&#'+c.charCodeAt(0)+';');
@@ -482,13 +484,13 @@ const call=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'content
 let sig='',full=null,shown='',list=[],cam=null;
 const opt=(v,t,s)=>'<option value="'+v+'"'+(v===s?' selected':'')+'>'+t+'</option>';
 function card(d){const s=d.settings,c=d.kind==='CONTROL_ID',r=d.kind==='RELAY';
- const st=!d.online?['no','Sem conexão com o Shapeiro']:d.kind==='SIMULATOR'||d.deviceOnline?['ok','Funcionando']:!d.configured?['no','Falta o endereço']:['no','Catraca não responde'];
+ const st=!d.online?['no','Sem conexão com o Supineiro']:d.kind==='SIMULATOR'||d.deviceOnline?['ok','Funcionando']:!d.configured?['no','Falta o endereço']:['no','Catraca não responde'];
  return '<section class="c" data-id="'+d.id+'"><div class="r sp"><h2>'+esc(d.name)+'</h2><span class="p '+st[0]+'">'+st[1]+'</span></div><p class="m">'+esc([d.academy,d.deviceInfo,d.people+(d.people===1?' pessoa na lista':' pessoas na lista'),d.queue?d.queue+' entradas para enviar':''].filter(Boolean).join(' · '))+'</p>'
  +(d.error||d.deviceError?'<p class="e">'+esc(d.error||d.deviceError)+'</p>':'')
  +(c?'<div class="g"><div><label>Endereço IP da catraca</label><input name="host" value="'+esc(s.host)+'" placeholder="192.168.0.129"></div><div><label>O que ela abre</label><select name="action">'+opt('catra','Catraca (iDBlock)',s.action)+opt('door','Porta ou relé do leitor',s.action)+opt('sec_box','Caixa de segurança (SecBox)',s.action)+'</select></div><div><label>Usuário dela</label><input name="login" value="'+esc(s.login)+'" autocomplete="off"></div><div><label>Senha dela</label><input name="password" type="password" autocomplete="new-password" placeholder="'+(s.hasPassword?'guardada':'')+'"></div></div>':'')
  +(r?'<div class="g"><div><label>Relé</label><select name="relay">'+opt('shelly2','Shelly Plus, Pro ou Gen3',s.relay)+opt('shelly1','Shelly 1 (antigo)',s.relay)+opt('other','Outro (endereço completo)',s.relay)+'</select></div><div><label>IP do relé</label><input name="host" value="'+esc(s.host)+'" placeholder="192.168.0.50"></div></div><label>Endereço completo, se for outro relé</label><input name="relayUrl" value="'+esc(s.relayUrl)+'" placeholder="http://192.168.0.50/abrir">':'')
  +'<div class="r" style="margin-top:16px">'+(c||r?'<button data-a="salvar">Salvar e conectar</button>':'')+'<button class="s" data-a="testar">Abrir uma vez para testar</button><button class="s" data-a="tela">Tela de entrada</button><button class="s" data-a="remover">Desligar daqui</button></div><p class="e" role="alert" data-e></p></section>'}
-function paint(d){const s=d.screen,t=$('t');if(s){if(s.id!==shown){shown=s.id;t.className='v '+(s.allowed?(s.attention?'w':'y'):'n');$('tb').textContent=s.allowed?(s.name||'Pode passar').split(' ')[0]:'Espere';$('ts').textContent=s.message}}else{t.className='v';shown='';$('tb').textContent=d.academy||'Shapeiro';$('ts').textContent='Aproxime o QR do app ou o cartão'}}
+function paint(d){const s=d.screen,t=$('t');if(s){if(s.id!==shown){shown=s.id;t.className='v '+(s.allowed?(s.attention?'w':'y'):'n');$('tb').textContent=s.allowed?(s.name||'Pode passar').split(' ')[0]:'Espere';$('ts').textContent=s.message}}else{t.className='v';shown='';$('tb').textContent=d.academy||'Supineiro';$('ts').textContent='Aproxime o QR do app ou o cartão'}}
 async function tick(){try{const e=await call('/api/estado');list=e.devices;if(full){const d=list.find((x)=>x.id===full);if(d)paint(d)}else{const n=JSON.stringify(list.map((d)=>({...d,screen:0})));const typing=document.activeElement&&$('l').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName);if(n!==sig&&!typing){sig=n;$('l').innerHTML=list.map(card).join('')}}}catch{}setTimeout(tick,full?250:1500)}
 $('g').onclick=async()=>{$('ge').textContent='';$('g').disabled=true;try{await call('/api/ligar',{code:$('k').value});$('k').value=''}catch(e){$('ge').textContent=e.message}$('g').disabled=false};
 $('l').onclick=async(ev)=>{const b=ev.target.closest('button');if(!b)return;const s=b.closest('section'),id=s.dataset.id,a=b.dataset.a,er=s.querySelector('[data-e]');er.textContent='';

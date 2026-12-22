@@ -2,7 +2,7 @@
   "name": "@shapeiro/api",
   "version": "1.0.0",
   "private": true,
-  "description": "API monólito modular NestJS + Prisma + Swagger do Shapeiro",
+  "description": "API monólito modular NestJS + Prisma + Swagger do Supineiro",
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",

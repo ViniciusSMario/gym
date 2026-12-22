@@ -11,7 +11,7 @@ import { ControlIdSimulator } from './helpers/control-id-simulator';
 import { createPhase0TestContext, type Phase0TestContext, removeOperationalData, teardownPhase0TestContext } from './helpers/phase0-test-harness';
 
 const DAY = 86_400_000;
-const BRIDGE = resolve(__dirname, '../../web/public/catraca/shapeiro-catraca.mjs');
+const BRIDGE = resolve(__dirname, '../../web/public/catraca/supineiro-catraca.mjs');
 const until = async <T>(what: string, check: () => T | Promise<T>, ms = 15_000): Promise<NonNullable<T>> => {
   const end = Date.now() + ms;
   for (;;) { const v = await check(); if (v) return v as NonNullable<T>; if (Date.now() > end) throw new Error(`Não aconteceu: ${what}`); await new Promise((d) => setTimeout(d, 100)); }

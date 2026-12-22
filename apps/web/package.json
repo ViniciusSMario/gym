@@ -2,7 +2,7 @@
   "name": "@shapeiro/web",
   "version": "1.0.0",
   "private": true,
-  "description": "Aplicação web Next.js App Router (4 portais + PWA + i18n) do Shapeiro",
+  "description": "Aplicação web Next.js App Router (4 portais + PWA + i18n) do Supineiro",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "node scripts/pacote-catraca.mjs && next build",

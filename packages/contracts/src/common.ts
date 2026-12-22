@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Cabeçalhos HTTP padronizados da plataforma Shapeiro.
+ * Cabeçalhos HTTP padronizados da plataforma.
  * O contexto de organização vem sempre da sessão/JWT autenticada no servidor.
  * A unidade ativa opcional é enviada via `x-unit-id` e validada contra a organização do usuário.
  */

@@ -1,6 +1,6 @@
-# Instalação — Shapeiro
+# Instalação — Supineiro
 
-Guia para colocar o Shapeiro no ar numa academia. A instalação usa Docker: um comando sobe o banco, a API, o site e o HTTPS.
+Guia para colocar o Supineiro no ar numa academia. A instalação usa Docker: um comando sobe o banco, a API, o site e o HTTPS.
 
 ## 1. O que você precisa
 - Um computador ou servidor ligado o dia todo, com Linux, macOS ou Windows (com WSL 2):
@@ -12,8 +12,8 @@ Guia para colocar o Shapeiro no ar numa academia. A instalação usa Docker: um 
 
 ## 2. Baixar
 ```sh
-git clone https://github.com/matheusmongarde/shapeiro.git
-cd shapeiro
+git clone https://github.com/ViniciusSMario/gym.git
+cd gym
 ```
 Se baixou o `.zip`, descompacte e entre na pasta.
 
@@ -68,7 +68,7 @@ Ficam os 14 mais novos; mude com `BACKUP_KEEP=30 ./deploy/backup.sh`.
 
 **Automático todo dia às 3h** (Linux/macOS): rode `crontab -e` e acrescente a linha abaixo, trocando o caminho:
 ```
-0 3 * * * cd /caminho/do/shapeiro && ./deploy/backup.sh >> backups/backup.log 2>&1
+0 3 * * * cd /caminho/do/gym && ./deploy/backup.sh >> backups/backup.log 2>&1
 ```
 Copie os backups para fora do servidor (HD externo, outro computador ou nuvem). Um backup que fica só no mesmo disco não protege de defeito no disco. O arquivo tem dados pessoais e de saúde dos alunos: guarde com o mesmo cuidado das senhas.
 
@@ -83,7 +83,7 @@ O script:
 4. apaga os dados atuais e põe os do backup;
 5. liga a API e o site de novo.
 
-Um backup de uma versão mais antiga do Shapeiro funciona: a API aplica as migrações que faltam ao subir. O contrário não: não restaure um backup de uma versão mais nova num Shapeiro mais antigo.
+Um backup de uma versão mais antiga do Supineiro funciona: a API aplica as migrações que faltam ao subir. O contrário não: não restaure um backup de uma versão mais nova num Supineiro mais antigo.
 
 **Teste a restauração de vez em quando**, de preferência num computador separado. Backup que nunca foi restaurado não é garantia.
 
@@ -105,7 +105,7 @@ As migrações rodam sozinhas. Veja antes o que mudou em **Atualizações**, no 
 
 ## 8.1 Catraca
 1. Dê um IP fixo para a catraca e para o computador da recepção no roteador.
-2. No Shapeiro, com o dono: **Check-in → Catracas → Nova catraca**. Baixe a ponte e copie o código.
+2. No Supineiro, com o dono: **Check-in → Catracas → Nova catraca**. Baixe a ponte e copie o código.
 3. No computador da recepção, descompacte, abra `iniciar-catraca` (precisa do Node.js LTS), cole o código e informe o IP da catraca.
 4. Clique em **Abrir uma vez para testar** e coloque a ponte para abrir junto com o computador.
 
