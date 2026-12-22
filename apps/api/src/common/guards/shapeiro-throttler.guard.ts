@@ -91,7 +91,12 @@ export class ShapeiroThrottlerGuard extends ThrottlerGuard {
           const payload = await this.tokenService.verifyAccessToken(token);
           return `${payload.orgId}:${payload.sub}`;
         } catch {
-          // Token inválido/expirado cai para limitação por IP
+          // Token do app do aluno: os alunos saem todos pelo Wi-Fi da academia, então conta por aluno
+          try {
+            return `member:${(await this.tokenService.verifyMemberAccessToken(token)).sub}`;
+          } catch {
+            // Token inválido/expirado cai para limitação por IP
+          }
         }
       }
     }

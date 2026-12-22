@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownIcon, ArrowUpIcon, Button, InnerCard, TrophyIcon } from '@shapeiro/ui';
+import { ArrowDownIcon, ArrowUpIcon, InnerCard, TrophyIcon } from '@shapeiro/ui';
 import { defaultMannequinLook, type MannequinLook, type MemberBody } from '@shapeiro/contracts';
 import { ptBR } from '../../i18n';
 import { plural } from '../../i18n/member-app.pt-BR';
@@ -14,7 +14,7 @@ import { LookPicker } from '../mannequin/look-picker';
 import { MannequinStudio } from '../mannequin/mannequin-studio';
 import { FrequencyChart } from '../progress/frequency-chart';
 import { deadlineText, goalTitle } from '../progress/member-progress-view';
-import { QrCode } from '../qr-code';
+import { MemberSessionsList } from './member-sessions-list';
 import { MemberHeading } from './member-shell';
 import { MemberError, MemberLoading } from './member-today-view';
 import { useMemberSession } from './member-session';
@@ -84,6 +84,7 @@ function BodyStat({ label, value, previous, unit, testId }: { label: string; val
 }
 
 export function MemberProgressView() {
+  const { profile } = useMemberSession();
   const loader = useCallback((signal?: AbortSignal) => memberApi.progress(signal), []);
   const resource = useApiResource(loader, [], true);
   if (resource.error) return <MemberError message={resource.error.message} onRetry={resource.reload} />;
@@ -172,6 +173,8 @@ export function MemberProgressView() {
         </InnerCard>
       </section>
 
+      {profile?.workoutsEnabled && <MemberSessionsList />}
+
       {data.wods && (data.wods.benchmarks.length > 0 || data.wods.recent.length > 0) && (
         <section className="flex flex-col gap-2">
           <MemberHeading>{data.wods.benchmarks.length ? copy.benchmarks : copy.recentWods}</MemberHeading>
@@ -197,50 +200,5 @@ export function MemberProgressView() {
         </section>
       )}
     </>
-  );
-}
-
-/** QR de check-in: vale 60 s e se renova sozinho alguns segundos antes de vencer. */
-export function MemberCheckinView() {
-  const c = ptBR.memberApp.checkin;
-  const { profile } = useMemberSession();
-  const [code, setCode] = useState<{ code: string; expiresAt: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-
-  const loading = useRef(false);
-  const load = useCallback(async () => {
-    if (loading.current) return;
-    loading.current = true;
-    setError(null);
-    try {
-      const res = await memberApi.checkinCode();
-      setCode({ code: res.code, expiresAt: new Date(res.expiresAt).getTime() });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : ptBR.errors.genericDescription);
-    } finally {
-      loading.current = false;
-    }
-  }, []);
-
-  useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const left = code ? Math.max(0, Math.ceil((code.expiresAt - now) / 1000)) : 0;
-  useEffect(() => { if (code && left <= 5) void load(); }, [code, left, load]);
-
-  if (error) return <MemberError message={error} onRetry={() => void load()} />;
-  return (
-    <div className="flex flex-col items-center gap-5 pt-4 text-center">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[24px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]">{profile?.fullName}</h1>
-        <p className="text-[14px] text-[var(--shapeiro-ink-muted)]">{c.subtitle}</p>
-      </div>
-      {code ? <QrCode value={code.code} label={c.alt} size={260} testId="member-checkin-qr" /> : <div className="h-[260px] w-[260px] animate-pulse rounded-[12px] bg-[var(--shapeiro-field)]" />}
-      <p className="text-[13px] tabular-nums text-[var(--shapeiro-ink-muted)]" aria-live="off">{code ? fillTemplate(c.expires, { seconds: left }) : ptBR.memberApp.loading}</p>
-      <Button variant="secondary" onClick={() => void load()}>{c.refresh}</Button>
-    </div>
   );
 }

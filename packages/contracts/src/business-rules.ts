@@ -79,6 +79,9 @@ export const BusinessRuleValuesSchema = z.object({
   turnstileReentryMinutes: z.number().int().min(0).max(240),
   /** Dias sem plano até apagar rosto e cartão da catraca (LGPD). */
   turnstileForgetDays: z.number().int().min(1).max(730),
+  // 20 — app do aluno
+  /** O aluno só registra a ficha pelo app depois da entrada do dia; a equipe registra sempre. */
+  workoutRequiresCheckIn: z.boolean(),
 }).strict();
 
 export const DEFAULT_BUSINESS_RULES = BusinessRuleValuesSchema.parse({
@@ -144,6 +147,7 @@ export const DEFAULT_BUSINESS_RULES = BusinessRuleValuesSchema.parse({
   classInstructorRequiresCref: true,
   turnstileReentryMinutes: 15,
   turnstileForgetDays: 90,
+  workoutRequiresCheckIn: false,
 });
 export type BusinessRuleValues = z.infer<typeof BusinessRuleValuesSchema>;
 

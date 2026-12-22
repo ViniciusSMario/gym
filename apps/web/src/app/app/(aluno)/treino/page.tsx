@@ -1,6 +1,6 @@
 import { MemberWorkoutView } from '../../../../components/member-app/member-workout-view';
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {
-  const { dia } = await searchParams;
-  return <MemberWorkoutView initialDayId={typeof dia === 'string' ? dia : null} />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ dia?: string; iniciar?: string }> }) {
+  const { dia, iniciar } = await searchParams;
+  return <MemberWorkoutView initialDayId={typeof dia === 'string' ? dia : null} starting={iniciar === '1'} />;
 }

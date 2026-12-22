@@ -81,6 +81,36 @@ export const ptBR = {
     submit: 'Entrar no painel',
     submitting: 'Autenticando...',
   },
+  install: {
+    panel: 'Painel',
+    title: 'Instalar na tela inicial',
+    subtitle: '{name} abre com um toque, em tela cheia, sem loja de aplicativos.',
+    cardTitle: 'Use como aplicativo',
+    cardText: 'Abre com um toque, em tela cheia.',
+    action: 'Instalar',
+    dismiss: 'Não mostrar mais este convite',
+    menu: 'Instalar aplicativo',
+    row: 'Aplicativo na tela inicial',
+    close: 'Entendi',
+    steps: {
+      ios: [
+        'Toque em Compartilhar, o quadrado com a seta para cima. Se ele não aparecer, toque antes nos três pontinhos.',
+        'Role a lista e escolha "Adicionar à Tela de Início".',
+        'Toque em "Adicionar". O ícone aparece junto dos outros aplicativos.',
+      ],
+      android: [
+        'Abra o menu do navegador, os três pontinhos no canto da tela.',
+        'Toque em "Instalar app" ou "Adicionar à tela inicial".',
+        'Confirme. O ícone aparece junto dos outros aplicativos.',
+      ],
+      desktop: [
+        'No Chrome ou no Edge, clique no ícone de instalar, no fim da barra de endereço. No Safari do Mac, abra Arquivo e escolha "Adicionar ao Dock".',
+        'Confirme. O sistema passa a abrir em janela própria, com ícone.',
+      ],
+    },
+    loginAgain: 'Na primeira vez que abrir pelo ícone, o iPhone pede para entrar de novo com e-mail e senha.',
+    insecure: 'Este endereço não usa HTTPS. Assim, o navegador cria só um atalho, que abre como página comum.',
+  },
   shell: {
     password: {
       open: 'Minha senha',
@@ -398,6 +428,7 @@ export const ptBR = {
         'member_app.invited': 'Convite do app enviado',
         'member_app.activated': 'App do aluno ativado',
         'member_app.revoked': 'Acesso ao app revogado',
+        'member_app.password_changed': 'Aluno trocou a senha do app',
         'member_app.refresh_reuse_detected': 'Reuso de sessão do app bloqueado',
         'finance.charge_created': 'Cobrança criada',
         'finance.charge_canceled': 'Cobrança cancelada',

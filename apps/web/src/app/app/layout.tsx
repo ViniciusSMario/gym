@@ -2,14 +2,16 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { MemberSessionProvider } from '../../components/member-app/member-session';
 import { ptBR } from '../../i18n';
+import { appIconUrl } from '../../lib/app-icon';
 import { loadBrand } from '../../lib/brand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { name } = await loadBrand();
+  const brand = await loadBrand();
   return {
     title: ptBR.memberApp.title,
     manifest: '/app.webmanifest',
-    appleWebApp: { capable: true, statusBarStyle: 'default', title: name },
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: brand.name },
+    icons: { icon: brand.iconUrl ?? '/icon.svg', apple: appIconUrl('aluno', brand, 180) },
     robots: { index: false, follow: false },
   };
 }

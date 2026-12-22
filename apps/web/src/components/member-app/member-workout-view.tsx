@@ -2,16 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { Exercise, WorkoutItem, WorkoutPlan } from '@shapeiro/contracts';
-import { Button, CheckIcon, InnerCard, Input, Select } from '@shapeiro/ui';
+import type { Exercise, MemberExerciseHistory, WorkoutItem, WorkoutPlan } from '@shapeiro/contracts';
+import { Button, CheckIcon, InnerCard, Input, LockIcon, Select, TrophyIcon } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
 import { plural } from '../../i18n/member-app.pt-BR';
+import { ShapeiroApiError } from '../../lib/api-client';
 import { apiErrorFeedback } from '../../lib/form-errors';
 import { fillTemplate } from '../../lib/i18n-format';
 import { memberApi } from '../../lib/member-api';
 import { useApiResource } from '../../lib/use-api-resource';
 import { FormAlert } from '../admin/form-alert';
 import { ExerciseAnimation } from '../training/exercise-media';
+import { CheckinQr, useCheckInStatus } from './member-checkin';
+import { setsLine } from './member-sessions-list';
 import { dayTitle, MemberError, MemberLoading } from './member-today-view';
 
 const copy = ptBR.memberApp.workout;
@@ -21,6 +24,37 @@ type Progress = Record<string, SetState>;
 
 const keyOf = (itemId: string, n: number) => `${itemId}#${n}`;
 const storageKey = (planId: string, dayId: string) => `shapeiro.member.workout.${planId}.${dayId}`;
+/** Treino largado no meio vale até o dia acabar; depois disso começa limpo. */
+const RESUME_MS = 12 * 3_600_000;
+
+interface StoredWorkout { startedAt: number; progress: Progress }
+
+/** Fica no aparelho (e não só na aba): fechar o app no meio do treino não perde as séries. */
+function readStored(key: string): StoredWorkout | null {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(key) ?? 'null') as StoredWorkout | null;
+    if (parsed && Date.now() - parsed.startedAt < RESUME_MS) return parsed;
+    window.localStorage.removeItem(key);
+  } catch { /* sem armazenamento: começa do zero */ }
+  return null;
+}
+const clearStored = (key: string) => { try { window.localStorage.removeItem(key); } catch { /* sem armazenamento */ } };
+
+/** Tela acesa enquanto o treino está aberto (onde o celular permite). */
+function useWakeLock(active: boolean) {
+  useEffect(() => {
+    if (!active || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let closed = false;
+    const acquire = () => {
+      if (document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then((next) => { if (closed) void next.release(); else lock = next; }, () => undefined);
+    };
+    acquire();
+    document.addEventListener('visibilitychange', acquire); // o celular solta a trava ao trocar de app
+    return () => { closed = true; document.removeEventListener('visibilitychange', acquire); void lock?.release(); };
+  }, [active]);
+}
 
 export function restClock(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -31,7 +65,10 @@ export function restClock(seconds: number): string {
 /** "8-12" → "8"; "10" → "10"; "até a falha" → "". */
 const defaultReps = (reps: string) => reps.match(/\d+/)?.[0] ?? '';
 const fmtLoad = (kg: number | null) => (kg === null ? '' : String(kg).replace('.', ','));
-const initialSet = (item: WorkoutItem): SetState => ({ reps: defaultReps(item.reps), load: fmtLoad(item.loadKg), done: false });
+/** Sem carga na ficha, começa pela carga da última vez naquela série. */
+const initialSet = (item: WorkoutItem, last?: MemberExerciseHistory, n = 1): SetState => ({
+  reps: defaultReps(item.reps), load: fmtLoad(item.loadKg ?? last?.lastSets.find((s) => s.setNumber === n)?.loadKg ?? null), done: false,
+});
 const parseLoad = (text: string): number | null | 'invalid' => {
   const t = text.trim().replace(',', '.');
   if (!t) return null;
@@ -111,12 +148,36 @@ function RestTimer({ endsAt, total, nextName, onAdd, onClose }: {
   );
 }
 
-function ItemCard({ item, exercise, progress, onChange, onToggle }: {
-  item: WorkoutItem; exercise: Exercise | undefined; progress: Progress;
+/** Academia que exige check-in: a ficha fica à vista e o QR a um toque; libera sozinho quando a entrada é registrada. */
+function CheckInLock({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <InnerCard className="flex flex-col gap-4" data-testid="workout-lock">
+      <div className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--shapeiro-field)] text-[var(--shapeiro-ink)]"><LockIcon size={18} /></span>
+        <div className="min-w-0">
+          <p className="font-display text-[16px] font-semibold leading-snug text-[var(--shapeiro-ink)]">{copy.lock.title}</p>
+          <p className="mt-1 text-[13px] text-[var(--shapeiro-ink-muted)]">{copy.lock.text}</p>
+        </div>
+      </div>
+      {open && <CheckinQr size={220} />}
+      <Button variant={open ? 'ghost' : 'accent'} className="h-11 w-full text-[14px]" onClick={onToggle} aria-expanded={open} data-testid="workout-lock-qr">
+        {open ? copy.lock.hideQr : copy.lock.showQr}
+      </Button>
+    </InnerCard>
+  );
+}
+
+function ItemCard({ item, exercise, last, progress, locked, onChange, onToggle }: {
+  item: WorkoutItem; exercise: Exercise | undefined; last: MemberExerciseHistory | undefined; progress: Progress; locked: boolean;
   onChange: (n: number, patch: Partial<SetState>) => void; onToggle: (n: number) => void;
 }) {
   const [motion, setMotion] = useState(false);
   const doneCount = Array.from({ length: item.sets }, (_, i) => progress[keyOf(item.id, i + 1)]?.done).filter(Boolean).length;
+  const pendingWithLast = last ? Array.from({ length: item.sets }, (_, i) => i + 1).filter((n) => {
+    const before = last.lastSets.find((s) => s.setNumber === n)?.loadKg ?? null;
+    const now = progress[keyOf(item.id, n)];
+    return before !== null && now && !now.done && now.load !== fmtLoad(before);
+  }) : [];
   const meta = [fillTemplate(copy.target, { sets: item.sets, reps: item.reps }),
     item.restSeconds ? fillTemplate(copy.rest, { time: restClock(item.restSeconds) }) : null,
     item.method !== 'NORMAL' ? ptBR.ops.workouts.method[item.method] : null, item.tempo].filter(Boolean).join(' · ');
@@ -141,6 +202,15 @@ function ItemCard({ item, exercise, progress, onChange, onToggle }: {
           {motion ? copy.hideMotion : copy.showMotion}
         </button>
       )}
+      {last && last.lastSets.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[12px] bg-[var(--shapeiro-field)] px-3 py-2 text-[13px]" data-testid="workout-last">
+          <span className="tabular-nums text-[var(--shapeiro-ink-soft)]">{fillTemplate(copy.last, { sets: setsLine(last.lastSets) })}</span>
+          {!locked && pendingWithLast.length > 0 && (
+            <button type="button" className="py-1 font-medium text-[var(--shapeiro-ink)] underline underline-offset-4" data-testid="workout-use-last"
+              onClick={() => pendingWithLast.forEach((n) => onChange(n, { load: fmtLoad(last.lastSets.find((s) => s.setNumber === n)!.loadKg) }))}>{copy.useLast}</button>
+          )}
+        </div>
+      )}
       {motion && exercise && <ExerciseAnimation exercise={exercise} variant="card" />}
       <div className="grid grid-cols-[56px_1fr_1fr_48px] items-center gap-2 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--shapeiro-ink-muted)]">
         <span />
@@ -149,17 +219,17 @@ function ItemCard({ item, exercise, progress, onChange, onToggle }: {
         <span />
         {Array.from({ length: item.sets }, (_, i) => {
           const n = i + 1;
-          const s = progress[keyOf(item.id, n)] ?? initialSet(item);
+          const s = progress[keyOf(item.id, n)] ?? initialSet(item, last, n);
           return (
             <div key={n} className="contents" data-testid="workout-set">
               <span className="text-[13px] normal-case tracking-normal text-[var(--shapeiro-ink-muted)]">{fillTemplate(copy.set, { n })}</span>
-              <input className={field} inputMode="numeric" value={s.reps} disabled={s.done} aria-label={`${copy.reps} · ${fillTemplate(copy.set, { n })}`}
+              <input className={field} inputMode="numeric" value={s.reps} disabled={s.done || locked} aria-label={`${copy.reps} · ${fillTemplate(copy.set, { n })}`}
                 onChange={(e) => onChange(n, { reps: e.target.value.replace(/\D/g, '').slice(0, 3) })} />
-              <input className={field} inputMode="decimal" value={s.load} disabled={s.done} aria-label={`${copy.load} · ${fillTemplate(copy.set, { n })}`}
+              <input className={field} inputMode="decimal" value={s.load} disabled={s.done || locked} aria-label={`${copy.load} · ${fillTemplate(copy.set, { n })}`}
                 onChange={(e) => onChange(n, { load: e.target.value.replace(/[^\d.,]/g, '').slice(0, 7) })} />
-              <button type="button" onClick={() => onToggle(n)} aria-pressed={s.done} data-testid="workout-set-done"
+              <button type="button" disabled={locked} onClick={() => onToggle(n)} aria-pressed={s.done} data-testid="workout-set-done"
                 aria-label={s.done ? fillTemplate(copy.undo, { n }) : fillTemplate(copy.markDone, { n })}
-                className={`flex h-11 w-11 items-center justify-center justify-self-end rounded-full border transition-colors active:scale-95 ${s.done ? 'border-transparent bg-[var(--shapeiro-positive)] text-white' : 'border-[var(--shapeiro-border-strong)] text-[var(--shapeiro-ink-muted)]'}`}>
+                className={`flex h-11 w-11 items-center justify-center justify-self-end rounded-full border transition-colors active:scale-95 disabled:opacity-40 ${s.done ? 'border-transparent bg-[var(--shapeiro-positive)] text-white' : 'border-[var(--shapeiro-border-strong)] text-[var(--shapeiro-ink-muted)]'}`}>
                 <CheckIcon size={18} />
               </button>
             </div>
@@ -170,16 +240,27 @@ function ItemCard({ item, exercise, progress, onChange, onToggle }: {
   );
 }
 
-function freshProgress(plan: WorkoutPlan, dayId: string): Progress {
+function freshProgress(plan: WorkoutPlan, dayId: string, history: ReadonlyMap<string, MemberExerciseHistory>): Progress {
   const day = plan.days.find((d) => d.id === dayId);
   const out: Progress = {};
   for (const item of day?.items ?? []) {
-    for (let n = 1; n <= item.sets; n++) out[keyOf(item.id, n)] = initialSet(item);
+    for (let n = 1; n <= item.sets; n++) out[keyOf(item.id, n)] = initialSet(item, history.get(item.exercise.id), n);
   }
   return out;
 }
 
-export function MemberWorkoutView({ initialDayId }: { initialDayId: string | null }) {
+interface Saved { sets: number; day: string; minutes: number | null; volumeKg: number; records: Array<{ name: string; load: number; before: number }> }
+
+function SavedStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-1 flex-col gap-0.5 rounded-[12px] bg-[var(--shapeiro-field)] px-2 py-3">
+      <span className="font-display text-[20px] font-semibold tabular-nums text-[var(--shapeiro-ink)]">{value}</span>
+      <span className="text-[12px] text-[var(--shapeiro-ink-muted)]">{label}</span>
+    </div>
+  );
+}
+
+export function MemberWorkoutView({ initialDayId, starting = false }: { initialDayId: string | null; starting?: boolean }) {
   const loader = useCallback((signal?: AbortSignal) => memberApi.today(signal), []);
   const today = useApiResource(loader, [], true);
   const [dayId, setDayId] = useState<string | null>(initialDayId);
@@ -189,33 +270,36 @@ export function MemberWorkoutView({ initialDayId }: { initialDayId: string | nul
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [saved, setSaved] = useState<{ sets: number; day: string } | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(null);
 
   const plan = today.data?.plan ?? null;
   const activeDayId = plan ? (plan.days.some((d) => d.id === dayId) ? dayId! : today.data?.suggestedDayId ?? plan.days[0]?.id ?? null) : null;
   const day = plan?.days.find((d) => d.id === activeDayId) ?? null;
   const exercises = useMemo(() => new Map((today.data?.exercises ?? []).map((e) => [e.id, e])), [today.data]);
+  const history = useMemo(() => new Map((today.data?.history ?? []).map((h) => [h.exerciseId, h])), [today.data]);
+  const waiting = Boolean(today.data?.checkIn.requiredForWorkout && !today.data.checkIn.checkedInAt);
+  const checkIn = useCheckInStatus(waiting && day !== null && saved === null);
+  // O dono pode desligar a regra com a tela aberta: isso também libera
+  const locked = waiting && !(checkIn && (checkIn.checkedInAt || !checkIn.requiredForWorkout));
+  const [showQr, setShowQr] = useState(starting);
+  useWakeLock(day !== null && saved === null);
 
   // Retoma o treino em andamento (recarregar a página não perde as séries marcadas)
   useEffect(() => {
     if (!plan || !activeDayId) return;
-    const base = freshProgress(plan, activeDayId);
-    try {
-      const stored = window.sessionStorage.getItem(storageKey(plan.id, activeDayId));
-      if (stored) {
-        const parsed = JSON.parse(stored) as Progress;
-        for (const k of Object.keys(base)) if (parsed[k]) base[k] = { ...base[k]!, ...parsed[k] };
-      }
-    } catch {
-      // sessionStorage indisponível: começa do zero
-    }
+    const base = freshProgress(plan, activeDayId, history);
+    const stored = readStored(storageKey(plan.id, activeDayId));
+    if (stored) for (const k of Object.keys(base)) if (stored.progress[k]) base[k] = { ...base[k]!, ...stored.progress[k] };
     setProgress(base);
-  }, [plan, activeDayId]);
+    setStartedAt(stored?.startedAt ?? null);
+  }, [plan, activeDayId, history]);
 
   useEffect(() => {
-    if (!plan || !activeDayId || !Object.keys(progress).length) return;
-    try { window.sessionStorage.setItem(storageKey(plan.id, activeDayId), JSON.stringify(progress)); } catch { /* sem armazenamento */ }
-  }, [progress, plan, activeDayId]);
+    if (!plan || !activeDayId || startedAt === null) return; // só guarda depois da primeira série feita
+    const value: StoredWorkout = { startedAt, progress };
+    try { window.localStorage.setItem(storageKey(plan.id, activeDayId), JSON.stringify(value)); } catch { /* sem armazenamento */ }
+  }, [progress, startedAt, plan, activeDayId]);
 
   const closeTimer = useCallback(() => setTimer(null), []);
 
@@ -229,18 +313,34 @@ export function MemberWorkoutView({ initialDayId }: { initialDayId: string | nul
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--shapeiro-positive)] text-white"><CheckIcon size={26} /></span>
         <p className="font-display text-[22px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]">{copy.savedTitle}</p>
         <p className="text-[14px] text-[var(--shapeiro-ink-muted)]">{fillTemplate(copy.savedText, { sets: saved.sets, day: saved.day, noun: plural(saved.sets, 'série', 'séries') })}</p>
+        <div className="flex w-full gap-2">
+          <SavedStat label={copy.savedSets} value={String(saved.sets)} />
+          {saved.minutes !== null && <SavedStat label={copy.savedMinutes} value={String(saved.minutes)} />}
+          {saved.volumeKg > 0 && <SavedStat label={copy.savedVolume} value={saved.volumeKg.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} />}
+        </div>
+        {saved.records.length > 0 && (
+          <div className="flex w-full flex-col gap-2 rounded-[12px] bg-[var(--shapeiro-positive-bg)] p-4 text-left" data-testid="workout-records">
+            <p className="flex items-center gap-2 text-[14px] font-semibold text-[var(--shapeiro-positive)]"><TrophyIcon size={18} />{fillTemplate(copy.records, { count: saved.records.length })}</p>
+            {saved.records.map((r) => (
+              <p key={r.name} className="text-[13px] text-[var(--shapeiro-ink)]"><span className="font-medium">{r.name}</span><br />
+                <span className="tabular-nums">{fillTemplate(copy.recordLine, { load: fmtLoad(r.load), before: fmtLoad(r.before) })}</span></p>
+            ))}
+          </div>
+        )}
         <Link href="/app" className="mt-2 text-[14px] font-medium text-[var(--shapeiro-ink)] underline underline-offset-4">{copy.backHome}</Link>
       </InnerCard>
     );
   }
 
   const doneSets = Object.entries(progress).filter(([, s]) => s.done);
+  const totalSets = day.items.reduce((sum, i) => sum + i.sets, 0);
   const update = (item: WorkoutItem, n: number, patch: Partial<SetState>) =>
-    setProgress((p) => ({ ...p, [keyOf(item.id, n)]: { ...(p[keyOf(item.id, n)] ?? initialSet(item)), ...patch } }));
+    setProgress((p) => ({ ...p, [keyOf(item.id, n)]: { ...(p[keyOf(item.id, n)] ?? initialSet(item, history.get(item.exercise.id), n)), ...patch } }));
 
   const toggle = (item: WorkoutItem, n: number) => {
     const done = !(progress[keyOf(item.id, n)]?.done ?? false);
     update(item, n, { done });
+    if (done && startedAt === null) setStartedAt(Date.now());
     if (done && item.restSeconds) {
       const index = day.items.findIndex((i) => i.id === item.id);
       const next = n < item.sets ? item : day.items[index + 1] ?? null;
@@ -263,12 +363,25 @@ export function MemberWorkoutView({ initialDayId }: { initialDayId: string | nul
     }
     setPending(true);
     try {
-      await memberApi.logSession({ planId: plan.id, dayId: day.id, perceivedEffort: effort ? Number(effort) : null, notes: notes.trim() || null, sets });
-      try { window.sessionStorage.removeItem(storageKey(plan.id, day.id)); } catch { /* sem armazenamento */ }
+      const session = await memberApi.logSession({ planId: plan.id, dayId: day.id, perceivedEffort: effort ? Number(effort) : null, notes: notes.trim() || null, sets });
+      clearStored(storageKey(plan.id, day.id));
       setTimer(null);
-      setSaved({ sets: sets.length, day: dayTitle(day) });
+      // Recorde só existe contra uma marca anterior: a primeira vez de um exercício não conta
+      const best = new Map<string, { name: string; load: number }>();
+      for (const s of session.sets) {
+        if (s.loadKg !== null && s.loadKg > (best.get(s.exerciseId)?.load ?? 0)) best.set(s.exerciseId, { name: s.exerciseName, load: s.loadKg });
+      }
+      const minutes = startedAt === null ? 0 : Math.round((Date.now() - startedAt) / 60_000);
+      setSaved({
+        sets: sets.length, day: dayTitle(day), minutes: minutes >= 1 ? minutes : null, volumeKg: session.volumeKg,
+        records: [...best].flatMap(([id, b]) => {
+          const before = history.get(id)?.bestLoadKg ?? null;
+          return before !== null && b.load > before ? [{ ...b, before }] : [];
+        }),
+      });
     } catch (err) {
       setError(apiErrorFeedback(err).message);
+      if (err instanceof ShapeiroApiError && err.details.some((d) => d.code === 'check_in_required')) void today.reload(); // a regra ligou agora: mostra o QR
     } finally {
       setPending(false);
     }
@@ -288,10 +401,22 @@ export function MemberWorkoutView({ initialDayId }: { initialDayId: string | nul
             ))}
           </div>
         )}
+        <div className="flex items-center gap-3" data-testid="workout-progress">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--shapeiro-track)]" aria-hidden="true">
+            <div className="h-full rounded-full bg-[var(--shapeiro-positive)] transition-[width] duration-300" style={{ width: `${totalSets ? (doneSets.length / totalSets) * 100 : 0}%` }} />
+          </div>
+          <span className="text-[13px] tabular-nums text-[var(--shapeiro-ink-muted)]">{fillTemplate(copy.progress, { done: doneSets.length, total: totalSets })}</span>
+        </div>
       </section>
 
+      {locked ? <CheckInLock open={showQr} onToggle={() => setShowQr((v) => !v)} /> : waiting && (
+        <p role="status" className="flex items-center gap-2 rounded-[var(--shapeiro-radius-card)] bg-[var(--shapeiro-positive-bg)] px-4 py-3 text-[14px] font-medium text-[var(--shapeiro-positive)]" data-testid="workout-unlocked">
+          <CheckIcon size={18} />{copy.lock.unlocked}
+        </p>
+      )}
+
       {day.items.map((item) => (
-        <ItemCard key={item.id} item={item} exercise={exercises.get(item.exercise.id)} progress={progress}
+        <ItemCard key={item.id} item={item} exercise={exercises.get(item.exercise.id)} last={history.get(item.exercise.id)} progress={progress} locked={locked}
           onChange={(n, patch) => update(item, n, patch)} onToggle={(n) => toggle(item, n)} />
       ))}
 
@@ -302,8 +427,8 @@ export function MemberWorkoutView({ initialDayId }: { initialDayId: string | nul
         </Select>
         <Input label={copy.notes} value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
         {error && <FormAlert message={error} />}
-        <Button variant="accent" className="h-12 w-full text-[15px]" loading={pending} onClick={() => void finish()} data-testid="workout-finish">
-          {doneSets.length ? fillTemplate(copy.finishCount, { count: doneSets.length, noun: plural(doneSets.length, 'série', 'séries') }) : copy.finish}
+        <Button variant="accent" className="h-12 w-full text-[15px]" loading={pending} disabled={locked} onClick={() => void finish()} data-testid="workout-finish">
+          {locked ? copy.lock.finish : doneSets.length ? fillTemplate(copy.finishCount, { count: doneSets.length, noun: plural(doneSets.length, 'série', 'séries') }) : copy.finish}
         </Button>
       </InnerCard>
 

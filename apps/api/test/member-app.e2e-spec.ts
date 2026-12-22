@@ -1,11 +1,11 @@
 import {
-  ApiErrorEnvelopeSchema, DEFAULT_ROLE_PERMISSIONS, MemberDetailSchema, MemberAppAccessSchema, MemberAppInviteResponseSchema, MemberAppProgressSchema,
+  ApiErrorEnvelopeSchema, DEFAULT_ROLE_PERMISSIONS, MemberAccountSchema, MemberClassesResponseSchema, weekdayOf, MemberDetailSchema, MemberAppAccessSchema, MemberAppInviteResponseSchema, MemberAppProgressSchema,
   MemberAuthResponseSchema, MemberInviteInfoSchema, MemberTodaySchema, MemberWodSchema, ResolvedCheckinCodeSchema,
   WorkoutPlanSchema, WorkoutSessionListResponseSchema, WorkoutSessionSchema, type PermissionKey,
 } from '@shapeiro/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { addDays } from '../src/common/utils/business-time';
+import { addDays, businessDateOf, businessDateToDateColumn, businessMinutesOf } from '../src/common/utils/business-time';
 import { importExerciseCatalog, readCatalog } from '../src/modules/exercises/exercise-catalog';
 import {
   createPhase0TestContext, loginAs, PHASE0_TEST_ALLOWED_ORIGIN, PHASE0_TEST_PASSWORD,
@@ -208,7 +208,7 @@ describe('App do aluno (MA-01..MA-07)', () => {
     expect(today.suggestedDayId).toBe(plan.days[0]!.id);
     expect(today.exercises.map((e) => e.id).sort()).toEqual([ex[0], ex[1]].sort());
     expect(today.exercises[0]!.media.length).toBeGreaterThan(0);
-    expect(today).toMatchObject({ lastSession: null, sessionsThisWeek: 0, wods: [] });
+    expect(today).toMatchObject({ lastSession: null, sessionsThisWeek: 0, wods: [], history: [], trainedDates: [], nextClass: null, dueCharge: null });
 
     const itemA = plan.days[0]!.items[0]!.id;
     const logged = WorkoutSessionSchema.parse((await app(memberToken).post('/workout-sessions', {
@@ -221,6 +221,12 @@ describe('App do aluno (MA-01..MA-07)', () => {
     expect(today.suggestedDayId).toBe(plan.days[1]!.id);
     expect(today.sessionsThisWeek).toBe(1);
     expect(today.lastSession?.id).toBe(logged.id);
+    expect(today.trainedDates).toEqual([today.today]);
+    // Última vez e maior carga, só do exercício já feito
+    expect(today.history).toEqual([{
+      exerciseId: ex[0], lastPerformedAt: logged.performedAt, bestLoadKg: 22.5,
+      lastSets: [{ setNumber: 1, reps: 10, loadKg: 20 }, { setNumber: 2, reps: 9, loadKg: 22.5 }],
+    }]);
 
     // Ficha de outro aluno: como se não existisse
     await app(memberToken).post('/workout-sessions', {
@@ -303,6 +309,200 @@ describe('App do aluno (MA-01..MA-07)', () => {
       expect(code(await app(memberToken).get('/me').expect(403))).toBe('MODULE_DISABLED');
     } finally { await toggle('portals', true); }
     await app(memberToken).get('/me').expect(200);
+  });
+
+  it('MA-11: academia que exige check-in — a ficha aparece, mas o treino só registra depois da entrada do dia', async () => {
+    const organizationId = ctx.fixtures.orgA.id;
+    const today = async () => MemberTodaySchema.parse((await app(memberToken).get('/today').expect(200)).body);
+    const status = async () => (await app(memberToken).get('/checkin-status').expect(200)).body as unknown;
+    const { plan, checkIn } = await today();
+    expect(checkIn).toEqual({ requiredForWorkout: false, checkedInAt: null }); // desligada de fábrica
+    const day = plan!.days[0]!;
+    const log = () => app(memberToken).post('/workout-sessions', { planId: plan!.id, dayId: day.id, sets: [{ itemId: day.items[0]!.id, setNumber: 1, reps: 10, loadKg: 20 }] });
+    await log().expect(201);
+
+    const rule = (workoutRequiresCheckIn: boolean) => ctx.prisma.businessRuleSettings.findFirst({ where: { organizationId, unitId: null } }).then((row) => {
+      const settings = { ...(row?.settings as object | undefined), workoutRequiresCheckIn };
+      return row ? ctx.prisma.businessRuleSettings.update({ where: { id: row.id }, data: { settings } })
+        : ctx.prisma.businessRuleSettings.create({ data: { organizationId, unitId: null, settings } });
+    });
+    const entry = (memberId: string, action: string, createdAt: Date) => ctx.prisma.auditLog.create({
+      data: { organizationId, action, resourceType: 'member', resourceId: memberId, createdAt } });
+    await rule(true);
+    try {
+      expect((await today()).plan?.id).toBe(plan!.id); // ver a ficha nunca depende da entrada
+      const refused = await log().expect(409);
+      expect(ApiErrorEnvelopeSchema.parse(refused.body).error.details?.[0]?.code).toBe('check_in_required');
+      // Entrada de outro aluno, negada ou de dias atrás não serve
+      await entry(members.bruno!, 'access.check_in', new Date());
+      await entry(members.ana!, 'access.denied', new Date());
+      await entry(members.ana!, 'access.check_in', new Date(Date.now() - 30 * 3_600_000));
+      expect(await status()).toEqual({ requiredForWorkout: true, checkedInAt: null });
+      await log().expect(409);
+
+      // A equipe registra sempre
+      await staff(instructor).post('/workout-sessions', { planId: plan!.id, dayId: day.id, sets: [{ itemId: day.items[0]!.id, setNumber: 1, reps: 10 }] }).expect(201);
+
+      // Entrou há pouco (vale inclusive na virada do dia): libera
+      const at = new Date(Date.now() - 60_000);
+      await entry(members.ana!, 'access.manual_override', at);
+      expect(await status()).toEqual({ requiredForWorkout: true, checkedInAt: at.toISOString() });
+      await log().expect(201);
+    } finally {
+      await rule(false);
+      await ctx.prisma.auditLog.deleteMany({ where: { organizationId, action: { startsWith: 'access.' } } });
+    }
+    await request(ctx.httpServer).get('/api/v1/member-app/checkin-status').expect(401);
+  });
+
+  it('MA-12: o limite de chamadas conta por aluno, não pelo Wi-Fi da academia', async () => {
+    // O QR aceita 30 por minuto: a Carla estoura o dela e o da Ana, no mesmo IP, continua funcionando
+    const carla = await authCall('/activate', { token: await invite(members.carla!), email: `carla.${ctx.fixtures.runId}@aluno.test`, password: MEMBER_PASSWORD }).expect(200);
+    const carlaToken = MemberAuthResponseSchema.parse(carla.body).accessToken;
+    const statuses = [];
+    for (let i = 0; i < 31; i++) statuses.push((await app(carlaToken).get('/checkin-code')).status);
+    expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true);
+    expect(statuses.at(-1)).toBe(429);
+    await app(memberToken).get('/checkin-code').expect(200);
+  });
+
+  describe('aulas e conta', () => {
+    const detail = (res: request.Response) => ApiErrorEnvelopeSchema.parse(res.body).error.details?.[0]?.code;
+    let owner: string;
+    let brunoApp: string;
+    let tomorrow: string;
+    let today: string;
+    let yoga: string;
+    let late: string;
+    let clash: string;
+    let open: string;
+    let timezone: string;
+
+    beforeAll(async () => {
+      const organizationId = ctx.fixtures.orgA.id;
+      owner = await userWithRole(organizationId, 'DonoA', DEFAULT_ROLE_PERMISSIONS.OWNER);
+      const instructorUserId = created.userIds.at(-1)!;
+      timezone = (await ctx.prisma.organization.findUniqueOrThrow({ where: { id: organizationId } })).timezone;
+      today = businessDateOf(new Date(), timezone);
+      tomorrow = addDays(today, 1);
+      const modality = async (name: string, extra = {}) =>
+        (await staff(owner).post('/modalities', { name: `${name} ${ctx.fixtures.runId}`, category: 'PILATES', ...extra }).expect(201)).body.id as string;
+      const [yogaMod, danceMod, openMod] = [await modality('Yoga'), await modality('Dança'), await modality('Livre', { requiresBooking: false })];
+      const grade = async (modalityId: string, date: string, startMinute: number, capacity: number | null) => (await ctx.prisma.classSchedule.create({ data: {
+        organizationId, modalityId, instructorUserId, weekday: weekdayOf(date), startMinute, durationMinutes: 60, capacity, validFrom: businessDateToDateColumn(today),
+      } })).id;
+      yoga = await grade(yogaMod, tomorrow, 7 * 60, 1);
+      clash = await grade(yogaMod, tomorrow, 7 * 60 + 30, 5);
+      late = await grade(danceMod, tomorrow, 20 * 60, 5);
+      open = await grade(openMod, tomorrow, 12 * 60, null);
+      const plan = (await staff(owner).post('/plans', { name: 'Yoga mensal', slug: `yoga-${ctx.fixtures.runId}`, billingCycle: 'MONTHLY',
+        priceCents: 12_000, enrollmentFeeCents: 0, modalityIds: [yogaMod, openMod] }).expect(201)).body.id as string;
+      for (const memberId of [members.ana, members.bruno]) {
+        await staff(reception).post('/subscriptions/sell', { unitId, memberId, planId: plan, paymentMethod: 'PIX' }).expect(201);
+      }
+      const brunoAuth = await authCall('/activate', { token: await invite(members.bruno!), email: `bruno.${ctx.fixtures.runId}@aluno.test`, password: MEMBER_PASSWORD }).expect(200);
+      brunoApp = MemberAuthResponseSchema.parse(brunoAuth.body).accessToken;
+    });
+
+    const classes = async (token: string) => MemberClassesResponseSchema.parse((await app(token).get('/classes').expect(200)).body);
+    const one = async (token: string, scheduleId: string) => (await classes(token)).classes.find((c) => c.scheduleId === scheduleId && c.date === tomorrow)!;
+    const book = (token: string, scheduleId: string, classDate = tomorrow) => app(token).post('/class-bookings', { scheduleId, classDate });
+
+    it('MA-08: o aluno vê as aulas, reserva com as regras da recepção e nunca vê quem mais reservou', async () => {
+      expect(await one(memberToken, yoga)).toMatchObject({ spotsLeft: 1, booking: null, problem: null, canCancel: false, requiresBooking: true });
+      expect(await one(memberToken, late)).toMatchObject({ problem: 'PLAN_EXCLUDES_MODALITY' });
+      expect(await one(memberToken, open)).toMatchObject({ requiresBooking: false, spotsLeft: null });
+
+      const res = await book(memberToken, yoga).expect(201);
+      expect(JSON.stringify(res.body)).not.toContain('Bruno');
+      const mine = await one(memberToken, yoga);
+      expect(mine).toMatchObject({ spotsLeft: 0, booking: { status: 'BOOKED' }, canCancel: true, lateCancel: false, problem: 'ALREADY_BOOKED' });
+      expect(await one(memberToken, clash)).toMatchObject({ problem: 'TIME_CLASH' });
+      expect(MemberTodaySchema.parse((await app(memberToken).get('/today').expect(200)).body).nextClass).toMatchObject({ scheduleId: yoga, date: tomorrow });
+
+      // Turma cheia para o Bruno, sem revelar a reserva da Ana
+      const seen = await one(brunoApp, yoga);
+      expect(seen).toMatchObject({ spotsLeft: 0, booking: null, problem: 'FULL', canCancel: false });
+      expect(JSON.stringify(await classes(brunoApp))).not.toContain('Ana Paula');
+
+      expect(detail(await book(memberToken, yoga).expect(409))).toBe('already_booked');
+      expect(detail(await book(brunoApp, yoga).expect(409))).toBe('full');
+      expect(detail(await book(memberToken, clash).expect(409))).toBe('time_clash');
+      const excluded = await book(memberToken, late).expect(409);
+      expect(detail(excluded)).toBe('plan_excludes_modality');
+      expect(excluded.body.error.message).toBe('Seu plano não inclui esta modalidade.');
+      expect(detail(await book(memberToken, open).expect(409))).toBe('no_booking_needed');
+      expect(detail(await book(memberToken, yoga, addDays(tomorrow, 14)).expect(409))).toBe('too_early');
+      // Não dá para reservar em nome de outro aluno
+      await app(memberToken).post('/class-bookings', { scheduleId: yoga, classDate: tomorrow, memberId: members.bruno }).expect(400);
+
+      // Só o dono cancela; a vaga volta e o outro consegue
+      await app(brunoApp).post(`/class-bookings/${mine.booking!.id}/cancel`).expect(404);
+      await app(memberToken).post(`/class-bookings/${mine.booking!.id}/cancel`).expect(201);
+      expect(await one(memberToken, yoga)).toMatchObject({ booking: null, spotsLeft: 1, problem: null });
+      await book(brunoApp, yoga).expect(201);
+      expect(await ctx.prisma.auditLog.count({ where: { organizationId: ctx.fixtures.orgA.id, action: 'class_booking.created', actorUserId: null } })).toBe(2);
+    });
+
+    it('MA-08b: disputa pela última vaga — só um entra; aula que já começou não aceita o aluno', async () => {
+      const booking = (await one(brunoApp, yoga)).booking!;
+      await app(brunoApp).post(`/class-bookings/${booking.id}/cancel`).expect(201);
+      const results = await Promise.all([book(memberToken, yoga), book(brunoApp, yoga)]);
+      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+
+      const source = await ctx.prisma.classSchedule.findUniqueOrThrow({ where: { id: yoga } });
+      const started = await ctx.prisma.classSchedule.create({ data: { organizationId: source.organizationId, modalityId: source.modalityId,
+        instructorUserId: source.instructorUserId, weekday: weekdayOf(today), startMinute: Math.max(0, businessMinutesOf(new Date(), timezone) - 5), durationMinutes: 60, capacity: 9, validFrom: source.validFrom } });
+      const res = await book(memberToken, started.id, today).expect(409);
+      expect(detail(res)).toBe('class_over');
+      // A recepção ainda encaixa com a aula em andamento
+      const desk = await staff(reception).post('/class-bookings', { scheduleId: started.id, classDate: today, memberId: members.ana }).expect(201);
+      const id = desk.body.bookings[0].id as string;
+      expect(detail(await app(memberToken).post(`/class-bookings/${id}/cancel`).expect(409))).toBe('class_started');
+    });
+
+    it('MA-08c: agenda desligada some do app', async () => {
+      const where = { organizationId_moduleKey: { organizationId: ctx.fixtures.orgA.id, moduleKey: 'schedule' } };
+      await ctx.prisma.organizationModule.update({ where, data: { enabled: false } });
+      try {
+        expect(code(await app(memberToken).get('/classes').expect(403))).toBe('MODULE_DISABLED');
+        expect((await app(memberToken).get('/me').expect(200)).body.scheduleEnabled).toBe(false);
+        expect((await app(memberToken).get('/today').expect(200)).body.nextClass).toBeNull();
+      } finally { await ctx.prisma.organizationModule.update({ where, data: { enabled: true } }); }
+    });
+
+    it('MA-09: conta mostra o plano e só as mensalidades do próprio aluno; vencida vira aviso no início', async () => {
+      const account = async (token: string) => MemberAccountSchema.parse((await app(token).get('/account').expect(200)).body);
+      const before = await account(memberToken);
+      expect(before.plan).toMatchObject({ name: 'Yoga mensal', priceCents: 12_000, situation: 'OK', autoRenew: true });
+      expect(before.plan!.modalities).toHaveLength(2);
+      expect([...before.open, ...before.paid].filter((c) => c.kind === 'MEMBERSHIP')).toHaveLength(1);
+
+      const base = { organizationId: ctx.fixtures.orgA.id, unitId, kind: 'OTHER' as const, status: 'OPEN' as const };
+      await ctx.prisma.charge.create({ data: { ...base, memberId: members.ana!, description: 'Camiseta', amountCents: 5_000, dueDate: businessDateToDateColumn(addDays(today, -4)) } });
+      await ctx.prisma.charge.create({ data: { ...base, memberId: members.bruno!, description: 'Segredo do Bruno', amountCents: 777, dueDate: businessDateToDateColumn(today) } });
+      const after = await account(memberToken);
+      expect(after.open[0]).toMatchObject({ description: 'Camiseta', displayStatus: 'OVERDUE', daysLate: 4 });
+      expect(after.plan!.situation).toBe('OVERDUE');
+      expect(JSON.stringify(after)).not.toContain('Segredo');
+      const due = MemberTodaySchema.parse((await app(memberToken).get('/today').expect(200)).body).dueCharge;
+      // A mensalidade que vence hoje não entra na soma do que já venceu
+      expect(due).toEqual({ overdue: true, count: 1, totalCents: 5_000, dueDate: addDays(today, -4) });
+      await request(ctx.httpServer).get('/api/v1/member-app/account').expect(401);
+    });
+
+    it('MA-10: trocar a senha exige a atual e derruba os outros aparelhos', async () => {
+      const email = `bruno.${ctx.fixtures.runId}@aluno.test`;
+      const other = await authCall('/login', { email, password: MEMBER_PASSWORD }).expect(200);
+      const next = 'OutraSenha#2026';
+      expect(detail(await app(brunoApp).post('/password', { currentPassword: 'errada', newPassword: next }).expect(400))).toBe('wrong_password');
+      await app(brunoApp).post('/password', { currentPassword: MEMBER_PASSWORD, newPassword: 'curta' }).expect(400);
+      await app(brunoApp).post('/password', { currentPassword: MEMBER_PASSWORD, newPassword: next }).expect(204);
+      await app(brunoApp).get('/me').expect(200);
+      await app(MemberAuthResponseSchema.parse(other.body).accessToken).get('/me').expect(401);
+      await authCall('/login', { email, password: MEMBER_PASSWORD }).expect(401);
+      await authCall('/login', { email, password: next }).expect(200);
+    });
   });
 
   it('MA-07: QR de check-in vale só na academia do aluno; tirar o acesso derruba a sessão', async () => {

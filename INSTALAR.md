@@ -52,6 +52,11 @@ Abra o endereço no navegador. Na primeira vez, o sistema leva para **Primeiro a
 ## 5.1 Marca da academia
 Com o dono: **Academia → Logo e cor**. Envie a logo (PNG, JPG, WebP ou SVG) e escolha a cor. Elas aparecem na tela de entrada, no menu, no app do aluno, nas fichas impressas e no ícone de quem instala o app no celular. Quem já tinha o app na tela inicial pode precisar adicionar de novo para ver o ícone novo.
 
+## 5.2 Instalar na tela inicial
+O painel e o app do aluno instalam como aplicativo, cada um com o próprio ícone: o do aluno é a logo da academia (ou o símbolo sobre fundo escuro), e o do painel vem com o fundo na cor da academia. No painel, use **Instalar aplicativo**, no pé do menu. No app do aluno, o convite aparece em **Hoje** e fica em **Minha conta**. No iPhone, o sistema mostra o passo a passo do Safari.
+
+No Android e no computador, a instalação completa **exige HTTPS** (ou `localhost`). Num endereço `http://192.168...`, o navegador cria só um atalho, que abre como página comum.
+
 O nome do produto, que aparece só antes de a academia ser cadastrada, fica em `packages/contracts/src/product.ts`.
 
 ## 6. Backup e restauração

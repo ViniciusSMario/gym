@@ -35,7 +35,7 @@ Sistema de gestão para uma academia, box ou estúdio. Junta o celular do aluno,
 
 <p align="center"><img src=".github/readme/app-do-aluno.webp" alt="App do aluno: início, treino do dia, evolução com manequim 3D e QR de check-in" width="100%" /></p>
 
-Abre no navegador do celular, sem loja de aplicativos. A recepção libera o acesso na ficha e o aluno entra por um QR. Ali ele faz o treino do dia, anota carga e repetições, vê a animação do exercício, acompanha o corpo mudando e mostra o QR para entrar na academia.
+Abre no navegador do celular e instala na tela inicial, sem loja de aplicativos. A recepção libera o acesso na ficha e o aluno entra por um QR. Ali ele faz o treino do dia com a carga da última vez à vista, vê a animação do exercício e sabe na hora quando bateu um recorde. Também reserva e cancela aulas, confere o plano e as mensalidades, acompanha o corpo mudando e mostra o QR para entrar na academia.
 
 ## O que o sistema reúne
 
@@ -46,9 +46,10 @@ Abre no navegador do celular, sem loja de aplicativos. A recepção libera o ace
 - **Treinos:** 324 exercícios com foto ou vídeo, modelos prontos, ficha de cada aluno para imprimir ou mandar para o celular.
 - **Avaliação física:** anamnese, dobras ou bioimpedância, perímetros, fotos e o manequim 3D com as medidas da pessoa.
 - **Evolução:** metas com prazo, frequência, recordes, gráfico de carga e o antes e depois lado a lado.
-- **Agenda de aulas:** semana inteira, vagas por turma e reserva.
+- **Agenda de aulas:** semana inteira, vagas por turma e reserva pela recepção ou pelo próprio aluno.
 - **CrossFit:** WOD do dia, benchmarks, RX e Scale, pódio e modo TV com cronômetro.
 - **Marca da academia:** logo, nome e cor no login, no painel, no app do aluno e nas fichas impressas.
+- **Na tela inicial:** o painel e o app do aluno instalam como aplicativo no celular, no tablet e no computador, com o nome e o ícone da academia.
 - **Dono:** recebido no mês, atrasos, frequência, regras da academia numa tela só e auditoria de tudo que mexe com dinheiro ou acesso.
 
 ## Telas

@@ -49,6 +49,7 @@ import { CHAT_READ_EVENT, teamChatApi } from '../lib/api-ops';
 import { getInitials } from '../lib/format';
 import { hasPermission } from '../lib/permissions';
 import { CommandPalette } from './command-palette';
+import { InstallButton } from './install/install-app';
 import { ChangePasswordDrawer } from './admin/change-password-drawer';
 import { useSession } from './session-provider';
 import { ThemeSwitch } from './theme-switch';
@@ -530,6 +531,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="mt-2 border-t border-[var(--shapeiro-rail-line)] pt-3">
+        <InstallButton variant="rail" compact={isCompact} />
         <div
           className="flex items-center gap-2.5 rounded-[16px] bg-[var(--shapeiro-rail-hover)] p-2"
           style={{ justifyContent: isCompact ? 'center' : 'flex-start' }}

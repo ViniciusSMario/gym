@@ -71,6 +71,7 @@ export type AuditAction =
   | 'member_app.invited'
   | 'member_app.activated'
   | 'member_app.revoked'
+  | 'member_app.password_changed'
   | 'member_app.refresh_reuse_detected'
   | 'finance.charge_created'
   | 'finance.charge_canceled'

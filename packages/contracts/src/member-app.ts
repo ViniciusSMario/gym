@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { EntityIdSchema, IsoDateSchema, IsoDateTimeSchema } from './common';
 import { MemberWodHistorySchema, WodDetailSchema, WodListItemSchema } from './crossfit';
 import { ExerciseSchema } from './exercises';
+import { ChargeDisplayStatusSchema, ChargeKindSchema, PaymentMethodSchema } from './finance';
 import { MemberProgressSchema } from './progress';
+import { AgendaOccurrenceSchema, BookClassSchema, ClassBookingStatusSchema, type BookingProblem } from './schedule';
 import { WorkoutPlanSchema, WorkoutSessionSchema } from './workouts';
 import { MemberBodySchema } from './mannequin';
 
@@ -80,6 +82,7 @@ export const MemberProfileSchema = z.object({
   /** Módulos que o dono deixou ligados (ADR-024). */
   workoutsEnabled: z.boolean(),
   assessmentsEnabled: z.boolean(),
+  scheduleEnabled: z.boolean(),
 });
 export type MemberProfile = z.infer<typeof MemberProfileSchema>;
 
@@ -92,6 +95,105 @@ export type MemberAuthResponse = z.infer<typeof MemberAuthResponseSchema>;
 
 // --- Aluno: telas -----------------------------------------------------------------------------
 
+export const MEMBER_BOOKING_PROBLEMS = [
+  'CLASS_CANCELED', 'CLASS_OVER', 'TOO_EARLY', 'FULL', 'MEMBER_BLOCKED', 'NO_PLAN', 'PLAN_EXCLUDES_MODALITY', 'ALREADY_BOOKED', 'TIME_CLASH',
+] as const satisfies readonly BookingProblem[];
+
+/** Os mesmos impedimentos da recepção, ditos para o próprio aluno. */
+export const MEMBER_BOOKING_MESSAGES: Readonly<Record<BookingProblem, string>> = {
+  CLASS_CANCELED: 'Esta aula foi cancelada.',
+  CLASS_OVER: 'Esta aula já começou.',
+  TOO_EARLY: 'A reserva para esta data ainda não abriu.',
+  FULL: 'Turma cheia.',
+  MEMBER_BLOCKED: 'Seu cadastro está bloqueado. Fale com a recepção.',
+  NO_PLAN: 'Você não tem plano em vigor. Fale com a recepção.',
+  PLAN_EXCLUDES_MODALITY: 'Seu plano não inclui esta modalidade.',
+  ALREADY_BOOKED: 'Você já está nesta aula.',
+  TIME_CLASH: 'Você já tem outra aula neste horário.',
+};
+
+/** Uma aula do dia vista pelo aluno: vagas e a reserva dele, nunca quem mais reservou. */
+export const MemberClassSchema = AgendaOccurrenceSchema.pick({
+  scheduleId: true, date: true, startTime: true, endTime: true, modality: true, substitute: true, room: true, capacity: true, canceled: true, cancelReason: true,
+}).extend({
+  instructorName: z.string(),
+  /** Vagas livres; null = sem limite. */
+  spotsLeft: z.number().int().nullable(),
+  /** Modalidade sem reserva: é só chegar. */
+  requiresBooking: z.boolean(),
+  /** Reserva do aluno (a cancelada não aparece). */
+  booking: z.object({ id: EntityIdSchema, status: ClassBookingStatusSchema }).nullable(),
+  /** Por que não dá para reservar agora; null = pode reservar. */
+  problem: z.enum(MEMBER_BOOKING_PROBLEMS).nullable(),
+  canCancel: z.boolean(),
+  /** Cancelar agora fica marcado como em cima da hora. */
+  lateCancel: z.boolean(),
+});
+export type MemberClass = z.infer<typeof MemberClassSchema>;
+
+export const MemberClassesResponseSchema = z.object({
+  today: IsoDateSchema,
+  /** Último dia com reserva aberta. */
+  until: IsoDateSchema,
+  lateCancelMinutes: z.number().int(),
+  classes: z.array(MemberClassSchema),
+});
+export type MemberClassesResponse = z.infer<typeof MemberClassesResponseSchema>;
+export const MemberBookClassSchema = BookClassSchema.omit({ memberId: true }).strict();
+export type MemberBookClassInput = z.infer<typeof MemberBookClassSchema>;
+
+export const MemberChargeSchema = z.object({
+  id: EntityIdSchema,
+  kind: ChargeKindSchema,
+  description: z.string(),
+  amountCents: z.number().int(),
+  dueDate: IsoDateSchema,
+  displayStatus: ChargeDisplayStatusSchema,
+  daysLate: z.number().int(),
+  paidAt: IsoDateTimeSchema.nullable(),
+  method: PaymentMethodSchema.nullable(),
+});
+export type MemberCharge = z.infer<typeof MemberChargeSchema>;
+
+/** "Minha conta": plano, mensalidades e contato. Só leitura; quem recebe é a recepção. */
+export const MemberAccountSchema = z.object({
+  today: IsoDateSchema,
+  email: z.string(),
+  phone: z.string().nullable(),
+  plan: z.object({
+    name: z.string(),
+    priceCents: z.number().int(),
+    situation: z.enum(['OK', 'OVERDUE', 'FROZEN', 'NOT_STARTED', 'EXPIRED']),
+    startsOn: IsoDateSchema,
+    validUntil: IsoDateSchema.nullable(),
+    autoRenew: z.boolean(),
+    /** Vazio = plano livre (todas as modalidades). */
+    modalities: z.array(z.string()),
+  }).nullable(),
+  open: z.array(MemberChargeSchema),
+  paid: z.array(MemberChargeSchema),
+});
+export type MemberAccount = z.infer<typeof MemberAccountSchema>;
+
+export const MemberChangePasswordSchema = z.object({ currentPassword: z.string().min(1).max(128), newPassword: PasswordSchema }).strict();
+export type MemberChangePasswordInput = z.infer<typeof MemberChangePasswordSchema>;
+
+/** O que o aluno fez da última vez em cada exercício da ficha, e a maior carga até hoje. */
+export const MemberExerciseHistorySchema = z.object({
+  exerciseId: EntityIdSchema,
+  lastPerformedAt: IsoDateTimeSchema,
+  lastSets: z.array(z.object({ setNumber: z.number().int(), reps: z.number().int(), loadKg: z.number().nullable() })),
+  bestLoadKg: z.number().nullable(),
+});
+export type MemberExerciseHistory = z.infer<typeof MemberExerciseHistorySchema>;
+
+/** Entrada de hoje (recepção ou catraca) e se a academia exige ela para o aluno registrar o treino. */
+export const MemberCheckInStatusSchema = z.object({
+  requiredForWorkout: z.boolean(),
+  checkedInAt: IsoDateTimeSchema.nullable(),
+});
+export type MemberCheckInStatus = z.infer<typeof MemberCheckInStatusSchema>;
+
 export const MemberTodaySchema = z.object({
   today: IsoDateSchema,
   plan: WorkoutPlanSchema.nullable(),
@@ -102,6 +204,14 @@ export const MemberTodaySchema = z.object({
   lastSession: WorkoutSessionSchema.nullable(),
   sessionsThisWeek: z.number().int(),
   weeklyTarget: z.number().int().nullable(),
+  /** Dias desta semana (segunda a domingo) com treino registrado. */
+  trainedDates: z.array(IsoDateSchema),
+  checkIn: MemberCheckInStatusSchema,
+  history: z.array(MemberExerciseHistorySchema),
+  /** Próxima aula reservada. */
+  nextClass: MemberClassSchema.nullable(),
+  /** Pagamentos que pedem atenção: os vencidos ou, sem nenhum, os que vencem em até 3 dias. */
+  dueCharge: z.object({ count: z.number().int(), totalCents: z.number().int(), dueDate: IsoDateSchema, overdue: z.boolean() }).nullable(),
   wods: z.array(WodListItemSchema.extend({ myScore: z.string().nullable() })),
 });
 export type MemberToday = z.infer<typeof MemberTodaySchema>;

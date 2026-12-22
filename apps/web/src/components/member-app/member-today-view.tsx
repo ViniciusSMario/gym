@@ -2,15 +2,18 @@
 
 import { useCallback } from 'react';
 import Link from 'next/link';
-import type { WorkoutDay } from '@shapeiro/contracts';
-import { ArrowRightIcon, ErrorState, FocusCard, InnerCard, SkeletonBlock, TrophyIcon } from '@shapeiro/ui';
+import type { MemberToday, WorkoutDay } from '@shapeiro/contracts';
+import { AlertCircleIcon, ArrowRightIcon, CheckIcon, ErrorState, FocusCard, InnerCard, SkeletonBlock, TrophyIcon } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
 import { plural } from '../../i18n/member-app.pt-BR';
 import { memberApi } from '../../lib/member-api';
 import { fillTemplate } from '../../lib/i18n-format';
-import { isoToBrDate } from '../../lib/ops-format';
+import { addDaysTo, brDate, formatCents, isoToBrDate } from '../../lib/ops-format';
+import { whatsappLink } from '../../lib/whatsapp-link';
 import { useApiResource } from '../../lib/use-api-resource';
 import { wodSummary } from '../crossfit/wod-format';
+import { InstallCard } from '../install/install-app';
+import { classDayLabel, MemberClassCard } from './member-class-card';
 import { MemberHeading } from './member-shell';
 import { useMemberSession } from './member-session';
 
@@ -29,6 +32,44 @@ export function MemberLoading() {
       <SkeletonBlock className="h-40 w-full" />
       <SkeletonBlock className="h-24 w-full" />
     </div>
+  );
+}
+
+/** Segunda a domingo: os dias treinados ficam marcados e hoje tem contorno. */
+function WeekStrip({ today, trained }: { today: string; trained: readonly string[] }) {
+  const monday = addDaysTo(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+  return (
+    <div className="flex justify-between" aria-hidden="true" data-testid="member-week-strip">
+      {copy.weekLetters.map((letter, i) => {
+        const date = addDaysTo(monday, i);
+        const done = trained.includes(date);
+        return (
+          <span key={date} className="flex flex-col items-center gap-1.5 text-[12px] text-[var(--shapeiro-ink-muted)]">
+            {letter}
+            <span className={`flex h-9 w-9 items-center justify-center rounded-full text-[13px] tabular-nums ${done ? 'bg-[var(--shapeiro-positive)] text-white' : 'bg-[var(--shapeiro-field)] text-[var(--shapeiro-ink-soft)]'} ${date === today ? 'ring-2 ring-[var(--shapeiro-ink)] ring-offset-2 ring-offset-[var(--shapeiro-card)]' : ''}`}>
+              {done ? <CheckIcon size={16} /> : Number(date.slice(8, 10))}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Mensalidade vencida ou perto de vencer: leva para a conta. */
+function DueBanner({ due, today }: { due: NonNullable<MemberToday['dueCharge']>; today: string }) {
+  const tone = due.overdue ? 'text-[var(--shapeiro-accent)] bg-[var(--shapeiro-accent-bg)]' : 'text-[var(--shapeiro-warning)] bg-[var(--shapeiro-warning-bg)]';
+  return (
+    <Link href="/app/conta" data-testid="member-due" className={`flex items-center gap-3 rounded-[var(--shapeiro-radius-card)] px-4 py-3 ${tone}`}>
+      <AlertCircleIcon size={20} className="shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-semibold">
+          {due.overdue ? fillTemplate(copy.overdue, { count: due.count }) : due.dueDate === today ? copy.dueToday : fillTemplate(copy.dueSoon, { date: brDate(due.dueDate) })}
+        </span>
+        <span className="block text-[13px] tabular-nums">{formatCents(due.totalCents)} · {copy.seeAccount}</span>
+      </span>
+      <ArrowRightIcon size={18} className="shrink-0" />
+    </Link>
   );
 }
 
@@ -52,19 +93,27 @@ export function MemberTodayView() {
         <h1 className="font-display text-[26px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]" data-testid="member-greeting">
           {fillTemplate(copy.greeting, { name: profile?.firstName ?? '' })}
         </h1>
-        <div className="flex items-center gap-3">
-          {target && (
-            <div className="flex gap-1" aria-hidden="true">
-              {Array.from({ length: target }, (_, i) => (
-                <span key={i} className={`h-2 w-5 rounded-full ${i < data.sessionsThisWeek ? 'bg-[var(--shapeiro-positive)]' : 'bg-[var(--shapeiro-track)]'}`} />
-              ))}
-            </div>
-          )}
-          <p className="text-[13px] tabular-nums text-[var(--shapeiro-ink-muted)]" data-testid="member-week">
+      </section>
+
+      <InstallCard where="aluno" />
+
+      {data.dueCharge && <DueBanner due={data.dueCharge} today={data.today} />}
+
+      {profile?.workoutsEnabled && (
+        <InnerCard padding="sm" className="flex flex-col gap-3">
+          <WeekStrip today={data.today} trained={data.trainedDates} />
+          <p className="text-center text-[13px] tabular-nums text-[var(--shapeiro-ink-muted)]" data-testid="member-week">
             {target ? fillTemplate(copy.week, { count: data.sessionsThisWeek, target }) : fillTemplate(copy.weekNoTarget, { count: data.sessionsThisWeek, noun: plural(data.sessionsThisWeek, 'treino', 'treinos') })}
           </p>
-        </div>
-      </section>
+        </InnerCard>
+      )}
+
+      {data.nextClass && (
+        <section className="flex flex-col gap-2">
+          <MemberHeading action={<Link href="/app/aulas" className="py-1 text-[13px] font-medium text-[var(--shapeiro-ink)] underline underline-offset-4">{copy.allClasses}</Link>}>{copy.nextClass}</MemberHeading>
+          <MemberClassCard item={data.nextClass} day={classDayLabel(data.nextClass.date, data.today)} testId="member-next-class" />
+        </section>
+      )}
 
       {plan && suggested ? (
         <FocusCard eyebrow={copy.suggested} title={dayTitle(suggested)} subtitle={`${plan.name} · ${fillTemplate(copy.exercises, { count: suggested.items.length, noun: plural(suggested.items.length, 'exercício', 'exercícios') })}`} data-testid="member-today-plan">
@@ -75,13 +124,13 @@ export function MemberTodayView() {
               ))}
               {suggested.items.length > 4 && <li>+{suggested.items.length - 4}</li>}
             </ul>
-            <Link href={`/app/treino?dia=${suggested.id}`} data-testid="member-start-workout"
+            <Link href={`/app/treino?dia=${suggested.id}&iniciar=1`} data-testid="member-start-workout"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--shapeiro-pure-white)] text-[15px] font-semibold text-[#14161b] transition-transform active:scale-[0.98]">
               {copy.start}<ArrowRightIcon size={16} />
             </Link>
           </div>
         </FocusCard>
-      ) : (
+      ) : profile?.workoutsEnabled === false ? null : (
         <InnerCard className="flex flex-col gap-1.5" data-testid="member-no-plan">
           <p className="font-display text-[16px] font-semibold text-[var(--shapeiro-ink)]">{copy.noPlanTitle}</p>
           <p className="text-[13px] text-[var(--shapeiro-ink-muted)]">{copy.noPlanText}</p>
@@ -145,7 +194,7 @@ export function MemberTodayView() {
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               {profile.academy.phone && (
                 <a className="font-medium text-[var(--shapeiro-ink)] underline underline-offset-2" target="_blank" rel="noreferrer"
-                  href={`https://wa.me/55${profile.academy.phone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')}`}>{copy.whatsapp}</a>
+                  href={whatsappLink(profile.academy.phone)}>{copy.whatsapp}</a>
               )}
               {profile.academy.instagram && (
                 <a className="font-medium text-[var(--shapeiro-ink)] underline underline-offset-2" target="_blank" rel="noreferrer"

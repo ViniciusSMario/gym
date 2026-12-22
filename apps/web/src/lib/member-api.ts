@@ -4,6 +4,7 @@ import {
   type CheckinCode, type LogWorkoutSessionInput, type MannequinLook, type MemberActivateInput, type MemberAppProgress, type MemberAuthResponse,
   type MemberInviteInfo, type MemberLoginInput, type MemberProfile, type MemberToday, type MemberWod, type SaveWodResultInput,
   type WodListResponse, type WorkoutSession, type WorkoutSessionListResponse,
+  MemberAccountSchema, MemberCheckInStatusSchema, MemberClassesResponseSchema, type MemberAccount, type MemberBookClassInput, type MemberChangePasswordInput, type MemberCheckInStatus, type MemberClassesResponse,
 } from '@shapeiro/contracts';
 import { ptBR } from '../i18n';
 import { API_BASE_URL, ShapeiroApiError, toShapeiroApiError } from './api-client';
@@ -106,6 +107,14 @@ export const memberApi = {
     MemberWodSchema.parse(await request(`/wods/${encodeURIComponent(id)}`, { signal })),
   saveWodResult: async (id: string, input: Omit<SaveWodResultInput, 'memberId'>): Promise<MemberWod> =>
     MemberWodSchema.parse(await request(`/wods/${encodeURIComponent(id)}/result`, { method: 'PUT', body: input })),
+  classes: async (signal?: AbortSignal): Promise<MemberClassesResponse> => MemberClassesResponseSchema.parse(await request('/classes', { signal })),
+  bookClass: async (input: MemberBookClassInput): Promise<MemberClassesResponse> =>
+    MemberClassesResponseSchema.parse(await request('/class-bookings', { method: 'POST', body: input })),
+  cancelClass: async (bookingId: string): Promise<MemberClassesResponse> =>
+    MemberClassesResponseSchema.parse(await request(`/class-bookings/${encodeURIComponent(bookingId)}/cancel`, { method: 'POST' })),
+  account: async (signal?: AbortSignal): Promise<MemberAccount> => MemberAccountSchema.parse(await request('/account', { signal })),
+  changePassword: async (input: MemberChangePasswordInput): Promise<void> => { await request('/password', { method: 'POST', body: input }); },
+  checkInStatus: async (signal?: AbortSignal): Promise<MemberCheckInStatus> => MemberCheckInStatusSchema.parse(await request('/checkin-status', { signal })),
   checkinCode: async (signal?: AbortSignal): Promise<CheckinCode> => CheckinCodeSchema.parse(await request('/checkin-code', { signal })),
   saveMannequinLook: async (look: MannequinLook): Promise<MannequinLook> =>
     MannequinLookSchema.parse(await request('/mannequin-look', { method: 'PUT', body: look })),

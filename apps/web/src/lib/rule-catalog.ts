@@ -32,6 +32,7 @@ export const RULE_CATALOG: RuleDefinition[] = [
   { key: 'requireValidMedicalCertificate', section: 'access', label: 'Exigir atestado médico válido para entrar', help: 'Atestado vencido ou ausente bloqueia a entrada.', control: { type: 'boolean' } },
   { key: 'requireSignedContract', section: 'access', label: 'Exigir contrato assinado para entrar', help: 'Contrato pendente bloqueia a entrada.', control: { type: 'boolean' } },
 
+  { key: 'workoutRequiresCheckIn', section: 'access', label: 'Aluno só registra o treino depois do check-in', help: 'No app, a ficha continua visível, mas marcar as séries exige a entrada do dia (recepção ou catraca). O professor registra sempre. Não vale para resultado de WOD.', control: { type: 'boolean' } },
   { key: 'turnstileReentryMinutes', section: 'access', label: 'Catraca: saiu e voltou conta uma entrada só', help: 'Quem passa de novo dentro desse tempo entra, mas não conta outro check-in. Zero conta todas.', control: { type: 'number', min: 0, max: 240, suffix: 'min' } },
   { key: 'turnstileForgetDays', section: 'access', label: 'Catraca: apagar rosto e cartão de quem saiu depois de', help: 'Conta do fim do último plano. Quem sai da equipe perde na hora.', control: { type: 'number', min: 1, max: 730, suffix: 'dias' } },
 

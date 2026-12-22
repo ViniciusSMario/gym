@@ -4,16 +4,16 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ActivityIcon, Button, DumbbellIcon, HomeIcon, IdCardIcon, LogOutIcon, TimerIcon } from '@shapeiro/ui';
+import { ActivityIcon, Button, CalendarIcon, DumbbellIcon, HomeIcon, QrIcon, TimerIcon, UserIcon } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
 import { BrandIcon } from '../brand/brand-image';
 import { useMemberSession } from './member-session';
 
 const copy = ptBR.memberApp;
 
-/** Moldura do app: cabeçalho curto, conteúdo em coluna de celular e abas fixas embaixo. */
+/** Moldura do app: cabeçalho com o QR de entrada e a conta sempre à mão, conteúdo em coluna de celular e abas fixas embaixo. */
 export function MemberShell({ children }: { children: ReactNode }) {
-  const { status, profile, logout, retry } = useMemberSession();
+  const { status, profile, retry } = useMemberSession();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -38,9 +38,9 @@ export function MemberShell({ children }: { children: ReactNode }) {
   const tabs = [
     { href: '/app', label: copy.nav.today, icon: HomeIcon, exact: true },
     ...(profile.workoutsEnabled ? [{ href: '/app/treino', label: copy.nav.workout, icon: DumbbellIcon }] : []),
+    ...(profile.scheduleEnabled ? [{ href: '/app/aulas', label: copy.nav.classes, icon: CalendarIcon }] : []),
     ...(profile.crossfitEnabled ? [{ href: '/app/wod', label: copy.nav.wod, icon: TimerIcon }] : []),
     { href: '/app/evolucao', label: copy.nav.progress, icon: ActivityIcon },
-    { href: '/app/checkin', label: copy.nav.checkin, icon: IdCardIcon },
   ];
 
   return (
@@ -50,10 +50,16 @@ export function MemberShell({ children }: { children: ReactNode }) {
           <BrandIcon className="h-8 w-8 shrink-0" />
           <p className="truncate font-display text-[15px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]" data-testid="member-academy">{profile.academy.name}</p>
         </div>
-        <button type="button" onClick={() => void logout()} aria-label={copy.logout} data-testid="member-logout"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-[var(--shapeiro-ink-muted)] hover:bg-[var(--shapeiro-hover)]">
-          <LogOutIcon size={15} />{copy.logout}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link href="/app/checkin" aria-current={pathname === '/app/checkin' ? 'page' : undefined} data-testid="member-tab-checkin"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--shapeiro-brand-primary)] px-4 text-[13px] font-semibold text-[var(--shapeiro-on-brand)] transition-transform active:scale-[0.97]">
+            <QrIcon size={16} />{copy.nav.checkin}
+          </Link>
+          <Link href="/app/conta" aria-label={copy.nav.account} aria-current={pathname === '/app/conta' ? 'page' : undefined} data-testid="member-account-link"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border border-[var(--shapeiro-border)] text-[var(--shapeiro-ink)] ${pathname === '/app/conta' ? 'bg-[var(--shapeiro-hover)]' : 'bg-[var(--shapeiro-card)]'}`}>
+            <UserIcon size={18} />
+          </Link>
+        </div>
       </header>
       <main className="flex flex-col gap-4 px-4 pb-28 pt-4">{children}</main>
       <nav aria-label={copy.title}

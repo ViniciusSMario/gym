@@ -189,6 +189,9 @@ test.describe('Fase 7 — App do aluno (E2E-18)', () => {
 
   test('E2E-18d: sair e entrar de novo; tirar o acesso derruba o app', async () => {
     const monitor = attachRuntimeMonitors(phone);
+    await phone.getByTestId('member-account-link').click();
+    await expect(phone.getByTestId('account-plan')).toContainText(copy.account.noPlan);
+    await expect(phone.getByTestId('account-no-open')).toBeVisible();
     await phone.getByTestId('member-logout').click();
     await phone.waitForURL(/\/app\/entrar$/);
     await phone.getByTestId('member-login-email').fill(email);

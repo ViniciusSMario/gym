@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   poweredByHeader: false,
+  // Título, manifesto e ícones sempre no <head>. Por padrão o Next os manda depois, no <body>, e aí o
+  // navegador não oferece instalar o app nem usa o ícone da tela inicial.
+  htmlLimitedBots: /.*/,
   transpilePackages: ['@shapeiro/contracts', '@shapeiro/ui'],
   async headers() {
     return [{ source: '/:path*', headers: SECURITY_HEADERS }];

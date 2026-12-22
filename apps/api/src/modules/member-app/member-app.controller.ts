@@ -4,8 +4,8 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
-  LogWorkoutSessionSchema, MemberActivateSchema, MemberLoginSchema, PERMISSIONS, ResolveCheckinCodeSchema, WodListQuerySchema,
-  type CheckinCode, type MannequinLook, type MemberAppAccess, type MemberAppInviteResponse, type MemberAppProgress, type MemberAuthResponse,
+  LogWorkoutSessionSchema, MemberActivateSchema, MemberBookClassSchema, MemberChangePasswordSchema, MemberLoginSchema, PERMISSIONS, ResolveCheckinCodeSchema, WodListQuerySchema,
+  type CheckinCode, type MannequinLook, type MemberAccount, type MemberBookClassInput, type MemberChangePasswordInput, type MemberCheckInStatus, type MemberClassesResponse, type MemberAppAccess, type MemberAppInviteResponse, type MemberAppProgress, type MemberAuthResponse,
   type MemberInviteInfo, type MemberProfile, type MemberToday, type MemberWod, type ResolvedCheckinCode, type WodListResponse,
   type WorkoutSession, type WorkoutSessionListResponse,
 } from '@shapeiro/contracts';
@@ -132,6 +132,43 @@ export class MemberAppController {
     return this.app.logSession(member, body, metaOf(req));
   }
 
+  @RequireModule('schedule')
+  @Get('classes')
+  @ApiOperation({ summary: 'Aulas com reserva aberta, vagas e as reservas do próprio aluno' })
+  classes(@CurrentMember() member: AuthenticatedMember): Promise<MemberClassesResponse> {
+    return this.app.classes(member);
+  }
+
+  @RequireModule('schedule')
+  @Post('class-bookings')
+  @ApiOperation({ summary: 'O aluno reserva a própria vaga (mesmas regras da recepção, até a aula começar)' })
+  bookClass(@CurrentMember() member: AuthenticatedMember, @Req() req: RequestWithContext,
+    @Body(new ZodValidationPipe(MemberBookClassSchema)) body: MemberBookClassInput): Promise<MemberClassesResponse> {
+    return this.app.bookClass(member, body, metaOf(req));
+  }
+
+  @RequireModule('schedule')
+  @Post('class-bookings/:id/cancel')
+  @ApiOperation({ summary: 'O aluno cancela a própria reserva' })
+  cancelClass(@CurrentMember() member: AuthenticatedMember, @Param('id') id: string, @Req() req: RequestWithContext): Promise<MemberClassesResponse> {
+    return this.app.cancelClass(member, id, metaOf(req));
+  }
+
+  @Get('account')
+  @ApiOperation({ summary: 'Plano, mensalidades e contato do próprio aluno' })
+  account(@CurrentMember() member: AuthenticatedMember): Promise<MemberAccount> {
+    return this.app.account(member);
+  }
+
+  @Post('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Troca a própria senha e encerra os outros aparelhos' })
+  async changePassword(@CurrentMember() member: AuthenticatedMember, @Req() req: RequestWithContext,
+    @Body(new ZodValidationPipe(MemberChangePasswordSchema)) body: MemberChangePasswordInput): Promise<void> {
+    await this.app.changePassword(member, body, metaOf(req));
+  }
+
   @Get('progress')
   progress(@CurrentMember() member: AuthenticatedMember): Promise<MemberAppProgress> {
     return this.app.progress(member);
@@ -160,6 +197,12 @@ export class MemberAppController {
   saveMannequinLook(@CurrentMember() member: AuthenticatedMember,
     @Body(new ZodValidationPipe(ObjectBodySchema)) body: Record<string, unknown>): Promise<MannequinLook> {
     return this.app.saveMannequinLook(member, body);
+  }
+
+  @Get('checkin-status')
+  @ApiOperation({ summary: 'Entrada de hoje e se ela é exigida para registrar o treino (o app consulta enquanto mostra o QR)' })
+  checkInStatus(@CurrentMember() member: AuthenticatedMember): Promise<MemberCheckInStatus> {
+    return this.app.checkInStatus(member);
   }
 
   @Get('checkin-code')

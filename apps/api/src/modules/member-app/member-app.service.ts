@@ -1,9 +1,10 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
-  MannequinLookSchema, mannequinEntry, MEMBER_INVITE_TTL_DAYS, MEMBER_WOD_RESULT_WINDOW_DAYS, MemberActivateSchema, MemberAppProgressSchema, MemberTodaySchema, MemberWodSchema,
+  chargeDisplayStatus, daysBetween, MannequinLookSchema, mannequinEntry, MEMBER_INVITE_TTL_DAYS, MEMBER_WOD_RESULT_WINDOW_DAYS, MemberAccountSchema, MemberActivateSchema, MemberAppProgressSchema, MemberTodaySchema, MemberWodSchema,
   SaveWodResultSchema, shortName,
-  type Assessment, type CheckinCode, type MannequinLook, type MemberAppAccess,
+  type Assessment, type CheckinCode, type MannequinLook, type MemberAccount, type MemberAppAccess, type MemberBookClassInput,
+  type MemberChangePasswordInput, type MemberCharge, type MemberCheckInStatus, type MemberClassesResponse, type MemberExerciseHistory,
   type MemberAppInviteResponse, type MemberAppProgress, type MemberInviteInfo, type MemberLoginInput, type MemberProfile,
   type MemberToday, type MemberWod, type ResolvedCheckinCode, type WodListResponse, type WorkoutSession,
   type WorkoutSessionListResponse,
@@ -11,17 +12,20 @@ import {
 import type { z } from 'zod';
 import { ApiException } from '../../common/exceptions/api.exception';
 import type { AuthenticatedMember, AuthenticatedUser } from '../../common/types/request-context';
-import { addDays, businessDateOf } from '../../common/utils/business-time';
+import { addDays, businessDateOf, dateColumnToBusinessDate, startOfBusinessDay } from '../../common/utils/business-time';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AssessmentsService } from '../assessments/assessments.service';
 import { AuditService } from '../audit/audit.service';
 import { PasswordService } from '../auth/password.service';
 import { TokenService } from '../auth/token.service';
+import { BusinessRulesService } from '../business-rules/business-rules.service';
 import { CrossfitService } from '../crossfit/crossfit.service';
 import { ExercisesService } from '../exercises/exercises.service';
+import { FinanceService } from '../finance/finance.service';
 import { parseLook, type MutationMeta } from '../members/members.service';
 import { mondayOf } from '../progress/progress-math';
 import { ProgressService } from '../progress/progress.service';
+import { ScheduleService } from '../schedule/schedule.service';
 import { WorkoutsService } from '../workouts/workouts.service';
 import { CheckinCodeService } from './checkin-code.service';
 
@@ -41,6 +45,12 @@ const unauthorized = (message = 'E-mail ou senha incorretos.') =>
 const inviteInvalid = () =>
   new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Este link de acesso não vale mais. Peça um novo na recepção.');
 
+/** Aviso no início do app: mensalidade vencida ou vencendo nestes dias. */
+const DUE_SOON_DAYS = 3;
+/** Quem entrou às 23h e termina o treino depois da meia-noite continua com a entrada valendo. */
+const CHECK_IN_CARRY_MS = 4 * 3_600_000;
+/** Mensalidades pagas que a conta mostra (as mais recentes). */
+const PAID_HISTORY = 12;
 /** Avaliações que o manequim do app mostra (as mais recentes). */
 const MANNEQUIN_HISTORY = 24;
 
@@ -57,6 +67,9 @@ export class MemberAppService {
     private readonly assessments: AssessmentsService,
     private readonly crossfit: CrossfitService,
     private readonly exercises: ExercisesService,
+    private readonly schedule: ScheduleService,
+    private readonly finance: FinanceService,
+    private readonly rules: BusinessRulesService,
   ) {}
 
   // --- Equipe: liberar e revogar o acesso ------------------------------------------------------
@@ -297,6 +310,7 @@ export class MemberAppService {
       crossfitEnabled: on.has('crossfit'),
       workoutsEnabled: on.has('workouts'),
       assessmentsEnabled: on.has('assessments'),
+      scheduleEnabled: on.has('schedule'),
     };
   }
 
@@ -326,7 +340,7 @@ export class MemberAppService {
       if (index >= 0 && plan.days.length) suggestedDayId = plan.days[(index + 1) % plan.days.length]!.id;
     }
     const monday = mondayOf(today);
-    const sessionsThisWeek = recent.items.filter((s) => businessDateOf(new Date(s.performedAt), tz) >= monday).length;
+    const weekDates = recent.items.map((s) => businessDateOf(new Date(s.performedAt), tz)).filter((date) => date >= monday);
 
     let wods: MemberToday['wods'] = [];
     if (crossfitEnabled) {
@@ -342,16 +356,161 @@ export class MemberAppService {
       wods = list.items.map((w) => ({ ...w, myScore: scores.get(w.id) ?? null }));
     }
     const exercises = plan ? await this.exercises.many(organizationId, plan.days.flatMap((d) => d.items.map((i) => i.exercise.id))) : [];
+    const [history, classes, open, checkIn] = await Promise.all([
+      this.exerciseHistory(organizationId, memberId, exercises.map((e) => e.id)),
+      on.has('schedule') ? this.schedule.memberClasses(organizationId, memberId) : Promise.resolve(null),
+      this.openCharges(organizationId, memberId),
+      this.checkInStatus(m),
+    ]);
+    // Com algo vencido, o aviso fala só do vencido; senão, do que está para vencer
+    const overdue = open.items.filter((c) => c.displayStatus === 'OVERDUE');
+    const due = overdue.length ? overdue : open.items.filter((c) => c.dueDate <= addDays(open.today, DUE_SOON_DAYS));
     return MemberTodaySchema.parse({
-      today, plan, exercises, suggestedDayId, lastSession: recent.items[0] ?? null, sessionsThisWeek, weeklyTarget: profile?.weeklyTarget ?? null, wods,
+      history, checkIn,
+      nextClass: classes?.classes.find((c) => c.canCancel && !c.canceled) ?? null,
+      dueCharge: due.length
+        ? { count: due.length, totalCents: due.reduce((sum, c) => sum + c.amountCents, 0), dueDate: due[0]!.dueDate, overdue: overdue.length > 0 }
+        : null,
+      trainedDates: [...new Set(weekDates)].sort(), sessionsThisWeek: weekDates.length,
+      today, plan, exercises, suggestedDayId, lastSession: recent.items[0] ?? null, weeklyTarget: profile?.weeklyTarget ?? null, wods,
     });
+  }
+
+  /** Última vez e maior carga de cada exercício da ficha, para o aluno saber de onde continuar. */
+  private async exerciseHistory(organizationId: string, memberId: string, exerciseIds: string[]): Promise<MemberExerciseHistory[]> {
+    if (!exerciseIds.length) return [];
+    const where = { organizationId, exerciseId: { in: exerciseIds }, session: { memberId } };
+    const [sets, best] = await Promise.all([
+      this.prisma.workoutSetLog.findMany({
+        where, orderBy: [{ session: { performedAt: 'desc' } }, { sessionId: 'desc' }, { setNumber: 'asc' }], take: 600,
+        select: { exerciseId: true, sessionId: true, setNumber: true, reps: true, loadGrams: true, session: { select: { performedAt: true } } },
+      }),
+      this.prisma.workoutSetLog.groupBy({ by: ['exerciseId'], where, _max: { loadGrams: true } }),
+    ]);
+    const kg = (grams: number | null | undefined) => (grams === null || grams === undefined ? null : grams / 1000);
+    const bestOf = new Map(best.map((b) => [b.exerciseId, kg(b._max.loadGrams)]));
+    return exerciseIds.flatMap((exerciseId) => {
+      const last = sets.find((s) => s.exerciseId === exerciseId);
+      if (!last) return [];
+      return [{
+        exerciseId, lastPerformedAt: last.session.performedAt.toISOString(), bestLoadKg: bestOf.get(exerciseId) ?? null,
+        lastSets: sets.filter((s) => s.exerciseId === exerciseId && s.sessionId === last.sessionId)
+          .map((s) => ({ setNumber: s.setNumber, reps: s.reps, loadKg: kg(s.loadGrams) })),
+      }];
+    });
+  }
+
+  // --- Aluno: aulas ------------------------------------------------------------------------------
+
+  classes(m: AuthenticatedMember): Promise<MemberClassesResponse> {
+    return this.schedule.memberClasses(m.organizationId, m.memberId);
+  }
+
+  /** Reserva para o dono do token e devolve só a visão dele (sem a lista de quem mais vai). */
+  async bookClass(m: AuthenticatedMember, input: MemberBookClassInput, meta: MutationMeta): Promise<MemberClassesResponse> {
+    await this.schedule.book(m.organizationId, null, { ...input, memberId: m.memberId }, meta);
+    return this.classes(m);
+  }
+
+  async cancelClass(m: AuthenticatedMember, bookingId: string, meta: MutationMeta): Promise<MemberClassesResponse> {
+    await this.schedule.cancelBooking(m.organizationId, null, bookingId, meta, m.memberId);
+    return this.classes(m);
+  }
+
+  // --- Aluno: conta ------------------------------------------------------------------------------
+
+  private async openCharges(organizationId: string, memberId: string): Promise<{ today: string; tz: string; items: MemberCharge[] }> {
+    const { today, tz } = await this.finance.context(organizationId, null);
+    await this.finance.syncRenewals(organizationId, [memberId]); // a mensalidade seguinte nasce perto do vencimento
+    const rows = await this.prisma.charge.findMany({ where: { organizationId, memberId, status: 'OPEN' }, orderBy: [{ dueDate: 'asc' }, { id: 'asc' }] });
+    return { today, tz, items: rows.map((row) => {
+      const dueDate = dateColumnToBusinessDate(row.dueDate);
+      const displayStatus = chargeDisplayStatus('OPEN', dueDate, today);
+      return { id: row.id, kind: row.kind, description: row.description, amountCents: row.amountCents, dueDate, displayStatus,
+        daysLate: displayStatus === 'OVERDUE' ? daysBetween(dueDate, today) : 0, paidAt: null, method: null };
+    }) };
+  }
+
+  async account(m: AuthenticatedMember): Promise<MemberAccount> {
+    const { organizationId, memberId } = m;
+    const { today, tz, items: open } = await this.openCharges(organizationId, memberId);
+    const [member, account, subs, paid] = await Promise.all([
+      this.prisma.member.findFirst({ where: { organizationId, id: memberId }, select: { phone: true } }),
+      this.prisma.memberAppAccount.findUnique({ where: { id: m.accountId }, select: { email: true } }),
+      this.prisma.subscription.findMany({
+        where: { organizationId, memberId, deletedAt: null, status: { in: ['PENDING', 'ACTIVE', 'PAST_DUE', 'FROZEN'] } },
+        orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+        include: { plan: { select: { name: true, planModalities: { select: { modality: { select: { name: true } } } } } } },
+      }),
+      this.prisma.charge.findMany({
+        where: { organizationId, memberId, status: 'PAID' }, orderBy: [{ paidAt: 'desc' }, { id: 'desc' }], take: PAID_HISTORY,
+        include: { payments: { where: { refundedAt: null }, orderBy: { receivedAt: 'desc' }, take: 1, select: { method: true } } },
+      }),
+    ]);
+    const plans = subs.map((s) => {
+      const startsOn = businessDateOf(s.startsAt, tz);
+      const validUntil = s.currentPeriodEnd ? businessDateOf(s.currentPeriodEnd, tz) : null;
+      const situation = s.status === 'FROZEN' ? 'FROZEN' as const
+        : startsOn > today ? 'NOT_STARTED' as const
+        : open.some((c) => c.displayStatus === 'OVERDUE') ? 'OVERDUE' as const
+        : validUntil && validUntil < today ? 'EXPIRED' as const : 'OK' as const;
+      return { name: s.plan.name, priceCents: s.finalPriceCents, situation, startsOn, validUntil, autoRenew: s.autoRenew,
+        modalities: s.plan.planModalities.map((p) => p.modality.name).sort((a, b) => a.localeCompare(b, 'pt-BR')) };
+    });
+    // O plano que vale hoje; na falta dele, o que ainda vai começar e, por último, o vencido
+    const plan = plans.find((p) => !['EXPIRED', 'NOT_STARTED'].includes(p.situation)) ?? plans.find((p) => p.situation === 'NOT_STARTED') ?? plans.at(-1) ?? null;
+    return MemberAccountSchema.parse({
+      today, email: account?.email ?? '', phone: member?.phone ?? null, plan, open,
+      paid: paid.map((row) => ({
+        id: row.id, kind: row.kind, description: row.description, amountCents: row.amountCents, dueDate: dateColumnToBusinessDate(row.dueDate),
+        displayStatus: 'PAID', daysLate: 0, paidAt: row.paidAt?.toISOString() ?? null, method: row.payments[0]?.method ?? null,
+      })),
+    });
+  }
+
+  /** Troca a senha e encerra a sessão dos outros aparelhos. */
+  async changePassword(m: AuthenticatedMember, input: MemberChangePasswordInput, meta: MutationMeta): Promise<void> {
+    const account = await this.prisma.memberAppAccount.findUnique({ where: { id: m.accountId }, select: { passwordHash: true } });
+    if (!account || !(await this.passwords.verify(input.currentPassword, account.passwordHash))) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'A senha atual não confere.',
+        [{ field: 'currentPassword', code: 'wrong_password', message: 'A senha atual não confere.' }]);
+    }
+    const passwordHash = await this.passwords.hash(input.newPassword);
+    await this.prisma.$transaction([
+      this.prisma.memberAppAccount.update({ where: { id: m.accountId }, data: { passwordHash } }),
+      this.prisma.memberAppSession.updateMany({
+        where: { accountId: m.accountId, revokedAt: null, NOT: { familyId: m.sessionFamilyId } }, data: { revokedAt: new Date() },
+      }),
+    ]);
+    await this.audit.record({ organizationId: m.organizationId, actorUserId: null, action: 'member_app.password_changed', resourceType: 'member',
+      resourceId: m.memberId, ...meta });
   }
 
   sessions(m: AuthenticatedMember, limit: number): Promise<WorkoutSessionListResponse> {
     return this.workouts.listSessions(m.organizationId, m.memberId, limit);
   }
 
-  logSession(m: AuthenticatedMember, input: LogSession, meta: MutationMeta): Promise<WorkoutSession> {
+  /** Última entrada de hoje, pela recepção (inclusive liberação manual) ou pela catraca. */
+  async checkInStatus(m: AuthenticatedMember): Promise<MemberCheckInStatus> {
+    const [rules, tz] = await Promise.all([this.rules.resolve(m.organizationId), this.timezone(m.organizationId)]);
+    const now = new Date();
+    const since = Math.min(startOfBusinessDay(businessDateOf(now, tz), tz).getTime(), now.getTime() - CHECK_IN_CARRY_MS);
+    const entry = await this.prisma.auditLog.findFirst({
+      where: {
+        organizationId: m.organizationId, resourceType: 'member', resourceId: m.memberId,
+        action: { in: ['access.check_in', 'access.manual_override'] }, createdAt: { gte: new Date(since) },
+      },
+      orderBy: { createdAt: 'desc' }, select: { createdAt: true },
+    });
+    return { requiredForWorkout: rules.workoutRequiresCheckIn, checkedInAt: entry?.createdAt.toISOString() ?? null };
+  }
+
+  async logSession(m: AuthenticatedMember, input: LogSession, meta: MutationMeta): Promise<WorkoutSession> {
+    const checkIn = await this.checkInStatus(m);
+    if (checkIn.requiredForWorkout && !checkIn.checkedInAt) {
+      throw new ApiException(HttpStatus.CONFLICT, 'CONFLICT', 'Faça o check-in na academia para registrar o treino.',
+        [{ field: 'planId', code: 'check_in_required', message: 'Check-in de hoje não encontrado.' }]);
+    }
     return this.workouts.logSession(m.organizationId, null, input, meta, m.memberId);
   }
 

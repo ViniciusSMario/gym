@@ -2,21 +2,25 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppProviders } from '../components/app-providers';
 import { ptBR } from '../i18n';
+import { appIconUrl } from '../lib/app-icon';
 import { brandColorVars, loadBrand } from '../lib/brand';
+import { captureInstallPromptScript } from '../lib/install-app';
+import { appShortName } from '../lib/web-manifest';
 import './globals.css';
 
 /** Nome, ícone e cor são da academia e mudam sem gerar o site de novo. */
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { name, iconUrl } = await loadBrand();
-  const icon = iconUrl ?? '/icon.svg';
+  const brand = await loadBrand();
+  const { name } = brand;
   return {
     title: { default: name, template: `%s — ${name}` },
     description: ptBR.home.description,
     manifest: '/manifest.webmanifest',
-    icons: { icon, apple: icon },
-    appleWebApp: { capable: true, statusBarStyle: 'default', title: name },
+    // O iPhone não aceita SVG no ícone da tela inicial
+    icons: { icon: brand.iconUrl ?? '/icon.svg', apple: appIconUrl('painel', brand, 180) },
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: appShortName('painel', name) },
   };
 }
 
@@ -42,7 +46,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const brand = await loadBrand();
   return (
     <html lang="pt-BR" style={brandColorVars(brand.primaryColor)} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: initialThemeScript }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: `${initialThemeScript}\n${captureInstallPromptScript}` }} /></head>
       <body className="min-h-screen bg-paper text-ink antialiased">
         <AppProviders brand={brand}>{children}</AppProviders>
       </body>

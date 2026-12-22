@@ -1,16 +1,16 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { ClassBookingStatus as BookingStatusRow, Prisma } from '@prisma/client';
 import {
-  BOOKING_PROBLEM_MESSAGES, INSTRUCTOR_PROBLEM_MESSAGES, MODALITY_CATEGORY_LABELS, bookingProblem, instructorProblem, isLateCancel,
+  BOOKING_PROBLEM_MESSAGES, INSTRUCTOR_PROBLEM_MESSAGES, MEMBER_BOOKING_MESSAGES, MODALITY_CATEGORY_LABELS, bookingProblem, instructorProblem, isLateCancel,
   minutesToTime, occurrencesBetween, scheduleConflicts, timeToMinutes, weekdayOf,
   type AgendaInstructor, type AgendaModality, type AgendaOccurrence, type AgendaResponse, type BookClassInput, type ClassSchedule,
-  type CreateClassScheduleInput, type ModalityCategory, type OccurrenceDetail, type OccurrenceOverrideInput, type SaveModalityInput,
+  type CreateClassScheduleInput, type MemberClass, type MemberClassesResponse, type ModalityCategory, type OccurrenceDetail, type OccurrenceOverrideInput, type SaveModalityInput,
   type UpdateClassScheduleInput,
 } from '@shapeiro/contracts';
 import { ApiException } from '../../common/exceptions/api.exception';
 import type { AuthenticatedUser } from '../../common/types/request-context';
 import {
-  businessDateOf, businessDateToDateColumn, businessMinutesOf, dateColumnToBusinessDate,
+  addDays, businessDateOf, businessDateToDateColumn, businessMinutesOf, dateColumnToBusinessDate,
 } from '../../common/utils/business-time';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -307,6 +307,56 @@ export class ScheduleService {
     })) };
   }
 
+  /** Planos em vigor do aluno e as modalidades que cobrem (vazio = plano livre). */
+  private async memberCoverage(db: Db, organizationId: string, memberId: string) {
+    const subs = await db.subscription.findMany({ where: { organizationId, memberId, deletedAt: null, status: { in: [...LIVE] },
+      OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gte: new Date() } }] }, select: { plan: { select: { planModalities: { select: { modalityId: true } } } } } });
+    const lists = subs.map((x) => x.plan.planModalities.map((m) => m.modalityId));
+    return { hasLivePlan: subs.length > 0, planModalityIds: lists.some((l) => l.length === 0) ? [] : [...new Set(lists.flat())] };
+  }
+
+  /** Aulas de hoje até onde a reserva está aberta, com a situação deste aluno em cada uma (app do aluno). */
+  async memberClasses(organizationId: string, memberId: string): Promise<MemberClassesResponse> {
+    const { today, nowMinutes } = await this.clock(organizationId);
+    const rules = await this.rules.resolve(organizationId);
+    const until = addDays(today, Math.min(rules.classBookingWindowDays, 41));
+    const [occurrences, member, coverage, mine, modalities] = await Promise.all([
+      this.occurrences(organizationId, today, until),
+      this.prisma.member.findFirst({ where: { organizationId, id: memberId }, select: { status: true } }),
+      this.memberCoverage(this.prisma, organizationId, memberId),
+      this.prisma.classBooking.findMany({
+        where: { organizationId, memberId, status: { not: 'CANCELED' }, classDate: { gte: businessDateToDateColumn(today), lte: businessDateToDateColumn(until) } },
+        select: { id: true, status: true, scheduleId: true, classDate: true, schedule: { select: { startMinute: true, durationMinutes: true } } },
+      }),
+      this.prisma.modality.findMany({ where: { organizationId }, select: { id: true, requiresBooking: true } }),
+    ]);
+    const needsBooking = new Map(modalities.map((m) => [m.id, m.requiresBooking]));
+    const bookings = mine.map((b) => ({ ...b, date: dateColumnToBusinessDate(b.classDate) }));
+    const classes = occurrences.map((o): MemberClass => {
+      const start = timeToMinutes(o.startTime);
+      const end = start + ((timeToMinutes(o.endTime) - start + 1440) % 1440);
+      const booking = bookings.find((b) => b.scheduleId === o.scheduleId && b.date === o.date);
+      const started = o.date === today && nowMinutes >= start;
+      return {
+        scheduleId: o.scheduleId, date: o.date, startTime: o.startTime, endTime: o.endTime, modality: o.modality, substitute: o.substitute,
+        room: o.room, capacity: o.capacity, canceled: o.canceled, cancelReason: o.cancelReason, instructorName: o.instructor.name,
+        spotsLeft: o.capacity === null ? null : Math.max(0, o.capacity - o.booked),
+        requiresBooking: needsBooking.get(o.modality.id) ?? true,
+        booking: booking ? { id: booking.id, status: booking.status } : null,
+        problem: bookingProblem({
+          today, nowMinutes, classDate: o.date, startTime: o.startTime, durationMinutes: 0, // o aluno só reserva até a aula começar
+          capacity: o.capacity, taken: o.booked, occurrenceCanceled: o.canceled, memberBlocked: member?.status === 'BLOCKED', ...coverage,
+          modalityId: o.modality.id, alreadyBooked: Boolean(booking && ACTIVE_BOOKING.includes(booking.status)),
+          clashes: bookings.some((b) => b.date === o.date && b.scheduleId !== o.scheduleId && ACTIVE_BOOKING.includes(b.status)
+            && b.schedule.startMinute < end && start < b.schedule.startMinute + b.schedule.durationMinutes),
+        }, rules),
+        canCancel: booking?.status === 'BOOKED' && !started,
+        lateCancel: isLateCancel(o.date, o.startTime, today, nowMinutes, rules),
+      };
+    });
+    return { today, until, lateCancelMinutes: rules.classLateCancelMinutes, classes };
+  }
+
   /** Exceção do dia: cancelar a aula (cancela as reservas) ou pôr um substituto habilitado. */
   async overrideOccurrence(organizationId: string, user: AuthenticatedUser, input: OccurrenceOverrideInput, meta: MutationMeta): Promise<OccurrenceDetail> {
     const { today } = await this.clock(organizationId);
@@ -342,48 +392,46 @@ export class ScheduleService {
 
   // --- Reservas e presença ---------------------------------------------------------------------
 
-  async book(organizationId: string, user: AuthenticatedUser, input: BookClassInput, meta: MutationMeta): Promise<OccurrenceDetail> {
+  /** `user` nulo = o próprio aluno, pelo app: só até a aula começar e só em modalidade com reserva. */
+  async book(organizationId: string, user: AuthenticatedUser | null, input: BookClassInput, meta: MutationMeta): Promise<OccurrenceDetail> {
     const { today, nowMinutes } = await this.clock(organizationId);
     const rules = await this.rules.resolve(organizationId);
     const dateCol = businessDateToDateColumn(input.classDate);
     await this.prisma.$transaction(async (tx) => {
       // Uma reserva por vez em cada aula: a contagem de vagas não estoura com cliques simultâneos
       await tx.$queryRaw`SELECT id FROM class_schedules WHERE organization_id = ${organizationId} AND id = ${input.scheduleId} FOR UPDATE`;
-      const s = await tx.classSchedule.findFirst({ where: { organizationId, id: input.scheduleId, deletedAt: null, isActive: true } });
+      const s = await tx.classSchedule.findFirst({ where: { organizationId, id: input.scheduleId, deletedAt: null, isActive: true }, include: { modality: { select: { requiresBooking: true } } } });
       if (!s) throw bad('scheduleId', 'invalid_class', 'Aula não encontrada.');
+      if (!user && !s.modality.requiresBooking) throw conflict('scheduleId', 'no_booking_needed', 'Esta aula não precisa de reserva. É só chegar.');
       const validFrom = dateColumnToBusinessDate(s.validFrom); const validUntil = s.validUntil ? dateColumnToBusinessDate(s.validUntil) : null;
       if (weekdayOf(input.classDate) !== s.weekday || input.classDate < validFrom || (validUntil && input.classDate > validUntil)) {
         throw bad('classDate', 'no_class_on_date', 'Não há esta aula nesta data.');
       }
       const member = await tx.member.findFirst({ where: { organizationId, id: input.memberId, deletedAt: null }, select: { id: true, status: true } });
       if (!member) throw bad('memberId', 'invalid_member', 'Aluno não encontrado.');
-      const now = new Date();
-      const [override, taken, mine, subs, sameDay] = await Promise.all([
+      const [override, taken, mine, coverage, sameDay] = await Promise.all([
         tx.classOccurrence.findUnique({ where: { organizationId_scheduleId_classDate: { organizationId, scheduleId: s.id, classDate: dateCol } } }),
         tx.classBooking.count({ where: { organizationId, scheduleId: s.id, classDate: dateCol, status: { in: ACTIVE_BOOKING } } }),
         tx.classBooking.findUnique({ where: { organizationId_scheduleId_classDate_memberId: { organizationId, scheduleId: s.id, classDate: dateCol, memberId: member.id } } }),
-        tx.subscription.findMany({ where: { organizationId, memberId: member.id, deletedAt: null, status: { in: [...LIVE] },
-          OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gte: now } }] }, select: { plan: { select: { planModalities: { select: { modalityId: true } } } } } }),
+        this.memberCoverage(tx, organizationId, member.id),
         tx.classBooking.findMany({ where: { organizationId, memberId: member.id, classDate: dateCol, status: { in: ACTIVE_BOOKING }, scheduleId: { not: s.id } },
           select: { schedule: { select: { startMinute: true, durationMinutes: true } } } }),
       ]);
-      const lists = subs.map((x) => x.plan.planModalities.map((m) => m.modalityId));
-      const planModalityIds = lists.some((l) => l.length === 0) ? [] : [...new Set(lists.flat())];
       const problem = bookingProblem({
-        today, nowMinutes, classDate: input.classDate, startTime: minutesToTime(s.startMinute), durationMinutes: s.durationMinutes,
+        today, nowMinutes, classDate: input.classDate, startTime: minutesToTime(s.startMinute), durationMinutes: user ? s.durationMinutes : 0,
         capacity: s.capacity, taken, occurrenceCanceled: override?.canceled ?? false, memberBlocked: member.status === 'BLOCKED',
-        hasLivePlan: subs.length > 0, planModalityIds, modalityId: s.modalityId,
+        ...coverage, modalityId: s.modalityId,
         alreadyBooked: Boolean(mine && ACTIVE_BOOKING.includes(mine.status)),
         clashes: sameDay.some((b) => b.schedule.startMinute < s.startMinute + s.durationMinutes && s.startMinute < b.schedule.startMinute + b.schedule.durationMinutes),
       }, rules);
       if (problem) throw conflict(problem === 'NO_PLAN' || problem === 'PLAN_EXCLUDES_MODALITY' || problem === 'MEMBER_BLOCKED' || problem === 'ALREADY_BOOKED' || problem === 'TIME_CLASH' ? 'memberId' : 'classDate',
-        problem.toLowerCase(), BOOKING_PROBLEM_MESSAGES[problem]);
-      const data = { status: 'BOOKED' as const, lateCancel: false, canceledAt: null, canceledByUserId: null, attendanceByUserId: null, createdByUserId: user.userId };
+        problem.toLowerCase(), (user ? BOOKING_PROBLEM_MESSAGES : MEMBER_BOOKING_MESSAGES)[problem]);
+      const data = { status: 'BOOKED' as const, lateCancel: false, canceledAt: null, canceledByUserId: null, attendanceByUserId: null, createdByUserId: user?.userId ?? null };
       if (mine) await tx.classBooking.update({ where: { id: mine.id }, data });
       else await tx.classBooking.create({ data: { organizationId, scheduleId: s.id, memberId: member.id, classDate: dateCol, ...data } });
     });
-    await this.audit.record({ organizationId, actorUserId: user.userId, action: 'class_booking.created', resourceType: 'member', resourceId: input.memberId,
-      metadata: { scheduleId: input.scheduleId, classDate: input.classDate }, ...meta });
+    await this.audit.record({ organizationId, actorUserId: user?.userId ?? null, action: 'class_booking.created', resourceType: 'member', resourceId: input.memberId,
+      metadata: { scheduleId: input.scheduleId, classDate: input.classDate, selfBooked: !user }, ...meta });
     return this.occurrence(organizationId, input.scheduleId, input.classDate);
   }
 
@@ -394,20 +442,22 @@ export class ScheduleService {
   }
 
   /** Cancela a reserva até a aula começar; com menos antecedência que a regra, fica marcada como em cima da hora. */
-  async cancelBooking(organizationId: string, user: AuthenticatedUser, id: string, meta: MutationMeta): Promise<OccurrenceDetail> {
+  /** `user` nulo = o próprio aluno (`selfMemberId`): a reserva de outra pessoa é como se não existisse. */
+  async cancelBooking(organizationId: string, user: AuthenticatedUser | null, id: string, meta: MutationMeta, selfMemberId?: string): Promise<OccurrenceDetail> {
     const { today, nowMinutes } = await this.clock(organizationId);
     const rules = await this.rules.resolve(organizationId);
     const b = await this.bookingRow(organizationId, id);
+    if (!user && (!selfMemberId || b.memberId !== selfMemberId)) throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Reserva não encontrada.');
     const date = dateColumnToBusinessDate(b.classDate);
     const start = minutesToTime(b.schedule.startMinute);
     if (b.status !== 'BOOKED') throw conflict('status', 'not_booked', 'Só dá para cancelar uma reserva ativa.');
     if (date < today || (date === today && nowMinutes >= b.schedule.startMinute)) {
-      throw conflict('classDate', 'class_started', 'A aula já começou: marque presença ou falta.');
+      throw conflict('classDate', 'class_started', user ? 'A aula já começou: marque presença ou falta.' : 'A aula já começou. Fale com a recepção.');
     }
     const late = isLateCancel(date, start, today, nowMinutes, rules);
-    await this.prisma.classBooking.update({ where: { id }, data: { status: 'CANCELED', lateCancel: late, canceledAt: new Date(), canceledByUserId: user.userId } });
-    await this.audit.record({ organizationId, actorUserId: user.userId, action: 'class_booking.canceled', resourceType: 'member', resourceId: b.memberId,
-      metadata: { scheduleId: b.scheduleId, classDate: date, lateCancel: late }, ...meta });
+    await this.prisma.classBooking.update({ where: { id }, data: { status: 'CANCELED', lateCancel: late, canceledAt: new Date(), canceledByUserId: user?.userId ?? null } });
+    await this.audit.record({ organizationId, actorUserId: user?.userId ?? null, action: 'class_booking.canceled', resourceType: 'member', resourceId: b.memberId,
+      metadata: { scheduleId: b.scheduleId, classDate: date, lateCancel: late, selfCanceled: !user }, ...meta });
     return this.occurrence(organizationId, b.scheduleId, date);
   }
 
