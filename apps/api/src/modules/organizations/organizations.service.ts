@@ -9,14 +9,15 @@ import {
 import { ApiException } from '../../common/exceptions/api.exception';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { BrandingService } from './branding.service';
 
 @Injectable()
 export class OrganizationsService {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly branding: BrandingService) {}
 
   async updateCurrentOrganization(organizationId: string, actorUserId: string,
     input: UpdateOrganizationInput): Promise<Organization> {
-    const existing = await this.prisma.organization.findFirst({ where: { id: organizationId, deletedAt: null }, select: { id: true } });
+    const existing = await this.prisma.organization.findFirst({ where: { id: organizationId, deletedAt: null }, select: { logoUrl: true, faviconUrl: true } });
     if (!existing) throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Organização não encontrada.');
     const branding = input.branding;
     await this.prisma.organization.update({ where: { id: organizationId }, data: {
@@ -38,6 +39,9 @@ export class OrganizationsService {
         ...('supportPhone' in branding ? { supportPhone: branding.supportPhone } : {}),
       } : {}),
     } });
+    for (const column of ['logoUrl', 'faviconUrl'] as const) {
+      if (branding && column in branding && branding[column] !== existing[column]) await this.branding.removeFile(organizationId, existing[column]);
+    }
     await this.audit.record({ organizationId, actorUserId, action: 'organization.updated',
       resourceType: 'organization', resourceId: organizationId,
       metadata: { fields: Object.keys(input), brandingFields: branding ? Object.keys(branding) : [] },

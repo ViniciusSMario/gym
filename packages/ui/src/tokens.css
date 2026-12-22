@@ -19,7 +19,7 @@
   --shapeiro-rail-muted: rgba(244, 242, 238, 0.56);
   --shapeiro-rail-hover: rgba(255, 255, 255, 0.06);
   --shapeiro-rail-line: rgba(255, 255, 255, 0.08);
-  --shapeiro-rail-active: rgba(235, 109, 78, 0.16);
+  --shapeiro-rail-active: color-mix(in srgb, var(--shapeiro-brand-primary) 18%, transparent);
 
   /* Tinta e divisores */
   --shapeiro-ink: #16181d;
@@ -41,6 +41,7 @@
   --shapeiro-accent: #d95838;
   --shapeiro-accent-bg: rgba(217, 88, 56, 0.11);
   --shapeiro-brand-primary: var(--shapeiro-accent);
+  --shapeiro-on-brand: #ffffff;
   --shapeiro-positive: #267d4c;
   --shapeiro-positive-bg: rgba(38, 125, 76, 0.11);
   --shapeiro-warning: #b97316;
@@ -121,6 +122,7 @@ html.tema-escuro,
   --shapeiro-accent: #eb6d4e;
   --shapeiro-accent-bg: rgba(235, 109, 78, 0.16);
   --shapeiro-brand-primary: var(--shapeiro-accent);
+  --shapeiro-on-brand: #ffffff;
   --shapeiro-positive: #47b575;
   --shapeiro-positive-bg: rgba(71, 181, 117, 0.15);
   --shapeiro-warning: #e09b3e;

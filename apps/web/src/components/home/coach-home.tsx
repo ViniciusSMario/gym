@@ -88,7 +88,7 @@ export function CoachHome({ coach, checkIns }: { coach: HomeCoach; checkIns: Hom
             <p className={`mt-1 text-[13px] ${TINT_INK.dark}`}>{fillTemplate(copy.attentionOf, { total: coach.activeMembers })}</p>
           </div>
           {hasPermission(user, PERMISSIONS.ASSESSMENTS_WRITE) && (
-            <Link href="/admin/avaliacoes/nova" className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--shapeiro-accent)] px-5 text-[14px] font-medium text-white hover:opacity-90" data-testid="home-new-assessment">
+            <Link href="/admin/avaliacoes/nova" className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--shapeiro-brand-primary)] px-5 text-[14px] font-medium text-[var(--shapeiro-on-brand)] hover:opacity-90" data-testid="home-new-assessment">
               <ActivityIcon size={16} /> {copy.newAssessment}
             </Link>
           )}

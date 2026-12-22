@@ -5,7 +5,7 @@ import { AdminLoadingState } from '../../../../../components/admin/page-states';
 import { ptBR } from '../../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.ops.sell.titleExisting} — ${ptBR.brand.name}`,
+  title: ptBR.ops.sell.titleExisting,
 };
 
 /** Aluno já cadastrado: renovar, trocar ou reativar o plano a partir da ficha. */

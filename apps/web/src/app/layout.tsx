@@ -2,22 +2,23 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppProviders } from '../components/app-providers';
 import { ptBR } from '../i18n';
+import { brandColorVars, loadBrand } from '../lib/brand';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: `${ptBR.brand.name} — ${ptBR.brand.tagline}`,
-  description: ptBR.home.description,
-  manifest: '/manifest.webmanifest',
-  icons: {
-    icon: '/icon.svg',
-    apple: '/icon.svg',
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: ptBR.brand.name,
-  },
-};
+/** Nome, ícone e cor são da academia e mudam sem gerar o site de novo. */
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, iconUrl } = await loadBrand();
+  const icon = iconUrl ?? '/icon.svg';
+  return {
+    title: { default: name, template: `%s — ${name}` },
+    description: ptBR.home.description,
+    manifest: '/manifest.webmanifest',
+    icons: { icon, apple: icon },
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: name },
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -37,12 +38,13 @@ const initialThemeScript = `(() => {
   }
 })();`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const brand = await loadBrand();
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" style={brandColorVars(brand.primaryColor)} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: initialThemeScript }} /></head>
       <body className="min-h-screen bg-paper text-ink antialiased">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders brand={brand}>{children}</AppProviders>
       </body>
     </html>
   );

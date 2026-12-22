@@ -10,7 +10,7 @@ import { STAT_NUMBER } from './stat-tile';
  * - `PlateGauge`: medidor de 0 a 100% numa anilha, com o progresso em volta.
  */
 
-const FILL_SOFT = 'color-mix(in srgb, var(--shapeiro-accent) 28%, var(--shapeiro-card))';
+const FILL_SOFT = 'color-mix(in srgb, var(--shapeiro-brand-primary) 28%, var(--shapeiro-card))';
 
 export interface PlateBarsProps {
   values: number[];
@@ -49,7 +49,7 @@ export function PlateBars({ values, labels, highlight, format = (v) => String(v)
                 <span aria-hidden="true" className="relative rounded-[5px] border border-dashed" style={{ height: plate, borderColor: 'color-mix(in srgb, currentColor 22%, transparent)' }} />
               ) : Array.from({ length: n }, (_, k) => (
                 <span key={k} aria-hidden="true" className="relative grid place-items-center rounded-[6px] transition-colors"
-                  style={{ height: plate, background: on ? 'var(--shapeiro-accent)' : FILL_SOFT, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.10)' }}>
+                  style={{ height: plate, background: on ? 'var(--shapeiro-brand-primary)' : FILL_SOFT, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.10)' }}>
                   {/* furo do pino seletor */}
                   <span className="rounded-full" style={{ width: plate >= 14 ? 5 : plate >= 10 ? 4 : 3, height: plate >= 14 ? 5 : plate >= 10 ? 4 : 3, background: on ? 'rgba(255,255,255,0.75)' : 'var(--shapeiro-card)' }} />
                 </span>
@@ -78,7 +78,7 @@ const KNURL: CSSProperties = {
 };
 
 /** Barra de supino: anilhas nas pontas, aço recartilhado e o trecho carregado na cor da marca. */
-export function BarbellBar({ percent, color = 'var(--shapeiro-accent)', size = 'md', className, testId }: BarbellBarProps) {
+export function BarbellBar({ percent, color = 'var(--shapeiro-brand-primary)', size = 'md', className, testId }: BarbellBarProps) {
   const p = Math.max(0, Math.min(100, percent));
   const md = size === 'md';
   const sleeve = <span aria-hidden="true" className={cn('shrink-0 rounded-[3px] bg-[var(--shapeiro-ink)]', md ? 'h-[22px] w-[7px]' : 'h-[16px] w-[5px]')} />;
@@ -118,7 +118,7 @@ export function PlateGauge({ percent, label, testId }: PlateGaugeProps) {
     <div className="relative mx-auto w-full max-w-[190px]" data-testid={testId}>
       <svg viewBox="0 0 200 200" className="w-full" role="img" aria-label={label}>
         <circle cx="100" cy="100" r={r} fill="none" stroke="var(--shapeiro-track, var(--shapeiro-field))" strokeWidth="14" />
-        <circle cx="100" cy="100" r={r} fill="none" stroke="var(--shapeiro-accent)" strokeWidth="14" strokeLinecap="round"
+        <circle cx="100" cy="100" r={r} fill="none" stroke="var(--shapeiro-brand-primary)" strokeWidth="14" strokeLinecap="round"
           strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 100 100)" className="transition-[stroke-dasharray] duration-700" />
         <circle cx="100" cy="100" r="72" fill="var(--shapeiro-field)" />
         <circle cx="100" cy="100" r="64" fill="none" stroke="var(--shapeiro-border-strong)" strokeWidth="1.5" />

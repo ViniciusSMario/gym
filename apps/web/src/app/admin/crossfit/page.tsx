@@ -3,7 +3,7 @@ import { CrossfitView } from '../../../components/crossfit/crossfit-view';
 import { ptBR } from '../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.ops.crossfit.title} — ${ptBR.brand.name}`,
+  title: ptBR.ops.crossfit.title,
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ dia?: string }> }) {

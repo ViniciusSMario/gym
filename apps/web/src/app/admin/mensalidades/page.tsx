@@ -4,7 +4,7 @@ import { ChargesView } from '../../../components/finance/charges-view';
 import { ptBR } from '../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.ops.finance.charges.title} — ${ptBR.brand.name}`,
+  title: ptBR.ops.finance.charges.title,
 };
 
 export default function Page() {

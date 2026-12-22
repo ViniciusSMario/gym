@@ -93,7 +93,7 @@ export function CrossfitView({ initialDay }: { initialDay: string | null }) {
                   selected ? 'border-[var(--shapeiro-ink)] bg-[var(--shapeiro-card)]' : 'border-transparent hover:bg-[var(--shapeiro-hover)]'}`}>
                 <span className={`text-[11px] ${iso === today ? 'font-semibold text-[var(--shapeiro-ink)]' : 'text-[var(--shapeiro-ink-muted)]'}`}>{weekdayOf(iso)}</span>
                 <span className="text-[15px] font-semibold tabular-nums text-[var(--shapeiro-ink)]">{iso.slice(8, 10)}</span>
-                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${count ? 'bg-[var(--shapeiro-accent)]' : 'bg-transparent'}`} />
+                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${count ? 'bg-[var(--shapeiro-brand-primary)]' : 'bg-transparent'}`} />
               </button>
             );
           })}

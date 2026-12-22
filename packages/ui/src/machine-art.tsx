@@ -4,7 +4,7 @@ import { cn } from './cn';
 /**
  * Aparelhos de academia em traço fino, com um único detalhe na cor da marca. Desenhados para o
  * canto dos cartões de número: o traço segue a cor do texto do cartão (funciona no claro, no escuro
- * e no cartão grafite) e o detalhe usa `--shapeiro-accent`. São enfeite: ficam fora da leitura de tela.
+ * e no cartão grafite) e o detalhe usa `--shapeiro-brand-primary`. São enfeite: ficam fora da leitura de tela.
  */
 export type MachineName =
   | 'kettlebell' | 'plate' | 'stopwatch' | 'jumpRope' | 'treadmill' | 'dumbbell'
@@ -92,7 +92,7 @@ export function MachineArt({ name, width = 160, lineOpacity = 1, strokeWidth = 2
     <svg viewBox="0 0 160 112" width={width} height={(width * 112) / 160} fill="none" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
       aria-hidden="true" focusable="false" className={className} style={style}>
       <path d={line} stroke="currentColor" strokeOpacity={lineOpacity} />
-      <path d={accent} stroke="var(--shapeiro-accent)" />
+      <path d={accent} stroke="var(--shapeiro-brand-primary)" />
     </svg>
   );
 }
@@ -121,7 +121,7 @@ export function CardArt({ name, width = 150, lineOpacity = 0.42, className }: Ca
 export function SlashMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 18 18" width={18} height={18} aria-hidden="true" focusable="false" className={cn('shrink-0', className)}>
-      <path d="M6.5 2.5L2.5 15.5" stroke="var(--shapeiro-accent)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M6.5 2.5L2.5 15.5" stroke="var(--shapeiro-brand-primary)" strokeWidth="3" strokeLinecap="round" />
       <path d="M14.5 2.5L10.5 15.5" stroke="currentColor" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );

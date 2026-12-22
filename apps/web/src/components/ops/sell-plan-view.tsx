@@ -129,7 +129,7 @@ export function SellPlanView({ memberId }: { memberId?: string } = {}) {
         <BandCard>
           <InnerCard className="shapeiro-anim-pop flex flex-col items-start gap-4" data-testid="sell-done">
             {!pendingSale && (
-              <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-[var(--shapeiro-accent)] text-white">
+              <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-[var(--shapeiro-brand-primary)] text-[var(--shapeiro-on-brand)]">
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                   <path className="shapeiro-anim-draw" pathLength={1} d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>

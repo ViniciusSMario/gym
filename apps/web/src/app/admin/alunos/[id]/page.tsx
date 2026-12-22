@@ -5,7 +5,7 @@ import { AdminLoadingState } from '../../../../components/admin/page-states';
 import { ptBR } from '../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.admin.nav.members} — ${ptBR.brand.name}`,
+  title: ptBR.admin.nav.members,
 };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

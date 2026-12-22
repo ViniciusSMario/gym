@@ -3,7 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import {
-  ASSESSMENT_PHOTO_MAX_BYTES, ASSESSMENT_PHOTO_TYPES, EXERCISE_MEDIA_MAX_BYTES, EXERCISE_MEDIA_TYPES, TENANT_HEADERS,
+  ASSESSMENT_PHOTO_MAX_BYTES, ASSESSMENT_PHOTO_TYPES, BRAND_IMAGE_MAX_BYTES, BRAND_IMAGE_TYPES, EXERCISE_MEDIA_MAX_BYTES,
+  EXERCISE_MEDIA_TYPES, PRODUCT_NAME, TENANT_HEADERS,
   WA_UPLOAD_MAX_BYTES, WA_UPLOAD_TYPES,
 } from '@shapeiro/contracts';
 import cookieParser from 'cookie-parser';
@@ -98,6 +99,8 @@ export function configureApp(app: NestExpressApplication): void {
   }));
   // Foto ou PDF que a equipe manda no WhatsApp: arquivo cru, só nesta rota.
   app.use(`/${apiPrefix.replace(/^\/+|\/+$/g, '')}/whatsapp`, raw({ type: [...WA_UPLOAD_TYPES], limit: WA_UPLOAD_MAX_BYTES + 1024 }));
+  // Logo e ícone da academia: só imagem, só nesta rota.
+  app.use(`/${apiPrefix.replace(/^\/+|\/+$/g, '')}/organization/brand-images`, raw({ type: [...BRAND_IMAGE_TYPES], limit: BRAND_IMAGE_MAX_BYTES + 1024 }));
   app.setGlobalPrefix(apiPrefix);
 
   const corsOrigins = parseAndValidateCorsOrigins(process.env.CORS_ORIGINS);
@@ -120,9 +123,9 @@ export function configureApp(app: NestExpressApplication): void {
 
   if (!isProduction || process.env.ENABLE_SWAGGER === 'true') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('Shapeiro API')
+      .setTitle(`${PRODUCT_NAME} API`)
       .setDescription(
-        'API do Shapeiro: sistema gratuito e self-hosted para uma academia',
+        `API do ${PRODUCT_NAME}: sistema de gestão para academias`,
       )
       .setVersion('1.0.0')
       .addBearerAuth()

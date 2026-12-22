@@ -156,7 +156,7 @@ export function MannequinStudio({ entries, look, beforeIndex = 0, selected = nul
               <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
             </button>
             <input type="range" min={0} max={last * TIMELINE} step={1} value={Math.round(time * TIMELINE)} aria-label={copy.timeline}
-              onChange={(e) => setTime(Number(e.target.value) / TIMELINE)} className="w-full accent-[var(--shapeiro-accent)]" data-testid="mannequin-timeline" />
+              onChange={(e) => setTime(Number(e.target.value) / TIMELINE)} className="w-full accent-[var(--shapeiro-brand-primary)]" data-testid="mannequin-timeline" />
             <div className="flex justify-between text-[11.5px] tabular-nums text-[var(--shapeiro-ink-muted)]">
               {entries.map((e, i) => {
                 return (

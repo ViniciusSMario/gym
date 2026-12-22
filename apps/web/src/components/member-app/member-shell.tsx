@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { ActivityIcon, Button, DumbbellIcon, HomeIcon, IdCardIcon, LogOutIcon, TimerIcon } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
+import { BrandIcon } from '../brand/brand-image';
 import { useMemberSession } from './member-session';
 
 const copy = ptBR.memberApp;
@@ -45,7 +46,10 @@ export function MemberShell({ children }: { children: ReactNode }) {
   return (
     <MemberFrame>
       <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--shapeiro-border)] bg-[var(--shapeiro-paper)]/90 px-5 pb-3 pt-[max(12px,env(safe-area-inset-top))] backdrop-blur">
-        <p className="truncate font-display text-[15px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]" data-testid="member-academy">{profile.academy.name}</p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <BrandIcon className="h-8 w-8 shrink-0" />
+          <p className="truncate font-display text-[15px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]" data-testid="member-academy">{profile.academy.name}</p>
+        </div>
         <button type="button" onClick={() => void logout()} aria-label={copy.logout} data-testid="member-logout"
           className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-[var(--shapeiro-ink-muted)] hover:bg-[var(--shapeiro-hover)]">
           <LogOutIcon size={15} />{copy.logout}

@@ -5,7 +5,7 @@ import { ConversationsView } from '../../../components/whatsapp/conversations-vi
 import { ptBR } from '../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.crm.title} — ${ptBR.brand.name}`,
+  title: ptBR.crm.title,
 };
 
 export default function Page() {

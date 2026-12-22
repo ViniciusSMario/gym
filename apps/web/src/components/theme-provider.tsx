@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import { HexColorSchema } from '@shapeiro/contracts';
+import { brandColorVars } from '../lib/brand';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -90,10 +90,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const applyBrandPrimary = useCallback((hexColor: string | null | undefined) => {
     const root = document.documentElement;
-    if (hexColor && HexColorSchema.safeParse(hexColor).success) {
-      root.style.setProperty('--shapeiro-brand-primary', hexColor);
-    } else {
-      root.style.removeProperty('--shapeiro-brand-primary');
+    const vars = brandColorVars(hexColor ?? null);
+    for (const key of ['--shapeiro-brand-primary', '--shapeiro-on-brand']) {
+      if (vars[key]) root.style.setProperty(key, vars[key]);
+      else root.style.removeProperty(key);
     }
   }, []);
 

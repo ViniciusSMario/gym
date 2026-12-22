@@ -26,7 +26,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     'border-[var(--shapeiro-border)] bg-[var(--shapeiro-card)] text-[var(--shapeiro-ink)] hover:border-[var(--shapeiro-border-strong)] hover:bg-[var(--shapeiro-hover)]',
   accent:
-    'border-transparent bg-[var(--shapeiro-brand-primary)] text-[var(--shapeiro-pure-white)] hover:opacity-90',
+    'border-transparent bg-[var(--shapeiro-brand-primary)] text-[var(--shapeiro-on-brand)] hover:opacity-90',
   ghost:
     'border-transparent bg-transparent text-[var(--shapeiro-ink-soft)] hover:bg-[var(--shapeiro-hover)] hover:text-[var(--shapeiro-ink)]',
   'focus-light':

@@ -65,6 +65,10 @@ services:
   web:
     <<: *app
     command: ["npm", "run", "start", "--workspace=@shapeiro/web"]
+    environment:
+      <<: *app-env
+      # O site busca a marca da academia direto na API, pela rede interna.
+      API_INTERNAL_URL: http://api:3001/api/v1
     depends_on:
       api:
         condition: service_healthy

@@ -136,7 +136,7 @@ export function BodyTab({ detail, data, goal, canAssess, onNotice }: {
                 const values = chronological.map(c.pick);
                 if (!values.some((v) => v !== null)) return null;
                 return <EvolutionChart key={c.key} title={copy.transform[c.key]} dates={dates} unit={c.unit}
-                  series={[{ key: c.key, label: copy.transform[c.key], color: 'var(--shapeiro-accent)', values }]} />;
+                  series={[{ key: c.key, label: copy.transform[c.key], color: 'var(--shapeiro-brand-primary)', values }]} />;
               })}
             </div>
           </Panel>

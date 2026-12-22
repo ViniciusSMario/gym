@@ -5,7 +5,7 @@ import { ConnectionView } from '../../../../components/whatsapp/connection-view'
 import { ptBR } from '../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.crm.tabs.connection} — ${ptBR.brand.name}`,
+  title: ptBR.crm.tabs.connection,
 };
 
 export default function Page() {

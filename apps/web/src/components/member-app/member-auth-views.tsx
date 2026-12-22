@@ -10,17 +10,21 @@ import { apiErrorFeedback } from '../../lib/form-errors';
 import { fillTemplate } from '../../lib/i18n-format';
 import { useApiResource } from '../../lib/use-api-resource';
 import { FormAlert } from '../admin/form-alert';
+import { BrandIcon } from '../brand/brand-image';
+import { useBrand } from '../brand/brand-provider';
 import { MemberFrame } from './member-shell';
 import { useMemberSession } from './member-session';
 
 const copy = ptBR.memberApp;
 
 function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
+  const brand = useBrand();
   return (
     <MemberFrame>
       <div className="flex min-h-[100dvh] flex-col justify-center gap-6 px-5 py-10">
         <div className="flex flex-col gap-2">
-          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--shapeiro-ink-muted)]">{ptBR.brand.name}</p>
+          <BrandIcon className="mb-2 h-16 w-16" />
+          <p className="text-[14px] font-medium text-[var(--shapeiro-ink-muted)]" data-testid="member-brand">{brand.name}</p>
           <h1 className="font-display text-[28px] font-semibold leading-tight tracking-[-0.01em] text-[var(--shapeiro-ink)]">{title}</h1>
           {subtitle && <p className="text-[14px] leading-relaxed text-[var(--shapeiro-ink-muted)]">{subtitle}</p>}
         </div>

@@ -15,11 +15,12 @@ import {
   LockIcon,
 } from '@shapeiro/ui';
 import { ptBR } from '../i18n';
-import { API_BASE_URL, ShapeiroApiError } from '../lib/api-client';
+import { ShapeiroApiError } from '../lib/api-client';
 import { onboardingApi } from '../lib/api-ops';
 import { useSession } from './session-provider';
 import { ThemeSwitch } from './theme-switch';
-import { ShapeiroMark } from './brand/shapeiro-mark';
+import { BrandIcon } from './brand/brand-image';
+import { useBrand } from './brand/brand-provider';
 import { AuthScene } from './auth/auth-scene';
 import { EyeIcon, EyeOffIcon } from './auth/eye-icons';
 import { markWelcome } from '../lib/motion';
@@ -28,6 +29,7 @@ export function LoginView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useSession();
+  const brand = useBrand();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -126,10 +128,10 @@ export function LoginView() {
       <header className="relative z-10 px-4 py-4 sm:px-8">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3">
-            <ShapeiroMark className="h-9 w-9 shrink-0 text-[var(--shapeiro-accent)]" />
+            <BrandIcon className="h-9 w-9 shrink-0" />
             <div>
               <p className="font-display text-[17px] font-bold leading-none tracking-[-0.01em] text-white">
-                {ptBR.brand.name}
+                {brand.name}
               </p>
               <p className="mt-0.5 text-[12px] text-white/55">
                 {ptBR.brand.portalAdmin}
@@ -154,14 +156,14 @@ export function LoginView() {
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/25" />
-              <div className="absolute inset-0 bg-gradient-to-br from-[var(--shapeiro-accent)]/35 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[color-mix(in_srgb,var(--shapeiro-brand-primary)_35%,transparent)] via-transparent to-transparent" />
               <div className="relative flex w-full flex-col justify-between gap-10 p-7 text-white sm:p-9">
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
                   <LockIcon size={12} /> {ptBR.login.eyebrow}
                 </span>
                 <div>
                   <h2 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.015em] sm:text-[38px]">
-                    {ptBR.login.focusTitle}
+                    {brand.tagline ?? ptBR.login.focusTitle}
                   </h2>
                   <ul className="mt-6 flex flex-col gap-3 text-[13.5px] text-white/85">
                     {[
@@ -262,10 +264,6 @@ export function LoginView() {
         </div>
       </main>
 
-      <footer className="relative z-10 px-4 pb-6 text-center text-[11px] text-white/40 sm:px-8">
-        API em{' '}
-        <code className="rounded bg-white/10 px-1.5 py-0.5 text-white/55">{API_BASE_URL}</code>
-      </footer>
     </div>
   );
 }

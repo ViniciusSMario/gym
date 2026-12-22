@@ -5,7 +5,7 @@ import { AutomationsView } from '../../../../components/whatsapp/automations-vie
 import { ptBR } from '../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.crm.tabs.automations} — ${ptBR.brand.name}`,
+  title: ptBR.crm.tabs.automations,
 };
 
 export default function Page() {

@@ -15,7 +15,6 @@ import { PERMISSIONS } from '@shapeiro/contracts';
 import type { ModuleKey, PermissionKey } from '@shapeiro/contracts';
 import {
   ActivityIcon,
-  BadgeCheckIcon,
   LockIcon,
   ChartIcon,
   ReceiptIcon,
@@ -53,12 +52,13 @@ import { CommandPalette } from './command-palette';
 import { ChangePasswordDrawer } from './admin/change-password-drawer';
 import { useSession } from './session-provider';
 import { ThemeSwitch } from './theme-switch';
-import { ShapeiroMark } from './brand/shapeiro-mark';
+import { BrandIcon } from './brand/brand-image';
+import { useBrand } from './brand/brand-provider';
 
 export interface AdminNavItem {
   id: 'overview' | 'organization' | 'modules' | 'users' | 'roles' | 'audit'
     | 'checkin' | 'members' | 'plans' | 'approvals' | 'rules' | 'exercises' | 'workouts' | 'crossfit' | 'assessments'
-    | 'cash' | 'charges' | 'report' | 'agenda' | 'chat' | 'pedagio' | 'whatsapp';
+    | 'cash' | 'charges' | 'report' | 'agenda' | 'chat' | 'whatsapp';
   href: string;
   group: 'operation' | 'reception' | 'training' | 'business' | 'team' | 'governance';
   label: string;
@@ -97,7 +97,6 @@ export const ADMIN_ROUTES = {
   charges: '/admin/mensalidades',
   report: '/admin/relatorio',
   chat: '/admin/equipe',
-  pedagio: '/admin/pedagio',
   whatsapp: '/admin/conversas',
 } as const;
 
@@ -120,6 +119,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { status, user, error, logout, ensureHydrated, refreshSession } = useSession();
+  const brand = useBrand();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -245,10 +245,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-20 border-b border-[var(--shapeiro-border)] bg-[var(--shapeiro-paper)] px-4 py-3 sm:px-8">
           <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-3">
-              <ShapeiroMark className="h-9 w-9 shrink-0 text-[var(--shapeiro-accent)]" />
+              <BrandIcon className="h-9 w-9 shrink-0" />
               <span>
                 <span className="block font-display text-[17px] font-bold leading-none tracking-[-0.01em]">
-                  {ptBR.brand.name}
+                  {brand.name}
                 </span>
                 <span className="block text-[12px] text-[var(--shapeiro-ink-muted)]">
                   {ptBR.brand.portalAdmin}
@@ -449,15 +449,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
         also: [ADMIN_ROUTES.users, ADMIN_ROUTES.roles, ADMIN_ROUTES.audit],
         icon: <UsersIcon size={16} />,
       },
-      {
-        id: 'pedagio',
-        href: ADMIN_ROUTES.pedagio,
-        group: 'governance',
-        label: ptBR.admin.nav.pedagio,
-        description: ptBR.admin.navDescriptions.pedagio,
-        permission: PERMISSIONS.ORGANIZATION_READ,
-        icon: <BadgeCheckIcon size={16} />,
-      },
     ] satisfies AdminNavItem[]
   ).filter((item: AdminNavItem) => (item.permission === null || hasPermission(user, item.permission))
     && (!item.module || user.enabledModules.includes(item.module))
@@ -472,7 +463,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <>
       <div className="flex items-center gap-3 px-2 pb-5 pt-1">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-[var(--shapeiro-rail-hover)] ring-1 ring-[var(--shapeiro-rail-line)]">
-          <ShapeiroMark className="h-7 w-7 text-[var(--shapeiro-accent)]" />
+          <BrandIcon className="h-10 w-10" markClassName="h-7 w-7" />
         </span>
         {!isCompact && (
           <div className="min-w-0">
@@ -496,7 +487,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           >
             {!isCompact && (
               <p className="flex items-center gap-1.5 px-2.5 pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--shapeiro-rail-muted)]">
-                <span aria-hidden="true" className="text-[var(--shapeiro-accent)]">{'//'}</span>
+                <span aria-hidden="true" className="text-[var(--shapeiro-brand-primary)]">{'//'}</span>
                 {ptBR.shell.navGroups[groupKey]}
               </p>
             )}
@@ -520,9 +511,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         : 'text-[var(--shapeiro-rail-muted)] hover:bg-[var(--shapeiro-rail-hover)] hover:text-[var(--shapeiro-rail-ink)]'}`}
                       style={{ justifyContent: isCompact ? 'center' : 'space-between' }}
                     >
-                      {isActive && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[var(--shapeiro-accent)]" />}
+                      {isActive && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[var(--shapeiro-brand-primary)]" />}
                       <span className="flex min-w-0 items-center gap-2.5">
-                        <span className={`shrink-0 ${isActive ? 'text-[var(--shapeiro-accent)]' : ''}`}>{item.icon}</span>
+                        <span className={`shrink-0 ${isActive ? 'text-[var(--shapeiro-brand-primary)]' : ''}`}>{item.icon}</span>
                         {!isCompact && <span className="truncate">{item.label}</span>}
                       </span>
                       {!isCompact && item.badge && (
@@ -543,7 +534,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           className="flex items-center gap-2.5 rounded-[16px] bg-[var(--shapeiro-rail-hover)] p-2"
           style={{ justifyContent: isCompact ? 'center' : 'flex-start' }}
         >
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--shapeiro-accent)] font-display text-[13px] font-bold text-white">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--shapeiro-brand-primary)] font-display text-[13px] font-bold text-[var(--shapeiro-on-brand)]">
             {getInitials(userName)}
           </span>
           {!isCompact && (

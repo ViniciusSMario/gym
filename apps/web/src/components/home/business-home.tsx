@@ -58,7 +58,7 @@ function MonthCalendar({ checkIns, today }: { checkIns: HomeCheckIns; today: str
               className={`relative flex aspect-square flex-col items-center justify-center rounded-[12px] text-[12px] tabular-nums ${date === today
                 ? 'bg-[var(--shapeiro-card)] font-semibold text-[var(--shapeiro-ink)] shadow-[0_0_0_1.5px_var(--shapeiro-ink)]'
                 : future ? 'text-[var(--shapeiro-ink-muted)] opacity-50' : 'text-[var(--shapeiro-ink)]'}`}
-              style={!future && date !== today && level > 0 ? { background: `color-mix(in srgb, var(--shapeiro-accent) ${4 + level * 10}%, transparent)` } : undefined}>
+              style={!future && date !== today && level > 0 ? { background: `color-mix(in srgb, var(--shapeiro-brand-primary) ${4 + level * 10}%, transparent)` } : undefined}>
               {Number(date.slice(8))}
               {!future && n !== undefined && n > 0 && <span className="text-[9px] leading-none text-[var(--shapeiro-ink-muted)]">{n}</span>}
             </span>

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@shapeiro/contracts';
 import { crmPtBR, turnstilePtBR } from './crm.pt-BR';
 import { mannequinPtBR } from './mannequin.pt-BR';
 import { memberAppPtBR } from './member-app.pt-BR';
@@ -5,8 +6,9 @@ import { opsPtBR } from './ops.pt-BR';
 
 export const ptBR = {
   brand: {
-    name: 'Shapeiro',
-    tagline: 'Sistema gratuito para academias, instalado no seu servidor',
+    /** Nome do produto (packages/contracts/src/product.ts). Nas telas, quem aparece é a academia: useBrand(). */
+    name: PRODUCT_NAME,
+    tagline: 'Sistema de gestão para academias',
     portalAdmin: 'Portal Administrativo',
   },
   common: {
@@ -62,7 +64,7 @@ export const ptBR = {
   },
   login: {
     eyebrow: 'Acesso seguro',
-    title: 'Entrar no Shapeiro',
+    title: 'Entrar no painel',
     subtitle: 'Use o e-mail e a senha que a academia cadastrou para você.',
     focusTitle: 'Bora treinar a gestão',
     focusDescription:
@@ -140,7 +142,6 @@ export const ptBR = {
       cash: 'Fechamentos do dia',
       charges: 'Mensalidades',
       report: 'Financeiro',
-      pedagio: 'Quem fez',
       whatsapp: 'WhatsApp',
     },
     navDescriptions: {
@@ -164,35 +165,7 @@ export const ptBR = {
       cash: 'Fechamentos do dia da equipe',
       charges: 'Quem pagou, quem vence e quem está atrasado',
       report: 'Resumo do mês, fechamentos do dia e descontos',
-      pedagio: 'O sistema é de graça; o pedágio é seguir quem fez',
       whatsapp: 'Conversas, funil de interessados e avisos automáticos',
-    },
-    pedagio: {
-      badge: 'Pedágio',
-      badgeBasic: 'Versão básica',
-      title: 'O Shapeiro é de graça.',
-      titleAccent: 'O pedágio é seguir quem fez.',
-      intro1:
-        'Vou falar a real pra ninguém ficar esperando: esta é a versão básica do Shapeiro, aberta, de graça e sua pra usar e mudar. Ela nasceu pra galera que comprou comigo na Korely, e ficou tão legal que resolvi soltar essa versão pra vocês também.',
-      intro2:
-        'A versão que cresce e ganha novidade é a da Korely. Por isso o repositório não tem issues nem PR aberto: não é abandono, é de propósito. Em troca eu não cobro nada, só peço um follow: é de graça pra você e ajuda o próximo projeto a nascer.',
-      korelyCta: 'Ver o Shapeiro completo na Korely',
-      followTitle: 'Seguir no X',
-      followDone: 'Valeu! Pedágio pago 🙏',
-      followAction: 'Seguir @{user}',
-      followAgain: 'Abrir de novo',
-      followHint: 'Abre o X numa nova aba. O sistema não confere o follow, fica na sua mão.',
-      cafeTag: 'Opcional · sem compromisso',
-      cafeTitle: 'Te ajudou? Me paga um café.',
-      cafeText: 'Tudo aqui continua de graça. Se algum projeto te poupou tempo e você quiser dar uma força, manda um Pix de qualquer valor.',
-      cafeCopyBr: 'Copiar Pix copia e cola',
-      cafeCopyKey: 'Copiar chave',
-      cafeCopied: 'Copiado!',
-      cafeKeyLabel: 'chave aleatória',
-      cafeQrAlt: 'QR Code do Pix para apoio',
-      vitrineTitle: 'Onde eu solto os projetos',
-      vitrineIntro: 'Sistemas abertos, feitos em público e de graça. É daqui que sai o próximo.',
-      notConfigured: 'O pedágio ainda não foi configurado. Preencha os seus dados em src/lib/pedagio.ts.',
     },
     sectionTabs: {
       academyData: 'Dados',
@@ -211,16 +184,32 @@ export const ptBR = {
       subtitle: 'Dados cadastrais, logo e cores da academia.',
       focusEyebrow: 'Prévia da identidade',
       taglineFallback: 'Sem frase de apresentação cadastrada',
-      colorsLabel: 'Cores da marca',
-      colorPrimary: 'Primária',
-      colorAccent: 'Destaque',
+      colorsLabel: 'Cor da marca',
+      colorPrimary: 'Principal',
       colorUnset: 'Padrão do tema',
       profileTitle: 'Dados da academia',
       profileSubtitle: 'Nome, razão social, documento e fuso horário.',
-      brandingTitle: 'Logo e cores',
+      brandingTitle: 'Logo e cor',
       brandingSubtitle: 'Marca, logotipos, cores e contato exibidos nos portais.',
       editProfile: 'Editar dados',
-      editBranding: 'Editar logo e cores',
+      editBranding: 'Editar nome e cor',
+      logo: {
+        title: 'Logo',
+        hint: 'PNG, JPG, WebP ou SVG. Aparece na tela de entrada, no menu, no app do aluno, nas fichas impressas e no ícone do celular.',
+        send: 'Enviar logo',
+        change: 'Trocar logo',
+        sending: 'Enviando...',
+        remove: 'Remover',
+        sendIcon: 'Trocar só o ícone',
+        iconHint: 'Se a logo for larga, envie só o símbolo para o ícone ficar legível no menu e no celular.',
+        saved: 'Logo atualizada.',
+        iconSaved: 'Ícone atualizado.',
+        removed: 'Logo removida.',
+        unreadable: 'Não consegui abrir essa imagem. Tente um PNG ou JPG.',
+        tooBig: 'A imagem ficou grande demais. Tente uma versão menor.',
+        previewAlt: 'Logo atual',
+        iconAlt: 'Ícone no menu e no celular',
+      },
       fields: {
         name: 'Nome da academia',
         legalName: 'Razão social',
@@ -230,20 +219,13 @@ export const ptBR = {
         currency: 'Moeda',
         slug: 'Identificador (slug)',
         brandName: 'Marca exibida',
-        logoUrl: 'Logo (endereço da imagem)',
-        logoDarkUrl: 'Logotipo (tema escuro)',
-        faviconUrl: 'Ícone do navegador (favicon)',
-        primaryColor: 'Cor primária',
-        accentColor: 'Cor de destaque',
+        primaryColor: 'Cor da academia',
         portalTagline: 'Frase de apresentação',
-        supportEmail: 'E-mail de suporte',
-        supportPhone: 'Telefone de suporte',
-        customDomain: 'Domínio próprio',
       },
       hints: {
-        assetUrl: 'Use https:// ou um caminho a partir da raiz, como /marca/logo.svg.',
-        color: 'Hexadecimal, como #d95838. Deixe vazio para usar a cor padrão.',
-        customDomain: 'Ex.: portal.suaacademia.com.br',
+        brandName: 'Deixe vazio para usar o nome da academia.',
+        portalTagline: 'Aparece na tela de entrada.',
+        primaryColor: 'Usada nos botões, no menu e nos gráficos. Ex.: #1f7a4d. Deixe vazio para a cor padrão.',
       },
       profileDrawerTitle: 'Editar dados cadastrais',
       profileDrawerSubtitle: 'Essas informações aparecem em contratos, recibos e cabeçalhos.',

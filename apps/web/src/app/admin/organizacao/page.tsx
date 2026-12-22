@@ -3,7 +3,7 @@ import { OrganizationSettingsView } from '../../../components/organization-setti
 import { ptBR } from '../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.admin.nav.organization} — ${ptBR.brand.name}`,
+  title: ptBR.admin.nav.organization,
 };
 
 export default function Page() {

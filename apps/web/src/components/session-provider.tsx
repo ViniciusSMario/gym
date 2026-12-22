@@ -19,7 +19,7 @@ import {
   subscribeToAuthRefresh,
   subscribeToUnauthorized,
 } from '../lib/api-client';
-import { useTheme } from './theme-provider';
+import { useBrandContext } from './brand/brand-provider';
 
 export type SessionStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'offline';
 
@@ -68,7 +68,7 @@ function resolveActiveUnitId(user: SessionUser): string | null {
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const { applyBrandPrimary } = useTheme();
+  const { syncFromOrganization } = useBrandContext();
   const [status, setStatus] = useState<SessionStatus>('loading');
   const [user, setUser] = useState<SessionUser | null>(null);
   const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
@@ -83,9 +83,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setActiveUnitHeader(nextUnitId);
       setError(null);
       setStatus('authenticated');
-      applyBrandPrimary(nextUser.organization.branding.primaryColor);
+      syncFromOrganization(nextUser.organization);
     },
-    [applyBrandPrimary],
+    [syncFromOrganization],
   );
 
   const clearSessionState = useCallback(() => {
@@ -93,13 +93,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setActiveUnitId(null);
     setStatus('unauthenticated');
-    applyBrandPrimary(null);
     try {
       window.sessionStorage.removeItem(UNIT_STORAGE_KEY);
     } catch {
       // Ignora indisponibilidade de sessionStorage
     }
-  }, [applyBrandPrimary]);
+  }, []);
 
   useEffect(() => {
     const unsubRefresh = subscribeToAuthRefresh((refreshed) => {

@@ -26,7 +26,7 @@ export interface ModuleCatalogItem {
   /** Base da academia: sempre ligado, não aparece como opção. */
   required: boolean;
   defaultEnabled: boolean;
-  /** Reservado e sem tela na versão gratuita: não aparece e não liga (ADR-024). */
+  /** Reservado, ainda sem tela: não aparece e não liga (ADR-024). */
   hidden: boolean;
   phase: string;
 }
@@ -45,8 +45,8 @@ export const MODULE_CATALOG: readonly ModuleCatalogItem[] = [
   { key: 'assessments', name: 'Avaliação física', description: 'Avaliação passo a passo, manequim e evolução do corpo, para musculação e CrossFit. Desligado, somem a avaliação e os avisos de reavaliação.', required: false, defaultEnabled: true, hidden: false, phase: '3' },
   { key: 'portals', name: 'App do aluno', description: 'O aluno entra pelo celular para ver treino, WOD, evolução e o QR do check-in. Desligado, ninguém entra no app.', required: false, defaultEnabled: true, hidden: false, phase: '6' },
   { key: 'crm', name: 'WhatsApp e contatos', description: 'Conversas do WhatsApp da academia, funil de interessados e avisos automáticos. Desligado, some o WhatsApp para a equipe e nenhum aviso sai.', required: false, defaultEnabled: true, hidden: false, phase: '7' },
-  { key: 'inventory_pos', name: 'Estoque e PDV', description: 'Fora da versão gratuita.', required: false, defaultEnabled: false, hidden: true, phase: '8' },
-  { key: 'analytics', name: 'BI', description: 'Fora da versão gratuita.', required: false, defaultEnabled: false, hidden: true, phase: '8' },
+  { key: 'inventory_pos', name: 'Estoque e PDV', description: 'Ainda não disponível.', required: false, defaultEnabled: false, hidden: true, phase: '8' },
+  { key: 'analytics', name: 'BI', description: 'Ainda não disponível.', required: false, defaultEnabled: false, hidden: true, phase: '8' },
 ] as const;
 
 /** O que o dono liga e desliga na tela de módulos. */
@@ -83,7 +83,7 @@ export const ToggleOrganizationModuleSchema = z
     path: ['enabled'],
   })
   .refine((data) => !(data.enabled === true && MODULE_CATALOG.some((m) => m.key === data.moduleKey && m.hidden)), {
-    message: 'Este módulo não faz parte da versão gratuita.',
+    message: 'Este módulo ainda não está disponível.',
     path: ['enabled'],
   });
 export type ToggleOrganizationModuleInput = z.infer<typeof ToggleOrganizationModuleSchema>;

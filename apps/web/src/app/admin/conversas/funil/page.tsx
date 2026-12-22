@@ -5,7 +5,7 @@ import { FunnelView } from '../../../../components/whatsapp/funnel-view';
 import { ptBR } from '../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.crm.tabs.funnel} — ${ptBR.brand.name}`,
+  title: ptBR.crm.tabs.funnel,
 };
 
 export default function Page() {

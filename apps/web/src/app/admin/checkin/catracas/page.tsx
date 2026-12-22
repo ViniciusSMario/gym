@@ -5,7 +5,7 @@ import { TurnstilesView } from '../../../../components/turnstile/turnstiles-view
 import { ptBR } from '../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.turnstile.title} — ${ptBR.brand.name}`,
+  title: ptBR.turnstile.title,
 };
 
 export default function Page() {

@@ -29,6 +29,25 @@ export const OrganizationBrandingSchema = z.object({
 });
 export type OrganizationBranding = z.infer<typeof OrganizationBrandingSchema>;
 
+/** Imagens da marca enviadas pela academia. SVG fica de fora no servidor: pode carregar script. */
+export const BRAND_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export const BRAND_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+/** `logo`: como a academia mandou. `icon`: versão quadrada, para menu, aba do navegador e tela inicial do celular. */
+export const BrandImageKindSchema = z.enum(['logo', 'icon']);
+export type BrandImageKind = z.infer<typeof BrandImageKindSchema>;
+/** Caminho (a partir da base da API) das imagens enviadas; o resto é endereço externo ou estático do site. */
+export const BRAND_FILES_PATH = '/branding/files/';
+
+/** GET /branding: só o que pode aparecer antes do login. Tudo nulo enquanto não há uma academia única cadastrada. */
+export const PublicBrandingSchema = z.object({
+  name: z.string().nullable(),
+  tagline: z.string().nullable(),
+  logoUrl: SafeAssetUrlSchema.nullable(),
+  iconUrl: SafeAssetUrlSchema.nullable(),
+  primaryColor: HexColorSchema.nullable(),
+});
+export type PublicBranding = z.infer<typeof PublicBrandingSchema>;
+
 export const OrganizationSchema = z.object({
   id: EntityIdSchema,
   name: z.string().min(2).max(160),

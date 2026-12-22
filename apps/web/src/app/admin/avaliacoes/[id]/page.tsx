@@ -4,7 +4,7 @@ import { AssessmentWizardView } from '../../../../components/assessment/assessme
 import { ptBR } from '../../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.ops.assessments.title} — ${ptBR.brand.name}`,
+  title: ptBR.ops.assessments.title,
 };
 
 /** /admin/avaliacoes/nova?aluno=<id> = modo avaliação (passo a passo); sem aluno, escolhe o aluno. /admin/avaliacoes/<id> = abrir/corrigir. */

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpStatus, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Req } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiForbiddenResponse,
@@ -8,16 +8,17 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Organization, PERMISSIONS, TENANT_HEADERS, UpdateOrganizationInput, UpdateOrganizationSchema } from '@shapeiro/contracts';
+import { type BrandImageKind, BrandImageKindSchema, Organization, PERMISSIONS, TENANT_HEADERS, UpdateOrganizationInput, UpdateOrganizationSchema } from '@shapeiro/contracts';
 import { z } from 'zod';
 import { CurrentTenant } from '../../common/decorators/current-user.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import { ApiException } from '../../common/exceptions/api.exception';
 import type { TenantContext } from '../../common/types/request-context';
-import type { AuthenticatedUser } from '../../common/types/request-context';
+import type { AuthenticatedUser, RequestWithContext } from '../../common/types/request-context';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { SafeAssetUrlSchema } from '../../common/utils/url';
+import { BrandingService } from './branding.service';
 import { OrganizationsService } from './organizations.service';
 
 export const SafeBrandingSchema = UpdateOrganizationSchema.extend({
@@ -32,7 +33,7 @@ export const SafeBrandingSchema = UpdateOrganizationSchema.extend({
 @ApiBearerAuth()
 @Controller('organization')
 export class OrganizationsController {
-  constructor(private readonly organizationsService: OrganizationsService) {}
+  constructor(private readonly organizationsService: OrganizationsService, private readonly branding: BrandingService) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.ORGANIZATION_READ)
@@ -71,5 +72,21 @@ export class OrganizationsController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<Organization> {
     return this.organizationsService.updateCurrentOrganization(tenant.organizationId, user.userId, body);
+  }
+
+  @Post('brand-images/:kind')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSIONS.ORGANIZATION_UPDATE)
+  @ApiOperation({ summary: 'Envia a logo ou o ícone (arquivo no corpo, Content-Type do arquivo)' })
+  @ApiOkResponse({ description: 'Organization atualizado' })
+  async uploadBrandImage(
+    @Param('kind', new ZodValidationPipe(BrandImageKindSchema)) kind: BrandImageKind,
+    @Headers('content-type') contentType: string | undefined,
+    @CurrentTenant() tenant: TenantContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: RequestWithContext,
+  ): Promise<Organization> {
+    await this.branding.setImage(tenant.organizationId, user.userId, kind, contentType, (req as { body?: unknown }).body);
+    return this.organizationsService.getCurrentOrganization(tenant.organizationId);
   }
 }

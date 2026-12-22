@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { HexColorSchema, PERMISSIONS, UpdateOrganizationSchema } from '@shapeiro/contracts';
 import type { Organization, OrganizationBranding, Unit, UpdateOrganizationInput } from '@shapeiro/contracts';
@@ -17,6 +17,8 @@ import {
 } from '@shapeiro/ui';
 import { ptBR } from '../i18n';
 import { organizationApi, unitsApi } from '../lib/api';
+import { brandAssetSrc } from '../lib/brand';
+import { BrandImageError, prepareBrandImages } from '../lib/brand-images';
 import { apiErrorFeedback, zodFieldErrors } from '../lib/form-errors';
 import type { FieldErrors } from '../lib/form-errors';
 import { hasPermission } from '../lib/permissions';
@@ -54,10 +56,10 @@ export function OrganizationSettingsView() {
 
   if (!canRead) return <AdminAccessDenied permission={PERMISSIONS.ORGANIZATION_READ} />;
 
-  const handleSaved = async (updated: Organization) => {
+  const handleSaved = async (updated: Organization, message: string = copy.savedNotice) => {
     org.setData(updated);
     setDrawer(null);
-    setNotice(copy.savedNotice);
+    setNotice(message);
     await refreshSession({ silent: true });
   };
 
@@ -125,13 +127,12 @@ export function OrganizationSettingsView() {
                 ) : undefined
               }
             />
-            <dl className="grid grid-cols-1 gap-x-4 gap-y-3 border-t border-[var(--shapeiro-border)] pt-4 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-3 border-t border-[var(--shapeiro-border)] pt-4 text-[13px] sm:grid-cols-3">
               <Field label={copy.fields.brandName} value={data.branding.brandName} />
               <Field label={copy.fields.portalTagline} value={data.branding.portalTagline} />
-              <Field label={copy.fields.logoUrl} value={data.branding.logoUrl} breakAll />
               <Field label={copy.fields.primaryColor} value={data.branding.primaryColor} swatch />
-              <Field label={copy.fields.accentColor} value={data.branding.accentColor} swatch />
             </dl>
+            <LogoField organization={data} canUpdate={canUpdate} onChanged={(updated, message) => void handleSaved(updated, message)} />
           </InnerCard>
         </BandCard>
       )}
@@ -155,6 +156,76 @@ export function OrganizationSettingsView() {
         </>
       )}
     </>
+  );
+}
+
+/** Um arquivo só: o navegador prepara a logo e o ícone quadrado, e a troca vale na hora. */
+function LogoField({ organization, canUpdate, onChanged }: {
+  organization: Organization; canUpdate: boolean; onChanged: (organization: Organization, message: string) => void;
+}) {
+  const copy = ptBR.admin.organization.logo;
+  const input = useRef<HTMLInputElement>(null);
+  const iconInput = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const logo = brandAssetSrc(organization.branding.logoUrl);
+  const icon = brandAssetSrc(organization.branding.faviconUrl);
+
+  const run = async (action: () => Promise<Organization>, message: string) => {
+    setBusy(true); setError(null);
+    try {
+      onChanged(await action(), message);
+    } catch (err) {
+      setError(err instanceof BrandImageError ? copy[err.reason] : apiErrorFeedback(err).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const send = (file: File) => run(async () => {
+    const images = await prepareBrandImages(file);
+    await organizationApi.uploadBrandImage('logo', images.logo);
+    return organizationApi.uploadBrandImage('icon', images.icon);
+  }, copy.saved);
+  const sendIcon = (file: File) => run(async () => organizationApi.uploadBrandImage('icon', (await prepareBrandImages(file)).icon), copy.iconSaved);
+  const remove = () => run(() => organizationApi.update({ branding: { logoUrl: null, faviconUrl: null } }), copy.removed);
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-[var(--shapeiro-border)] pt-4" data-testid="brand-logo-field">
+      <p className="text-[12px] text-[var(--shapeiro-ink-muted)]">{copy.title}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        {logo && (
+          // eslint-disable-next-line @next/next/no-img-element -- arquivo da própria academia, servido pela API
+          <img src={logo} alt={copy.previewAlt} className="h-16 w-auto max-w-[220px] rounded-[12px] border border-[var(--shapeiro-border)] bg-white object-contain p-2" />
+        )}
+        {icon && (
+          // eslint-disable-next-line @next/next/no-img-element -- arquivo da própria academia, servido pela API
+          <img src={icon} alt={copy.iconAlt} className="h-16 w-16 rounded-[14px] border border-[var(--shapeiro-border)] bg-white object-contain" />
+        )}
+        {canUpdate && (
+          <div className="flex flex-wrap gap-2">
+            <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" tabIndex={-1} aria-label={copy.send}
+              data-testid="brand-logo-input"
+              onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void send(file); }} />
+            <Button variant="secondary" size="sm" loading={busy} onClick={() => input.current?.click()} data-testid="brand-logo-send">
+              {busy ? copy.sending : logo ? copy.change : copy.send}
+            </Button>
+            {logo && (
+              <>
+                <input ref={iconInput} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" tabIndex={-1} aria-label={copy.sendIcon}
+                  data-testid="brand-icon-input"
+                  onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void sendIcon(file); }} />
+                <Button variant="secondary" size="sm" disabled={busy} onClick={() => iconInput.current?.click()} data-testid="brand-icon-send">{copy.sendIcon}</Button>
+              </>
+            )}
+            {(logo || icon) && (
+              <Button variant="secondary" size="sm" disabled={busy} onClick={() => void remove()} data-testid="brand-logo-remove">{copy.remove}</Button>
+            )}
+          </div>
+        )}
+      </div>
+      {canUpdate && <p className="text-[12px] text-[var(--shapeiro-ink-muted)]">{logo ? copy.iconHint : copy.hint}</p>}
+      {error && <FormAlert message={error} />}
+    </div>
   );
 }
 
@@ -256,20 +327,10 @@ function BrandPreview({ organization }: { organization: Organization }) {
       <div className="flex flex-col gap-2 border-t border-[var(--shapeiro-focus-border)] pt-4">
         <p className="text-[12px] text-[var(--shapeiro-focus-muted)]">{copy.colorsLabel}</p>
         <div className="flex flex-wrap gap-2">
-          {(
-            [
-              [copy.colorPrimary, branding.primaryColor],
-              [copy.colorAccent, branding.accentColor],
-            ] as const
-          ).map(([label, color]) => (
-            <span
-              key={label}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--shapeiro-focus-chip)] px-3 py-1 text-[12px] text-[var(--shapeiro-focus-ink)]"
-            >
-              <ColorSwatch color={color} />
-              {label}: {color ?? copy.colorUnset}
-            </span>
-          ))}
+          <span className="inline-flex items-center gap-2 rounded-full bg-[var(--shapeiro-focus-chip)] px-3 py-1 text-[12px] text-[var(--shapeiro-focus-ink)]">
+            <ColorSwatch color={branding.primaryColor} />
+            {copy.colorPrimary}: {branding.primaryColor ?? copy.colorUnset}
+          </span>
         </div>
       </div>
     </FocusCard>
@@ -418,29 +479,12 @@ function ProfileDrawer({ open, organization, onClose, onSaved }: OrgDrawerProps)
   );
 }
 
-type BrandingTextKey = keyof OrganizationBranding;
-
-const BRANDING_FIELDS: ReadonlyArray<{
-  key: BrandingTextKey;
-  type?: 'email' | 'tel';
-  hint?: 'assetUrl' | 'color' | 'customDomain';
-  placeholder?: string;
-}> = [
-  { key: 'brandName' },
-  { key: 'portalTagline' },
-  { key: 'logoUrl', hint: 'assetUrl', placeholder: 'https://' },
-  { key: 'logoDarkUrl', hint: 'assetUrl', placeholder: 'https://' },
-  { key: 'faviconUrl', hint: 'assetUrl', placeholder: 'https://' },
-  { key: 'primaryColor', hint: 'color', placeholder: '#000000' },
-  { key: 'accentColor', hint: 'color', placeholder: '#000000' },
-  { key: 'supportEmail', type: 'email' },
-  { key: 'supportPhone', type: 'tel' },
-  { key: 'customDomain', hint: 'customDomain' },
-];
+const BRANDING_FIELDS = ['brandName', 'portalTagline', 'primaryColor'] as const satisfies ReadonlyArray<keyof OrganizationBranding>;
+type BrandingTextKey = (typeof BRANDING_FIELDS)[number];
 
 function initialBranding(branding: OrganizationBranding): Record<BrandingTextKey, string> {
   return Object.fromEntries(
-    BRANDING_FIELDS.map(({ key }) => [key, branding[key] ?? '']),
+    BRANDING_FIELDS.map((key) => [key, branding[key] ?? '']),
   ) as Record<BrandingTextKey, string>;
 }
 
@@ -459,7 +503,7 @@ function BrandingDrawer({ open, organization, onClose, onSaved }: OrgDrawerProps
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const branding: Record<string, string | null> = {};
-    for (const { key } of BRANDING_FIELDS) {
+    for (const key of BRANDING_FIELDS) {
       const next = orNull(values[key]);
       if (next !== (organization.branding[key] ?? null)) branding[key] = next;
     }
@@ -476,18 +520,27 @@ function BrandingDrawer({ open, organization, onClose, onSaved }: OrgDrawerProps
     >
       <form id="organization-branding-form" onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         {formError && <FormAlert message={formError} />}
-        {BRANDING_FIELDS.map(({ key, type, hint, placeholder }, index) => (
+        {BRANDING_FIELDS.map((key, index) => (
           <Input
             key={key}
             name={key}
-            type={type ?? 'text'}
             label={copy.fields[key]}
-            hint={hint ? copy.hints[hint] : undefined}
-            placeholder={placeholder}
+            hint={copy.hints[key]}
+            placeholder={key === 'primaryColor' ? '#000000' : undefined}
             value={values[key]}
             onChange={(event) => setValues((prev) => ({ ...prev, [key]: event.target.value }))}
             error={fieldErrors[`branding.${key}`]}
             autoFocus={index === 0}
+            trailing={key === 'primaryColor' ? (
+              <input
+                type="color"
+                aria-label={copy.fields.primaryColor}
+                value={/^#[0-9a-f]{6}$/i.test(values.primaryColor) ? values.primaryColor : '#d95838'}
+                onChange={(event) => setValues((prev) => ({ ...prev, primaryColor: event.target.value }))}
+                className="h-8 w-8 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                data-testid="brand-color-picker"
+              />
+            ) : undefined}
           />
         ))}
       </form>

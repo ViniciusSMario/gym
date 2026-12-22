@@ -3,7 +3,7 @@ import { RolesView } from '../../../components/roles-view';
 import { ptBR } from '../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.admin.nav.roles} — ${ptBR.brand.name}`,
+  title: ptBR.admin.nav.roles,
 };
 
 export default function Page() {

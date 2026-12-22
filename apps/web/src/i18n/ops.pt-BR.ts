@@ -391,7 +391,7 @@ export const opsPtBR = {
   onboarding: {
     title: 'Primeiro acesso',
     subtitle: 'Cadastre a academia e o dono. Leva um minuto.',
-    eyebrow: 'Bem-vindo ao Shapeiro',
+    eyebrow: 'Bem-vindo',
     panelTitle: 'Sua academia começa aqui.',
     panelText: 'Monte a conta do dono e já entre no painel. O resto você configura no caminho, sem pressa.',
     organization: 'Academia',

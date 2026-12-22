@@ -4,7 +4,7 @@ import { MembersView } from '../../../components/ops/members-view';
 import { ptBR } from '../../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.admin.nav.members} — ${ptBR.brand.name}`,
+  title: ptBR.admin.nav.members,
 };
 
 export default function Page() {

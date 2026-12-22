@@ -20,7 +20,7 @@ const copy = ptBR.ops.academy;
 /** Ordem fixa dos perfis da academia única (ADR-007). */
 const ROLE_ORDER = ['OWNER', 'INSTRUCTOR', 'RECEPTIONIST'];
 
-/** Áreas do sistema, na linguagem da academia; só as que existem na versão gratuita. */
+/** Áreas do sistema, na linguagem da academia; só as que já existem. */
 const AREAS: Array<{ label: string; keys: string[] }> = [
   { label: 'Regras da academia', keys: [PERMISSIONS.RULES_MANAGE] },
   { label: 'Equipe', keys: [PERMISSIONS.USERS_CREATE, PERMISSIONS.USERS_UPDATE] },

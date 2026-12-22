@@ -231,7 +231,7 @@ function DailyChart({ days }: { days: MonthlyReport['received']['daily'] }) {
             const x = PAD.left + slot * i + (slot - barW) / 2;
             return (
               <g key={d.date}>
-                {d.cents > 0 && <path d={barPath(x, y(d.cents), barW, y(0) - y(d.cents))} fill="var(--shapeiro-accent)" />}
+                {d.cents > 0 && <path d={barPath(x, y(d.cents), barW, y(0) - y(d.cents))} fill="var(--shapeiro-brand-primary)" />}
                 {(i === 0 || (i + 1) % 5 === 0) && (
                   <text x={PAD.left + slot * i + slot / 2} y={H - 6} textAnchor="middle" className="fill-[var(--shapeiro-ink-muted)] text-[10px] tabular-nums">{i + 1}</text>
                 )}

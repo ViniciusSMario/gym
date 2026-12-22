@@ -182,7 +182,7 @@ function RegionDetail({ region, latest, compare, chronological }: {
     return now !== null && before !== null ? `${signed(now - before)} cm` : null;
   };
   const series = (row: ReturnType<typeof regionRows>[number]): ChartSeries[] => (row.single
-    ? [{ key: row.single, label: row.label, color: 'var(--shapeiro-accent)', values: chronological.map((a) => value(a, row.single)) }]
+    ? [{ key: row.single, label: row.label, color: 'var(--shapeiro-brand-primary)', values: chronological.map((a) => value(a, row.single)) }]
     : [
       { key: 'R', label: copy.right, color: 'var(--shapeiro-series-1)', values: chronological.map((a) => value(a, row.right)) },
       { key: 'L', label: copy.left, color: 'var(--shapeiro-series-2)', values: chronological.map((a) => value(a, row.left)) },

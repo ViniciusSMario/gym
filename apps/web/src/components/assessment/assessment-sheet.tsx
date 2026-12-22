@@ -7,7 +7,7 @@ import { ptBR } from '../../i18n';
 import { assessmentPhotoSrc } from '../../lib/api-assessments';
 import { fillTemplate } from '../../lib/i18n-format';
 import { brDate } from '../../lib/ops-format';
-import { ShapeiroMark } from '../brand/shapeiro-mark';
+import { BrandLogo } from '../brand/brand-image';
 import { Delta, num } from '../member/parts';
 
 const copy = ptBR.ops.assessments;
@@ -139,7 +139,7 @@ export function AssessmentSheet({ assessment: a, previous: p, memberName, gymNam
 
       <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[var(--shapeiro-ink)] pb-4">
         <div className="flex items-center gap-3">
-          <ShapeiroMark className="h-10 w-10 shrink-0 text-[var(--shapeiro-accent)]" />
+          <BrandLogo />
           <div>
             <p className="font-display text-[18px] font-semibold leading-tight tracking-[-0.01em] text-[var(--shapeiro-ink)]">{gymName}</p>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--shapeiro-ink-muted)]">{s.eyebrow}</p>

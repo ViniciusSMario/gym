@@ -16,6 +16,7 @@ import {
 import type {
   AuditLogListResponse,
   AuditQuery,
+  BrandImageKind,
   CreateUserInput,
   Role,
   UpdateUserInput,
@@ -112,6 +113,12 @@ export const organizationApi = {
       body: input,
     });
     return OrganizationSchema.parse(raw);
+  },
+
+  async uploadBrandImage(kind: BrandImageKind, image: Blob): Promise<Organization> {
+    return OrganizationSchema.parse(await apiRequest<unknown>(`/organization/brand-images/${kind}`, {
+      method: 'POST', rawBody: image, headers: { 'Content-Type': image.type },
+    }));
   },
 };
 

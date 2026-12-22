@@ -4,7 +4,7 @@ import { LoginView } from '../../components/login-form';
 import { ptBR } from '../../i18n';
 
 export const metadata: Metadata = {
-  title: `${ptBR.login.title} — ${ptBR.brand.name}`,
+  title: ptBR.login.title,
 };
 
 export default function LoginPage() {

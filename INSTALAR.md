@@ -49,6 +49,11 @@ Para acompanhar: `docker compose ps` (tudo `healthy`/`running`) e `docker compos
 ## 5. Primeiro acesso
 Abra o endereço no navegador. Na primeira vez, o sistema leva para **Primeiro acesso**: nome da academia, dados do dono e senha. Essa tela só funciona uma vez. Depois disso, o dono entra pelo login e cadastra a equipe em **Usuários**.
 
+## 5.1 Marca da academia
+Com o dono: **Academia → Logo e cor**. Envie a logo (PNG, JPG, WebP ou SVG) e escolha a cor. Elas aparecem na tela de entrada, no menu, no app do aluno, nas fichas impressas e no ícone de quem instala o app no celular. Quem já tinha o app na tela inicial pode precisar adicionar de novo para ver o ícone novo.
+
+O nome do produto, que aparece só antes de a academia ser cadastrada, fica em `packages/contracts/src/product.ts`.
+
 ## 6. Backup e restauração
 ### Backup
 ```sh

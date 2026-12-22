@@ -3,7 +3,7 @@ import { mkdir, access, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { normalizePhone } from '@shapeiro/contracts';
+import { normalizePhone, PRODUCT_NAME } from '@shapeiro/contracts';
 import type { WAMessage, WASocket } from '@whiskeysockets/baileys';
 import { LocalStorageService } from '../storage/local-storage.service';
 
@@ -114,7 +114,7 @@ export class QrCodeTransport extends WaTransport implements OnModuleDestroy {
       const web = await b.fetchLatestWaWebVersion({}).catch(() => null);
       const version = web?.isLatest ? web.version : (await b.fetchLatestBaileysVersion().catch(() => null))?.version;
       const socket = b.makeWASocket({
-        ...(version ? { version } : {}), auth: state, logger: silent, browser: b.Browsers.macOS('Shapeiro'),
+        ...(version ? { version } : {}), auth: state, logger: silent, browser: b.Browsers.macOS(PRODUCT_NAME),
         markOnlineOnConnect: false, syncFullHistory: false,
       });
       session.socket = socket;

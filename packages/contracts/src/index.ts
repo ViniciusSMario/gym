@@ -1,4 +1,5 @@
 export * from './common';
+export * from './product';
 export * from './errors';
 export * from './modules';
 export * from './rbac';

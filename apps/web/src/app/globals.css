@@ -179,7 +179,7 @@
   left: -10vw;
   top: -12vw;
   opacity: 0.5;
-  background: radial-gradient(circle at 50% 50%, #e2623c, transparent 68%);
+  background: radial-gradient(circle at 50% 50%, var(--shapeiro-brand-primary), transparent 68%);
   animation: auth-drift-1 19s ease-in-out infinite;
 }
 .auth-blob-2 {
@@ -188,7 +188,7 @@
   right: -8vw;
   top: 4vw;
   opacity: 0.38;
-  background: radial-gradient(circle at 50% 50%, #c23a2a, transparent 68%);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--shapeiro-brand-primary) 80%, #000), transparent 68%);
   animation: auth-drift-2 23s ease-in-out infinite;
 }
 .auth-blob-3 {
