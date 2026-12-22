@@ -30,6 +30,12 @@ export const TINT_SOFT: Record<StatTint, string> = {
 /** Número grande dos cartões: condensada, forte e com algarismos de mesma largura. */
 export const STAT_NUMBER = '[font-family:var(--shapeiro-font-numeric)] font-bold leading-[0.92] tracking-[-0.01em] tabular-nums';
 
+/** Valor comprido ("R$ 10.943,10") encolhe até caber no cartão. Cada caractere desta fonte ocupa uns 0,42 do tamanho dela. */
+const numberSize = (value: ReactNode) => {
+  const base = 'clamp(30px, 3.6vw, 52px)';
+  return typeof value === 'string' && value.length > 6 ? `min(${base}, ${(100 / (value.length * 0.42)).toFixed(2)}cqw)` : base;
+};
+
 export interface StatTileProps {
   label: string;
   value: ReactNode;
@@ -56,7 +62,9 @@ export function StatTile({ label, value, hint, tint = 'plain', art, onClick, act
         <span className="text-[13px] font-semibold leading-tight tracking-[-0.01em] sm:text-[14px]">{label}</span>
         <SlashMark />
       </span>
-      <span className={cn(STAT_NUMBER, 'pt-2 text-[clamp(30px,3.6vw,52px)] sm:pt-3')}>{value}</span>
+      <span className="block pt-2 [container-type:inline-size] sm:pt-3">
+        <span className={cn(STAT_NUMBER, 'block')} style={{ fontSize: numberSize(value) }}>{value}</span>
+      </span>
       <span className={cn('min-h-[18px] text-[12px] leading-snug sm:max-w-[70%] sm:text-[12.5px]', TINT_SOFT[tint])}>{hint}</span>
     </>
   );

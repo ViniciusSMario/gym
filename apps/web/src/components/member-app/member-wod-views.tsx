@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { WOD_DIVISIONS, type MemberWod, type WodDivision } from '@shapeiro/contracts';
 import { Button, ChevronLeftIcon, InnerCard, Input, Switch } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
+import { fillTemplate } from '../../lib/i18n-format';
 import { apiErrorFeedback, type FieldErrors } from '../../lib/form-errors';
 import { brDate, todayIn } from '../../lib/ops-format';
 import { memberApi } from '../../lib/member-api';
@@ -44,7 +45,7 @@ export function MemberWodListView() {
               {w.date === today ? copy.today : `${weekdayOf(w.date)} · ${brDate(w.date)}`}
             </p>
             <p className="font-display text-[17px] font-semibold text-[var(--shapeiro-ink)]">{w.title}</p>
-            <p className="text-[13px] text-[var(--shapeiro-ink-muted)]">{wodSummary(w)}{w.resultCount ? ` · ${w.resultCount} ${ptBR.ops.crossfit.results.toLowerCase()}` : ''}</p>
+            <p className="text-[13px] text-[var(--shapeiro-ink-muted)]">{wodSummary(w)}{w.resultCount ? ` · ${fillTemplate(ptBR.ops.crossfit.results, { count: w.resultCount })}` : ''}</p>
           </InnerCard>
         </Link>
       ))}
