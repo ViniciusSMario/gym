@@ -1,5 +1,6 @@
 import { PRODUCT_NAME } from '@shapeiro/contracts';
 import { crmPtBR, turnstilePtBR } from './crm.pt-BR';
+import { documentsPtBR } from './documents.pt-BR';
 import { mannequinPtBR } from './mannequin.pt-BR';
 import { memberAppPtBR } from './member-app.pt-BR';
 import { opsPtBR } from './ops.pt-BR';
@@ -200,6 +201,7 @@ export const ptBR = {
     sectionTabs: {
       academyData: 'Dados',
       academyRules: 'Regras',
+      academyContract: 'Contrato',
       academyModules: 'Módulos',
       teamPeople: 'Pessoas',
       teamRoles: 'Perfis de acesso',
@@ -356,6 +358,7 @@ export const ptBR = {
         'auth.password_changed': 'Trocou a própria senha',
         'auth.refresh.reuse_detected': 'Reuso de sessão bloqueado',
         'organization.updated': 'Organização atualizada',
+        'organization.pix_updated': 'Chave Pix da academia alterada',
         'organization.module_toggled': 'Módulo alterado',
         'unit.created': 'Unidade criada',
         'unit.updated': 'Unidade atualizada',
@@ -431,8 +434,19 @@ export const ptBR = {
         'member_app.revoked': 'Acesso ao app revogado',
         'member_app.password_changed': 'Aluno trocou a senha do app',
         'member_app.refresh_reuse_detected': 'Reuso de sessão do app bloqueado',
+        'contract.model_saved': 'Texto do contrato alterado',
+        'contract.model_removed': 'Contrato deixou de ser usado',
+        'contract.signed': 'Contrato aceito no app',
+        'contract.paper_registered': 'Contrato assinado no papel',
+        'contract.paper_undone': 'Registro de contrato no papel desfeito',
+        'certificate.sent': 'Atestado enviado para conferência',
+        'certificate.approved': 'Atestado aprovado',
+        'certificate.rejected': 'Atestado recusado',
+        'certificate.deleted': 'Atestado apagado',
         'finance.charge_created': 'Cobrança criada',
         'finance.charge_canceled': 'Cobrança cancelada',
+        'finance.pix_notice': 'Aluno avisou que pagou por Pix',
+        'finance.pix_notice_dismissed': 'Aviso de Pix retirado (não estava no extrato)',
         'finance.payment_received': 'Pagamento recebido',
         'finance.payment_refunded': 'Pagamento estornado',
         'cash.opened': 'Caixa aberto',
@@ -486,6 +500,7 @@ export const ptBR = {
   crm: crmPtBR,
   turnstile: turnstilePtBR,
   memberApp: memberAppPtBR,
+  documents: documentsPtBR,
   mannequin: mannequinPtBR,
 } as const;
 

@@ -9,6 +9,7 @@ import {
   LoginResponseSchema,
   OrganizationModulesResponseSchema,
   OrganizationSchema,
+  PixSettingsResponseSchema,
   SessionResponseSchema,
   SessionUserSchema,
   UnitSchema,
@@ -17,6 +18,8 @@ import type {
   AuditLogListResponse,
   AuditQuery,
   BrandImageKind,
+  PixSettingsResponse,
+  SavePixSettingsInput,
   CreateUserInput,
   Role,
   UpdateUserInput,
@@ -113,6 +116,16 @@ export const organizationApi = {
       body: input,
     });
     return OrganizationSchema.parse(raw);
+  },
+
+  async pix(signal?: AbortSignal): Promise<PixSettingsResponse> {
+    return PixSettingsResponseSchema.parse(await apiRequest<unknown>('/organization/pix', { method: 'GET', signal }));
+  },
+  async savePix(input: SavePixSettingsInput): Promise<PixSettingsResponse> {
+    return PixSettingsResponseSchema.parse(await apiRequest<unknown>('/organization/pix', { method: 'PUT', body: input }));
+  },
+  async removePix(): Promise<PixSettingsResponse> {
+    return PixSettingsResponseSchema.parse(await apiRequest<unknown>('/organization/pix', { method: 'DELETE' }));
   },
 
   async uploadBrandImage(kind: BrandImageKind, image: Blob): Promise<Organization> {

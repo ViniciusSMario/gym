@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, Put, Req } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiForbiddenResponse,
@@ -8,7 +8,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { type BrandImageKind, BrandImageKindSchema, Organization, PERMISSIONS, TENANT_HEADERS, UpdateOrganizationInput, UpdateOrganizationSchema } from '@shapeiro/contracts';
+import { type BrandImageKind, BrandImageKindSchema, Organization, PERMISSIONS, type PixSettingsResponse, SavePixSettingsSchema, TENANT_HEADERS, UpdateOrganizationInput, UpdateOrganizationSchema } from '@shapeiro/contracts';
 import { z } from 'zod';
 import { CurrentTenant } from '../../common/decorators/current-user.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -17,6 +17,7 @@ import { ApiException } from '../../common/exceptions/api.exception';
 import type { TenantContext } from '../../common/types/request-context';
 import type { AuthenticatedUser, RequestWithContext } from '../../common/types/request-context';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { metaOf } from '../members/members.controller';
 import { SafeAssetUrlSchema } from '../../common/utils/url';
 import { BrandingService } from './branding.service';
 import { OrganizationsService } from './organizations.service';
@@ -72,6 +73,29 @@ export class OrganizationsController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<Organization> {
     return this.organizationsService.updateCurrentOrganization(tenant.organizationId, user.userId, body);
+  }
+
+  // A chave decide para onde vai o dinheiro dos alunos: ler e trocar é só de quem administra a academia.
+  @Get('pix')
+  @RequirePermissions(PERMISSIONS.ORGANIZATION_UPDATE)
+  @ApiOperation({ summary: 'Chave Pix da academia (nulo = não cadastrada)' })
+  getPix(@CurrentTenant() tenant: TenantContext): Promise<PixSettingsResponse> {
+    return this.organizationsService.getPix(tenant.organizationId);
+  }
+
+  @Put('pix')
+  @RequirePermissions(PERMISSIONS.ORGANIZATION_UPDATE)
+  @ApiOperation({ summary: 'Cadastra ou troca a chave Pix que o aluno usa para pagar no app' })
+  savePix(@Body(new ZodValidationPipe(SavePixSettingsSchema)) body: z.output<typeof SavePixSettingsSchema>, @CurrentTenant() tenant: TenantContext,
+    @CurrentUser() user: AuthenticatedUser, @Req() req: RequestWithContext): Promise<PixSettingsResponse> {
+    return this.organizationsService.savePix(tenant.organizationId, user.userId, body, metaOf(req));
+  }
+
+  @Delete('pix')
+  @RequirePermissions(PERMISSIONS.ORGANIZATION_UPDATE)
+  @ApiOperation({ summary: 'Tira a chave: o app do aluno deixa de oferecer Pix' })
+  removePix(@CurrentTenant() tenant: TenantContext, @CurrentUser() user: AuthenticatedUser, @Req() req: RequestWithContext): Promise<PixSettingsResponse> {
+    return this.organizationsService.savePix(tenant.organizationId, user.userId, null, metaOf(req));
   }
 
   @Post('brand-images/:kind')

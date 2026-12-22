@@ -42,8 +42,9 @@ Abre no navegador do celular e instala na tela inicial, sem loja de aplicativos.
 - **Recepção:** cadastro, venda do plano num fluxo só, check-in por nome ou QR, congelamento, cancelamento e troca de plano.
 - **Importação:** traz os alunos do sistema antigo por planilha (.xlsx ou .csv), com plano, valor e vencimento, e mostra tudo para conferir antes de gravar.
 - **Catraca:** Control iD com rosto, digital, cartão e QR do app; outras marcas por relé de rede. Quem está devendo é barrado e a tela diz o motivo. Sem internet, segue com a última lista.
-- **WhatsApp:** conversas com a ficha do aluno ao lado, respostas prontas, foto e PDF, funil de interessados e avisos automáticos.
-- **Mensalidades:** cobranças geradas sozinhas, quem venceu, quem está em aberto e o "Fechar o dia" com o dinheiro da gaveta conferido.
+- **WhatsApp:** conversas com a ficha do aluno ao lado, respostas prontas, foto e PDF, funil de interessados e avisos automáticos, inclusive para quem parou de treinar, mostrando quantos voltaram.
+- **Mensalidades:** cobranças geradas sozinhas, quem venceu, quem está em aberto e o "Fechar o dia" com o dinheiro da gaveta conferido. O aluno paga por Pix copia e cola ou QR no app, e a recepção confirma quando o dinheiro cai.
+- **Contrato e atestado:** o aluno lê e aceita o contrato no celular e manda a foto do atestado; a equipe confere. Dá para exigir os dois para entrar.
 - **Treinos:** 324 exercícios com foto ou vídeo, modelos prontos, ficha de cada aluno para imprimir ou mandar para o celular.
 - **Avaliação física:** anamnese, dobras ou bioimpedância, perímetros, fotos e o manequim 3D com as medidas da pessoa.
 - **Evolução:** metas com prazo, frequência, recordes, gráfico de carga e o antes e depois lado a lado.

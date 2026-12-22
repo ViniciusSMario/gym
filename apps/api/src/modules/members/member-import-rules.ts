@@ -3,10 +3,12 @@
  * Na dúvida, a célula fica de fora com aviso; nada é adivinhado em silêncio.
  */
 import {
-  MEMBER_IMPORT_MAX_OVERDUE_DAYS, phoneKey, type BusinessRuleValues, type MemberGender, type MemberImportField,
+  isValidCpf, MEMBER_IMPORT_MAX_OVERDUE_DAYS, phoneKey, type BusinessRuleValues, type MemberGender, type MemberImportField,
   type MemberImportRow, type MemberImportRowResult, type PlanBillingCycle,
 } from '@shapeiro/contracts';
 import { addDays, addMonths, ageOn, daysInMonth, diffDays } from '../../common/utils/business-time';
+
+export { isValidCpf };
 
 /** Compara nomes sem acento, maiúscula, pontuação nem espaço repetido. */
 export const foldText = (value: string | null | undefined): string => (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -15,16 +17,6 @@ export const foldText = (value: string | null | undefined): string => (value ?? 
 const digits = (value: string) => value.replace(/\D/g, '');
 /** O Excel troca número comprido por "5,51E+12": os algarismos do fim já se perderam. */
 const cutByExcel = (value: string) => /^\d+([.,]\d+)?E\+?\d+$/i.test(value.trim());
-
-export function isValidCpf(cpf: string): boolean {
-  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
-  const check = (len: number) => {
-    let sum = 0;
-    for (let i = 0; i < len; i += 1) sum += Number(cpf[i]) * (len + 1 - i);
-    return ((sum * 10) % 11) % 10;
-  };
-  return check(9) === Number(cpf[9]) && check(10) === Number(cpf[10]);
-}
 
 /** CPF com ou sem pontuação; devolve os zeros da frente que o Excel tira. */
 export function parseCpf(raw: string): string | null {

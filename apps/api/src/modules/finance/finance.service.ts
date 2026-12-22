@@ -223,6 +223,7 @@ export class FinanceService {
         periodEnd: c.periodEnd ? dateColumnToBusinessDate(c.periodEnd) : null,
         status: c.status, displayStatus: display, daysLate: display === 'OVERDUE' ? diffDays(due, today) : 0,
         paidAt: c.paidAt?.toISOString() ?? null,
+        pixNoticeAt: c.status === 'OPEN' ? c.pixNoticeAt?.toISOString() ?? null : null,
         payment: valid ? this.serializePayment(valid, names) : null,
         refunds: c.payments.filter((p) => p.refundedAt).map((p) => this.serializePayment(p, names)),
         cancelReason: c.cancelReason, canceledByName: c.canceledByUserId ? names.get(c.canceledByUserId) ?? null : null,
@@ -232,7 +233,7 @@ export class FinanceService {
   }
 
   async listCharges(organizationId: string, unitHint: string | null, query: {
-    status: 'open' | 'overdue' | 'paid' | 'all'; memberId?: string; q?: string; page: number; pageSize: number;
+    status: 'open' | 'overdue' | 'pix' | 'paid' | 'all'; memberId?: string; q?: string; page: number; pageSize: number;
   }): Promise<ChargeListResponse> {
     await this.syncRenewals(organizationId, query.memberId ? [query.memberId] : undefined);
     const ctx = await this.context(organizationId, unitHint);
@@ -243,9 +244,11 @@ export class FinanceService {
       ...(query.q ? { member: { fullName: { contains: query.q, mode: 'insensitive' } } } : {}),
       ...(query.status === 'open' ? { status: 'OPEN' } : {}),
       ...(query.status === 'overdue' ? { status: 'OPEN', dueDate: { lt: todayCol } } : {}),
+      ...(query.status === 'pix' ? { status: 'OPEN', pixNoticeAt: { not: null } } : {}),
       ...(query.status === 'paid' ? { status: 'PAID' } : {}),
     };
     const orderBy: Prisma.ChargeOrderByWithRelationInput[] = query.status === 'paid' ? [{ paidAt: 'desc' }]
+      : query.status === 'pix' ? [{ pixNoticeAt: 'asc' }]
       : query.status === 'all' ? [{ dueDate: 'desc' }, { createdAt: 'desc' }] : [{ dueDate: 'asc' }, { createdAt: 'asc' }];
     const [totalItems, sum, rows] = await Promise.all([
       this.prisma.charge.count({ where }),
@@ -310,6 +313,18 @@ export class FinanceService {
     return this.chargeById(this.prisma, organizationId, chargeId, ctx.today);
   }
 
+  /** O aluno avisou que pagou, mas o Pix não está no extrato: tira o aviso e o app volta a oferecer o pagamento. */
+  async dismissPixNotice(organizationId: string, unitHint: string | null, user: AuthenticatedUser, chargeId: string, meta: MutationMeta): Promise<Charge> {
+    const ctx = await this.context(organizationId, unitHint);
+    const cleared = await this.prisma.charge.updateMany({ where: { organizationId, id: chargeId, status: 'OPEN', pixNoticeAt: { not: null } }, data: { pixNoticeAt: null } });
+    const charge = await this.chargeById(this.prisma, organizationId, chargeId, ctx.today);
+    if (cleared.count) {
+      await this.audit.record({ organizationId, unitId: ctx.unitId, actorUserId: user.userId, action: 'finance.pix_notice_dismissed',
+        resourceType: 'charge', resourceId: chargeId, metadata: { memberId: charge.memberId }, ...meta });
+    }
+    return charge;
+  }
+
   /** Cancelar = não cobrar. Mensalidade cancelada conta como abonada (o período vale). */
   async cancelCharge(organizationId: string, unitHint: string | null, user: AuthenticatedUser, chargeId: string, reason: string,
     meta: MutationMeta): Promise<Charge> {
@@ -347,7 +362,7 @@ export class FinanceService {
       const session = await this.daySessionFor(tx, organizationId, ctx, user.userId);
       await tx.payment.update({ where: { id: payment.id }, data: {
         refundedAt: now, refundReason: reason, refundedByUserId: user.userId, refundCashSessionId: session.id } });
-      const charge = await tx.charge.update({ where: { id: payment.chargeId }, data: { status: 'OPEN', paidAt: null } });
+      const charge = await tx.charge.update({ where: { id: payment.chargeId }, data: { status: 'OPEN', paidAt: null, pixNoticeAt: null } });
       if (charge.kind === 'MEMBERSHIP' && charge.subscriptionId && charge.periodStart) {
         const first = await tx.charge.findFirst({ where: { organizationId, subscriptionId: charge.subscriptionId, kind: 'MEMBERSHIP' },
           orderBy: { periodStart: 'asc' }, select: { id: true } });

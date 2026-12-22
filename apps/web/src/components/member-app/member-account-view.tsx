@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import type { MemberAccount, MemberCharge } from '@shapeiro/contracts';
-import { Button, InnerCard, Input, LogOutIcon, StatusPill, type StatusTone } from '@shapeiro/ui';
+import { ArrowRightIcon, Button, InnerCard, Input, LogOutIcon, StatusPill, type StatusTone } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
 import { apiErrorFeedback, type FieldErrors } from '../../lib/form-errors';
 import { fillTemplate } from '../../lib/i18n-format';
@@ -14,6 +15,7 @@ import { FormAlert } from '../admin/form-alert';
 import { InstallButton } from '../install/install-app';
 import { ThemeSwitch } from '../theme-switch';
 import { useMemberSession } from './member-session';
+import { MemberPixDrawer } from './member-pix';
 import { MemberHeading } from './member-shell';
 import { MemberError, MemberLoading } from './member-today-view';
 
@@ -46,10 +48,11 @@ function PlanCard({ plan }: { plan: MemberAccount['plan'] }) {
   );
 }
 
-function OpenCharge({ charge }: { charge: MemberCharge }) {
+function OpenCharge({ charge, timeZone, onPay }: { charge: MemberCharge; timeZone?: string; onPay: () => void }) {
   const overdue = charge.displayStatus === 'OVERDUE';
   return (
-    <li className="flex items-start justify-between gap-3 px-4 py-3" data-testid="account-open-charge">
+    <li className="flex flex-col gap-3 px-4 py-3" data-testid="account-open-charge">
+      <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-[14px] font-medium leading-snug text-[var(--shapeiro-ink)]">{charge.description}</p>
         <p className={`text-[13px] ${overdue ? 'text-[var(--shapeiro-accent)]' : 'text-[var(--shapeiro-ink-muted)]'}`}>
@@ -58,6 +61,13 @@ function OpenCharge({ charge }: { charge: MemberCharge }) {
         </p>
       </div>
       <span className="shrink-0 text-[15px] font-semibold tabular-nums text-[var(--shapeiro-ink)]">{formatCents(charge.amountCents)}</span>
+      </div>
+      {charge.pixNoticeAt && <p className="text-[13px] text-[var(--shapeiro-positive)]" data-testid="account-pix-sent">{fillTemplate(copy.pixSent, { date: isoToBrDate(charge.pixNoticeAt, timeZone) })}</p>}
+      {charge.pixCode && (
+        <Button variant={charge.pixNoticeAt ? 'secondary' : 'accent'} className="h-11 w-full" onClick={onPay} data-testid="account-pay-pix">
+          {charge.pixNoticeAt ? copy.pixAgain : copy.payPix}
+        </Button>
+      )}
     </li>
   );
 }
@@ -123,6 +133,9 @@ export function MemberAccountView() {
   const resource = useApiResource(loader, [], true);
   const data = resource.data;
   const phone = profile?.academy.phone;
+  const timeZone = profile?.academy.timezone;
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const paying = data?.open.find((c) => c.id === payingId) ?? null;
   const total = data?.open.reduce((sum, c) => sum + c.amountCents, 0) ?? 0;
 
   return (
@@ -137,6 +150,10 @@ export function MemberAccountView() {
           <section className="flex flex-col gap-2">
             <MemberHeading>{copy.plan}</MemberHeading>
             <PlanCard plan={data.plan} />
+            <Link href="/app/documentos" data-testid="account-documents"
+              className="flex h-12 items-center justify-between gap-3 rounded-[var(--shapeiro-radius-card)] border border-[var(--shapeiro-border)] bg-[var(--shapeiro-card)] px-4 text-[14px] font-medium text-[var(--shapeiro-ink)]">
+              {ptBR.memberApp.documents.accountLink}<ArrowRightIcon size={18} className="text-[var(--shapeiro-ink-muted)]" />
+            </Link>
           </section>
 
           <section className="flex flex-col gap-2">
@@ -144,13 +161,14 @@ export function MemberAccountView() {
             <InnerCard padding="none">
               {data.open.length === 0 ? <p className="p-4 text-[14px] text-[var(--shapeiro-ink-muted)]" data-testid="account-no-open">{copy.noOpen}</p> : (
                 <>
-                  <ul className="flex flex-col divide-y divide-[var(--shapeiro-border)]">{data.open.map((c) => <OpenCharge key={c.id} charge={c} />)}</ul>
+                  <ul className="flex flex-col divide-y divide-[var(--shapeiro-border)]">{data.open.map((c) => <OpenCharge key={c.id} charge={c} timeZone={timeZone} onPay={() => setPayingId(c.id)} />)}</ul>
                   <div className="flex flex-col gap-3 border-t border-[var(--shapeiro-border)] p-4">
                     {data.open.length > 1 && <p className="flex justify-between text-[14px] font-medium text-[var(--shapeiro-ink)]"><span>{copy.total}</span><span className="tabular-nums">{formatCents(total)}</span></p>}
-                    <p className="text-[13px] text-[var(--shapeiro-ink-muted)]">{copy.howToPay}</p>
+                    <p className="text-[13px] text-[var(--shapeiro-ink-muted)]">{data.pixReceiverName ? copy.howToPayPix : copy.howToPay}</p>
                     {phone && (
                       <a href={whatsappLink(phone, fillTemplate(copy.payMessage, { name: profile.fullName, value: formatCents(total) }))} target="_blank" rel="noreferrer" data-testid="account-pay-whatsapp"
-                        className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--shapeiro-brand-primary)] px-5 text-[14px] font-medium text-[var(--shapeiro-on-brand)]">{copy.payWhatsapp}</a>
+                        className={`inline-flex h-11 items-center justify-center rounded-full px-5 text-[14px] font-medium ${data.pixReceiverName
+                          ? 'border border-[var(--shapeiro-border-strong)] text-[var(--shapeiro-ink)]' : 'bg-[var(--shapeiro-brand-primary)] text-[var(--shapeiro-on-brand)]'}`}>{copy.payWhatsapp}</a>
                     )}
                   </div>
                 </>
@@ -179,6 +197,11 @@ export function MemberAccountView() {
             </section>
           )}
         </>
+      )}
+
+      {paying && data?.pixReceiverName && (
+        <MemberPixDrawer key={paying.id} charge={paying} receiverName={data.pixReceiverName} academyPhone={phone} memberName={profile?.fullName ?? ''} timeZone={timeZone}
+          onClose={() => setPayingId(null)} onAccount={(account) => resource.setData(account)} />
       )}
 
       <section className="flex flex-col gap-2">

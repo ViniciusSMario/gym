@@ -5,7 +5,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import {
   ASSESSMENT_PHOTO_MAX_BYTES, ASSESSMENT_PHOTO_TYPES, BRAND_IMAGE_MAX_BYTES, BRAND_IMAGE_TYPES, EXERCISE_MEDIA_MAX_BYTES,
   EXERCISE_MEDIA_TYPES, PRODUCT_NAME, TENANT_HEADERS,
-  WA_UPLOAD_MAX_BYTES, WA_UPLOAD_TYPES,
+  CERTIFICATE_MAX_BYTES, CERTIFICATE_TYPES, WA_UPLOAD_MAX_BYTES, WA_UPLOAD_TYPES,
 } from '@shapeiro/contracts';
 import cookieParser from 'cookie-parser';
 import { json, raw, urlencoded } from 'express';
@@ -101,6 +101,10 @@ export function configureApp(app: NestExpressApplication): void {
   }));
   // Foto ou PDF que a equipe manda no WhatsApp: arquivo cru, só nesta rota.
   app.use(`/${apiPrefix.replace(/^\/+|\/+$/g, '')}/whatsapp`, raw({ type: [...WA_UPLOAD_TYPES], limit: WA_UPLOAD_MAX_BYTES + 1024 }));
+  // Atestado médico: foto ou PDF cru, do app do aluno e da ficha na recepção.
+  for (const path of ['member-app/certificate', 'members']) {
+    app.use(`/${apiPrefix.replace(/^\/+|\/+$/g, '')}/${path}`, raw({ type: [...CERTIFICATE_TYPES], limit: CERTIFICATE_MAX_BYTES + 1024 }));
+  }
   // Logo e ícone da academia: só imagem, só nesta rota.
   app.use(`/${apiPrefix.replace(/^\/+|\/+$/g, '')}/organization/brand-images`, raw({ type: [...BRAND_IMAGE_TYPES], limit: BRAND_IMAGE_MAX_BYTES + 1024 }));
   app.setGlobalPrefix(apiPrefix);

@@ -71,6 +71,8 @@ export const ChargeSchema = z.object({
   /** Dias de atraso (só vencida). */
   daysLate: z.number().int(),
   paidAt: IsoDateTimeSchema.nullable(),
+  /** O aluno avisou pelo app que pagou por Pix. Não é baixa: a recepção confere no extrato antes. */
+  pixNoticeAt: IsoDateTimeSchema.nullable(),
   /** Pagamento valendo (o estornado aparece em `refunds`). */
   payment: ChargePaymentSchema.nullable(),
   refunds: z.array(ChargePaymentSchema),
@@ -81,8 +83,8 @@ export const ChargeSchema = z.object({
 export type Charge = z.infer<typeof ChargeSchema>;
 
 export const ChargeListQuerySchema = z.object({
-  /** open = em aberto (vencidas primeiro); overdue = só vencidas; paid = pagas; all = todas. */
-  status: z.enum(['open', 'overdue', 'paid', 'all']).default('open'),
+  /** open = em aberto (vencidas primeiro); overdue = só vencidas; pix = o aluno avisou que pagou; paid = pagas; all = todas. */
+  status: z.enum(['open', 'overdue', 'pix', 'paid', 'all']).default('open'),
   memberId: EntityIdSchema.optional(),
   q: z.string().trim().max(120).optional(),
   page: z.coerce.number().int().min(1).default(1),

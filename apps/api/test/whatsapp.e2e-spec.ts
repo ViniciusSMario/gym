@@ -235,6 +235,55 @@ describe('WhatsApp e contatos (ADR-029)', () => {
     expect(await auto.sendNext(org, now)).toBe('idle');
   });
 
+  it('ZAP-10b: quem já estava sumido entra na fila, do mais recente ao mais antigo; devedor e quem passou de 90 dias não', async () => {
+    const now = openHour();
+    const visit = (memberId: string, days: number) => ctx.prisma.auditLog.create({ data: { organizationId: org, action: 'access.check_in', resourceType: 'member', resourceId: memberId, createdAt: new Date(now.getTime() - days * DAY) } });
+    const far = await member('sumiu40', 'Quarenta Dias', '38911112240'); await plan(far, now); await visit(far, 40);
+    const near = await member('sumiu20', 'Vinte Dias', '38911112220'); await plan(near, now); await visit(near, 20);
+    const lost = await member('sumiu120', 'Cento Vinte', '38911112120'); await plan(lost, now); await visit(lost, 120);
+    const owes = await member('sumiudeve', 'Sumida Devendo', '38911112230'); const debt = await plan(owes, now); await visit(owes, 30);
+    const dueOn = addDays(businessDateOf(now, 'America/Sao_Paulo'), -60);
+    await ctx.prisma.charge.update({ where: { id: (await charge(owes, dueOn)).id }, data: { kind: 'MEMBERSHIP', subscriptionId: debt.id, periodStart: col(dueOn), periodEnd: col(addDays(dueOn, 30)) } });
+    const p = WaAutomationPreviewSchema.parse((await api(owner).post('/whatsapp/automations/ABSENT/preview', {}).expect(200)).body);
+    expect(p.items.map((x) => x.name)).toEqual(['Vinte Dias', 'Quarenta Dias']);
+    const before = wa.outbox.length;
+    expect(await auto.sendNext(org, now)).toBe('sent');
+    expect(await auto.sendNext(org, now)).toBe('sent');
+    expect(await auto.sendNext(org, now)).toBe('idle');
+    expect(wa.outbox.slice(before).map((x) => x.phone)).toEqual(['5538911112220', '5538911112240']);
+  });
+
+  it('ZAP-10c: segunda tentativa só 7 dias depois da primeira e para quem não voltou; quem voltou entra na conta', async () => {
+    const now = openHour();
+    await api(owner).put('/whatsapp/automations/ABSENT_AGAIN', { enabled: true, days: 15, template: 'De novo, {nome}: {dias} dias.' }).expect(200);
+    expect(await auto.sendNext(org, now)).toBe('idle');
+    await ctx.prisma.waAutomationSend.updateMany({ where: { organizationId: org, key: 'ABSENT' }, data: { createdAt: new Date(now.getTime() - 8 * DAY) } });
+    // Voltou depois do aviso: não recebe a segunda e conta como retorno
+    await ctx.prisma.auditLog.create({ data: { organizationId: org, action: 'access.check_in', resourceType: 'member', resourceId: m.sumiu40!, createdAt: new Date(now.getTime() - 2 * DAY) } });
+    const before = wa.outbox.length;
+    expect(await auto.sendNext(org, now)).toBe('sent');
+    expect(await auto.sendNext(org, now)).toBe('idle');
+    expect(wa.outbox.slice(before)).toMatchObject([{ phone: '5538911112220' }]);
+    expect(wa.outbox.at(-1)!.text).toContain('De novo, Vinte: 20 dias.');
+    const saved = WaAutomationListSchema.parse((await api(owner).get('/whatsapp/automations').expect(200)).body).items;
+    expect(saved.find((x) => x.key === 'ABSENT')!.returnedLast30Days).toBe(1);
+    expect(saved.find((x) => x.key === 'ABSENT_AGAIN')!.returnedLast30Days).toBe(0);
+    expect(saved.find((x) => x.key === 'BIRTHDAY')!.returnedLast30Days).toBeNull();
+  });
+
+  it('ZAP-10d: no máximo 15 por dia; sem presença registrada na academia, ninguém é dado como sumido', async () => {
+    const now = openHour();
+    const late = await member('sumiu50', 'Cinquenta Dias', '38911112250'); await plan(late, now);
+    await ctx.prisma.auditLog.create({ data: { organizationId: org, action: 'access.check_in', resourceType: 'member', resourceId: late, createdAt: new Date(now.getTime() - 50 * DAY) } });
+    await ctx.prisma.waAutomationSend.createMany({ data: Array.from({ length: 15 }, (_, i) => ({ organizationId: org, key: 'ABSENT', dedupeKey: `cheio-${i}`, phoneKey: `000000${i}`, personName: 'Outro', ok: true, createdAt: now })) });
+    expect(await auto.sendNext(org, now)).toBe('idle');
+    await ctx.prisma.waAutomationSend.deleteMany({ where: { organizationId: org, dedupeKey: { startsWith: 'cheio-' } } });
+    const total = async () => WaAutomationPreviewSchema.parse((await api(owner).post('/whatsapp/automations/ABSENT/preview', {}).expect(200)).body).total;
+    expect(await total()).toBe(1);
+    await ctx.prisma.auditLog.updateMany({ where: { organizationId: org, action: 'access.check_in', createdAt: { gte: new Date(Date.now() - 5 * DAY) } }, data: { createdAt: new Date(Date.now() - 6 * DAY) } });
+    expect(await total()).toBe(0);
+  });
+
   it('ZAP-11: outra academia não vê nada e módulo desligado fecha tudo', async () => {
     const id = (await list()).items[0]!.id;
     expect((await list(ownerB)).items).toEqual([]);

@@ -34,8 +34,8 @@ export function Switch({ checked, onCheckedChange, label, disabled, className, .
       <span
         aria-hidden="true"
         className={cn(
-          'absolute h-[18px] w-[18px] rounded-full bg-[var(--shapeiro-switch-thumb)] shadow-[var(--shapeiro-shadow-card)] transition-transform duration-150',
-          checked ? 'translate-x-[22px]' : 'translate-x-[2px]',
+          'absolute h-[18px] w-[18px] rounded-full shadow-[var(--shapeiro-shadow-card)] transition-transform duration-150',
+          checked ? 'translate-x-[22px] bg-[var(--shapeiro-card)]' : 'translate-x-[2px] bg-[var(--shapeiro-switch-thumb)]',
         )}
       />
     </button>

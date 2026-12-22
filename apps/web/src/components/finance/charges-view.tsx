@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PERMISSIONS } from '@shapeiro/contracts';
 import type { Charge, ChargeListResponse } from '@shapeiro/contracts';
-import { BandCard, Button, EmptyState, Pagination, SearchIcon, SkeletonBlock, StatTile, type MachineName, type StatTint } from '@shapeiro/ui';
+import { BandCard, Button, EmptyState, InnerCard, Pagination, SearchIcon, SkeletonBlock, StatTile, type MachineName, type StatTint } from '@shapeiro/ui';
 import { Avatar } from '../member/parts';
 import { ptBR } from '../../i18n';
 import { financeApi } from '../../lib/api-ops';
@@ -22,11 +22,11 @@ import { MyDayPanel } from './cash-view';
 import { ChargeDrawer, ChargeStatusPill } from './finance-ui';
 
 const copy = ptBR.ops.finance.charges;
-type Tab = 'open' | 'overdue' | 'paid' | 'all';
-const TABS: Tab[] = ['overdue', 'open', 'paid', 'all'];
+type Tab = 'open' | 'overdue' | 'pix' | 'paid' | 'all';
+const TABS: Tab[] = ['overdue', 'open', 'pix', 'paid', 'all'];
 const PAGE = 20;
 const isTab = (v: string | null): v is Tab => TABS.includes(v as Tab);
-const SUMMARY: Array<{ tab: Exclude<Tab, 'all'>; tint: StatTint; art: MachineName }> = [
+const SUMMARY: Array<{ tab: Exclude<Tab, 'all' | 'pix'>; tint: StatTint; art: MachineName }> = [
   { tab: 'overdue', tint: 'rose', art: 'stopwatch' },
   { tab: 'open', tint: 'brand', art: 'plate' },
   { tab: 'paid', tint: 'sand', art: 'kettlebell' },
@@ -52,13 +52,17 @@ export function ChargesView() {
   const pages = list.data ? Math.max(1, Math.ceil(list.data.totalItems / PAGE)) : 1;
   // Resumo dos cartões: só o total de cada situação (uma linha por consulta)
   const summaryLoader = useCallback(async (signal?: AbortSignal) => {
-    const all = await Promise.all(SUMMARY.map((s) => financeApi.charges({ status: s.tab, pageSize: 1 }, signal)));
-    return Object.fromEntries(SUMMARY.map((s, i) => [s.tab, { count: all[i]!.totalItems, cents: all[i]!.totalCents }])) as Record<string, { count: number; cents: number }>;
+    const tabs = [...SUMMARY.map((s) => s.tab), 'pix' as const];
+    const all = await Promise.all(tabs.map((status) => financeApi.charges({ status, pageSize: 1 }, signal)));
+    return Object.fromEntries(tabs.map((key, i) => [key, { count: all[i]!.totalItems, cents: all[i]!.totalCents }])) as Record<string, { count: number; cents: number }>;
   }, []);
   const summary = useApiResource(summaryLoader, [notice], allowed);
 
   if (!allowed) return <AdminAccessDenied permission={PERMISSIONS.FINANCE_WRITE} />;
   const tz = list.data?.timezone;
+  const pixCount = summary.data?.pix?.count ?? 0;
+  // A aba só aparece quando tem aviso para conferir (ou quando já se está nela)
+  const tabs = TABS.filter((value) => value !== 'pix' || pixCount > 0 || tab === 'pix');
 
   return (
     <>
@@ -74,10 +78,16 @@ export function ChargesView() {
           );
         })}
       </div>
+      {pixCount > 0 && tab !== 'pix' && (
+        <InnerCard padding="sm" className="flex flex-wrap items-center justify-between gap-3" data-testid="charges-pix-notice">
+          <p className="text-[14px] text-[var(--shapeiro-ink)]">{fillTemplate(copy.pixNotice, { count: pixCount })}</p>
+          <Button size="sm" onClick={() => setTab('pix')} data-testid="charges-pix-check">{copy.pixCheck}</Button>
+        </InnerCard>
+      )}
       <BandCard>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="tablist" aria-label={copy.title} className="flex flex-wrap gap-1 rounded-full border border-[var(--shapeiro-border)] bg-[var(--shapeiro-field)] p-1">
-            {TABS.map((value) => (
+            {tabs.map((value) => (
               <button key={value} type="button" role="tab" aria-selected={tab === value} data-testid={`charges-tab-${value}`}
                 onClick={() => setTab(value)}
                 className={`h-9 rounded-full px-4 text-[13px] font-medium transition-colors ${tab === value

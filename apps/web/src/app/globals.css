@@ -105,7 +105,7 @@
 /* Impressão das fichas (treino e avaliação): só o papel, sempre claro. */
 @media print {
   @page { size: A4; margin: 12mm; }
-  html, html[data-theme='dark'], html.dark {
+  :root, html[data-theme='dark'], html.dark {
     color-scheme: light;
     --shapeiro-paper: #ffffff;
     --shapeiro-card: #ffffff;

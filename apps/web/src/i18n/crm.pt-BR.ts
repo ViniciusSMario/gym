@@ -77,8 +77,11 @@ export const crmPtBR = {
     saved: 'Interessado salvo.', removed: 'Interessado apagado.',
   },
   automations: {
-    today: 'Enviados hoje: {count} de {limit}', hours: 'Saem de segunda a sábado, das {from}h às {to}h, um por vez.', sent: '{count} em 30 dias', edit: 'Editar mensagem', days: 'Dias', message: 'Mensagem', variables: 'Toque para inserir', save: 'Salvar', turnOn: 'Ligar aviso',
-    previewTitle: 'Quem recebe se ligar agora', previewNone: 'Hoje ninguém receberia.', previewCount: '{count} {count|pessoa recebe|pessoas recebem} hoje', withoutPhone: '{count} sem telefone', saved: 'Aviso atualizado.', example: 'Como chega', onlyOwner: 'Só o dono liga e edita os avisos.',
+    today: 'Enviados hoje: {count} de {limit}', hours: 'Saem de segunda a sábado, das {from}h às {to}h, um por vez.', sent: '{count} em 30 dias', returned: '{count} {count|voltou|voltaram}',
+    needsFirst: 'Só sai para quem recebeu o aviso "Aluno sumido", que está desligado.',
+    absentHint: 'Quem já está sumido há até {max} dias também recebe, no máximo {limit} por dia, começando por quem parou há menos tempo. Quem está devendo recebe a cobrança, não este aviso.',
+    absentAgainHint: 'Vai uma vez, pelo menos {gap} dias depois do primeiro aviso, só para quem ainda não voltou.', edit: 'Editar mensagem', days: 'Dias', message: 'Mensagem', variables: 'Toque para inserir', save: 'Salvar', turnOn: 'Ligar aviso',
+    previewTitle: 'Quem recebe se ligar agora', previewNone: 'Hoje ninguém receberia.', previewCount: '{count} {count|pessoa recebe|pessoas recebem} hoje', previewQueue: '{count} pessoas na fila, {limit} por dia', withoutPhone: '{count} sem telefone', saved: 'Aviso atualizado.', example: 'Como chega', onlyOwner: 'Só o dono liga e edita os avisos.',
     optOut: 'O primeiro aviso de cada pessoa termina com "Para não receber mais avisos, responda PARAR." Quem responde PARAR sai da lista.',
   },
   connection: {

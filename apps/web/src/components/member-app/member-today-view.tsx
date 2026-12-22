@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import Link from 'next/link';
 import type { MemberToday, WorkoutDay } from '@shapeiro/contracts';
-import { AlertCircleIcon, ArrowRightIcon, CheckIcon, ErrorState, FocusCard, InnerCard, SkeletonBlock, TrophyIcon } from '@shapeiro/ui';
+import { AlertCircleIcon, ArrowRightIcon, CheckIcon, ClipboardIcon, ErrorState, FocusCard, InnerCard, SkeletonBlock, TrophyIcon } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
 import { plural } from '../../i18n/member-app.pt-BR';
 import { memberApi } from '../../lib/member-api';
@@ -73,6 +73,29 @@ function DueBanner({ due, today }: { due: NonNullable<MemberToday['dueCharge']>;
   );
 }
 
+/** Contrato por aceitar e atestado que pede algo do aluno: levam para Documentos. */
+function DocumentNotices({ data }: { data: Pick<MemberToday, 'contractPending' | 'certificateNotice'> }) {
+  const d = ptBR.memberApp.documents.today;
+  const { contractPending: contract, certificateNotice: certificate } = data;
+  const rows: Array<{ key: string; urgent: boolean; title: string; hint: string } | null> = [
+    contract && { key: 'contract', urgent: contract.required, title: d.contract, hint: contract.required ? `${d.contractRequired} · ${d.contractAction}` : d.contractAction },
+    certificate && { key: 'certificate', urgent: ['MISSING', 'REJECTED', 'EXPIRED'].includes(certificate.situation),
+      title: fillTemplate(d.certificate[certificate.situation], { date: brDate(certificate.validUntil) }), hint: d.certificateAction[certificate.situation] },
+  ];
+  return (
+    <>
+      {rows.map((row) => row && (
+        <Link key={row.key} href="/app/documentos" data-testid={`member-notice-${row.key}`}
+          className={`flex items-center gap-3 rounded-[var(--shapeiro-radius-card)] px-4 py-3 ${row.urgent ? 'bg-[var(--shapeiro-accent-bg)] text-[var(--shapeiro-accent)]' : 'bg-[var(--shapeiro-warning-bg)] text-[var(--shapeiro-warning)]'}`}>
+          <ClipboardIcon size={20} className="shrink-0" />
+          <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{row.title}</span><span className="block text-[13px]">{row.hint}</span></span>
+          <ArrowRightIcon size={18} className="shrink-0" />
+        </Link>
+      ))}
+    </>
+  );
+}
+
 export function MemberTodayView() {
   const { profile } = useMemberSession();
   const loader = useCallback((signal?: AbortSignal) => memberApi.today(signal), []);
@@ -98,6 +121,7 @@ export function MemberTodayView() {
       <InstallCard where="aluno" />
 
       {data.dueCharge && <DueBanner due={data.dueCharge} today={data.today} />}
+      <DocumentNotices data={data} />
 
       {profile?.workoutsEnabled && (
         <InnerCard padding="sm" className="flex flex-col gap-3">

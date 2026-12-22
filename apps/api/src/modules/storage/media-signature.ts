@@ -7,10 +7,11 @@ export function sniffMediaType(buffer: Buffer): string | null {
   if (head6 === 'GIF87a' || head6 === 'GIF89a') return 'image/gif';
   if (buffer.subarray(0, 4).toString('latin1') === 'RIFF' && buffer.subarray(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
   if (buffer.subarray(4, 8).toString('latin1') === 'ftyp') return 'video/mp4';
+  if (buffer.subarray(0, 5).toString('latin1') === '%PDF-') return 'application/pdf';
   if (buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3) return 'video/webm';
   return null;
 }
 
 export const EXTENSION_BY_MIME: Record<string, string> = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm',
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf',
 };

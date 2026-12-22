@@ -45,7 +45,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
 
   return (
     <MemberFrame>
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--shapeiro-border)] bg-[var(--shapeiro-paper)]/90 px-5 pb-3 pt-[max(12px,env(safe-area-inset-top))] backdrop-blur">
+      <header className="print:hidden sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--shapeiro-border)] bg-[var(--shapeiro-paper)]/90 px-5 pb-3 pt-[max(12px,env(safe-area-inset-top))] backdrop-blur">
         <div className="flex min-w-0 items-center gap-2.5">
           <BrandIcon className="h-8 w-8 shrink-0" />
           <p className="truncate font-display text-[15px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]" data-testid="member-academy">{profile.academy.name}</p>
@@ -61,9 +61,9 @@ export function MemberShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      <main className="flex flex-col gap-4 px-4 pb-28 pt-4">{children}</main>
+      <main className="flex flex-col gap-4 px-4 pb-28 pt-4 print:p-0">{children}</main>
       <nav aria-label={copy.title}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--shapeiro-border)] bg-[var(--shapeiro-card)] pb-[env(safe-area-inset-bottom)]">
+        className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--shapeiro-border)] bg-[var(--shapeiro-card)] pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto flex max-w-md">
           {tabs.map((tab) => {
             const active = tab.exact ? pathname === tab.href : pathname?.startsWith(tab.href);
@@ -85,7 +85,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
 }
 
 export function MemberFrame({ children }: { children: ReactNode }) {
-  return <div className="mx-auto min-h-[100dvh] w-full max-w-md bg-[var(--shapeiro-paper)]">{children}</div>;
+  return <div className="mx-auto min-h-[100dvh] w-full max-w-md bg-[var(--shapeiro-paper)] print:min-h-0 print:max-w-none">{children}</div>;
 }
 
 /** Título de seção dentro das telas do app. */

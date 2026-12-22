@@ -28,10 +28,13 @@ export function chargeTone(status: ChargeDisplayStatus): StatusTone {
 
 export function ChargeStatusPill({ charge }: { charge: Charge }) {
   return (
+    <>
     <StatusPill tone={chargeTone(charge.displayStatus)} showDot={false}>
       {copy.display[charge.displayStatus]}
       {charge.displayStatus === 'OVERDUE' && ` ${fillTemplate(copy.daysLate, { days: charge.daysLate })}`}
     </StatusPill>
+    {charge.pixNoticeAt && <StatusPill tone="positive" showDot={false} data-testid="charge-pix-pill">{copy.charges.pixPill}</StatusPill>}
+    </>
   );
 }
 
@@ -111,12 +114,21 @@ export function ChargeDrawer({ charge, timeZone, onClose, onChanged }: {
       <div className="flex flex-col gap-4" data-testid="charge-drawer">
         <dl className="divide-y divide-[var(--shapeiro-border)]">
           <Line label={d.amount} value={<span className="font-display text-[22px] font-medium tracking-[-0.01em]">{formatCents(charge.amountCents)}</span>} />
-          <Line label={d.status} value={<ChargeStatusPill charge={charge} />} />
+          <Line label={d.status} value={<span className="flex flex-wrap justify-end gap-1.5"><ChargeStatusPill charge={charge} /></span>} />
           <Line label={d.dueDate} value={brDate(charge.dueDate)} />
           {charge.periodStart && charge.periodEnd && <Line label={d.period} value={`${brDate(charge.periodStart)} → ${brDate(charge.periodEnd)}`} />}
           <Line label={d.kind} value={copy.kind[charge.kind]} />
           <Line label={d.member} value={<Link className="underline underline-offset-2" href={`/admin/alunos/${charge.memberId}`}>{charge.memberName}</Link>} />
         </dl>
+
+        {charge.pixNoticeAt && (
+          <div className="flex flex-col items-start gap-2 rounded-[var(--shapeiro-radius-control)] border border-[var(--shapeiro-border)] p-4" data-testid="charge-pix-notice">
+            <p className="text-[14px] text-[var(--shapeiro-ink)]">{fillTemplate(d.pixNotice, { date: isoToBrDate(charge.pixNoticeAt, timeZone) })}</p>
+            {canReceive && mode === 'view' && (
+              <Button variant="secondary" size="sm" disabled={pending} onClick={() => void run(() => financeApi.dismissPixNotice(charge.id), d.pixDismissed)} data-testid="charge-pix-dismiss">{d.pixMissing}</Button>
+            )}
+          </div>
+        )}
 
         {charge.payment && (
           <p className="text-[13px] text-[var(--shapeiro-ink-soft)]">

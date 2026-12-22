@@ -11,6 +11,8 @@ export const MEDIA_PURPOSES = {
   'assessment-photo': { lifetime: HOUR },
   /** Foto, áudio ou documento que o aluno mandou no WhatsApp (muitas vezes comprovante de Pix). */
   'wa-media': { lifetime: HOUR },
+  /** Atestado médico: dado de saúde, link curto. */
+  'member-document': { lifetime: HOUR },
 } as const;
 export type MediaPurpose = keyof typeof MEDIA_PURPOSES;
 

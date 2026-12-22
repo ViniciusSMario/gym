@@ -19,6 +19,7 @@ import { AdminNoticeCard } from '../admin-shell';
 import { AdminPageHeader } from '../admin/page-header';
 import { AdminErrorState, AdminLoadingState } from '../admin/page-states';
 import { FormAlert } from '../admin/form-alert';
+import { ContractRuleWarning } from '../documents/contract-rule-warning';
 import { useSession } from '../session-provider';
 import { AcademyTabs } from '../admin/section-tabs';
 
@@ -116,6 +117,10 @@ export function RulesView() {
                     </div>
                     <div className="md:w-[40%]">
                       <RuleControlInput def={def} value={valueOf(def.key)} disabled={!canManage || pending} error={errors[def.key]} onChange={(v, err) => change(def.key, v, err)} />
+                      {def.key === 'requireSignedContract' && draft.requireSignedContract === true && !values?.requireSignedContract && hasPermission(user, PERMISSIONS.CONTRACTS_READ) && <ContractRuleWarning />}
+                      {def.key === 'requireValidMedicalCertificate' && draft.requireValidMedicalCertificate === true && !values?.requireValidMedicalCertificate && (
+                        <p className="mt-2 text-[13px] font-medium text-[var(--shapeiro-warning)]">{ptBR.documents.certificate.turnOnWarning}</p>
+                      )}
                     </div>
                   </div>
                 );

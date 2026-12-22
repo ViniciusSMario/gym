@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
-  AUTOMATIONS, AUTOMATION_LIMITS, automationDefinition, canSendNow, normalizePhone, phoneKey, renderTemplate, unknownVariables,
+  ABSENCE_KEYS, ABSENCE_LIMITS, AUTOMATIONS, AUTOMATION_LIMITS, automationDefinition, canSendNow, isAbsenceKey, normalizePhone, phoneKey, renderTemplate, unknownVariables,
   type AutomationKey, type UpdateAutomationInput, type WaAutomation, type WaAutomationList, type WaAutomationPreview,
 } from '@shapeiro/contracts';
 import { HttpStatus } from '@nestjs/common';
@@ -18,6 +18,8 @@ const TICK_MS = 15_000;
 const DAY = 86_400_000;
 /** Se o computador ficou desligado no dia certo, o aviso ainda sai até 2 dias depois. Mais velho que isso não sai mais. */
 const LAG_DAYS = 2;
+/** Sem nenhuma entrada nem treino nesses dias, a academia não está registrando presença: ninguém é dado como sumido. */
+const PRESENCE_DAYS = 3;
 const CHECK_IN = ['access.check_in', 'access.manual_override'];
 const brl = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/ /g, ' ');
 const brDate = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
@@ -65,13 +67,39 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
 
   async list(organizationId: string): Promise<WaAutomationList> {
     const { today, tz } = await this.clock(organizationId);
-    const [configs, month, sentToday] = await Promise.all([
+    const [configs, month, sentToday, returned] = await Promise.all([
       this.configs(organizationId),
       this.prisma.waAutomationSend.groupBy({ by: ['key'], where: { organizationId, ok: true, createdAt: { gte: new Date(Date.now() - 30 * DAY) } }, _count: true }),
       this.prisma.waAutomationSend.count({ where: { organizationId, ok: true, createdAt: { gte: startOfBusinessDay(today, tz) } } }),
+      this.returned(organizationId),
     ]);
     const counts = new Map(month.map((m) => [m.key, m._count]));
-    return { items: [...configs].map(([key, c]): WaAutomation => ({ key, ...c, sentLast30Days: counts.get(key) ?? 0 })), sentToday };
+    return { items: [...configs].map(([key, c]): WaAutomation => ({ key, ...c, sentLast30Days: counts.get(key) ?? 0, returnedLast30Days: isAbsenceKey(key) ? returned.get(key) ?? 0 : null })), sentToday };
+  }
+
+  /** Última entrada ou último treino registrado de cada aluno. */
+  private async lastSeen(organizationId: string, ids: string[]): Promise<Map<string, number>> {
+    if (ids.length === 0) return new Map();
+    const [checkIns, sessions] = await Promise.all([
+      this.prisma.auditLog.groupBy({ by: ['resourceId'], where: { organizationId, resourceType: 'member', action: { in: CHECK_IN }, resourceId: { in: ids } }, _max: { createdAt: true } }),
+      this.prisma.workoutSession.groupBy({ by: ['memberId'], where: { organizationId, memberId: { in: ids } }, _max: { performedAt: true } }),
+    ]);
+    const last = new Map<string, number>();
+    for (const r of checkIns) if (r.resourceId && r._max.createdAt) last.set(r.resourceId, r._max.createdAt.getTime());
+    for (const r of sessions) if (r._max.performedAt) last.set(r.memberId, Math.max(last.get(r.memberId) ?? 0, r._max.performedAt.getTime()));
+    return last;
+  }
+
+  /** Quantos dos avisados nos últimos 30 dias apareceram depois do aviso. */
+  private async returned(organizationId: string): Promise<Map<string, number>> {
+    const sends = await this.prisma.waAutomationSend.findMany({
+      where: { organizationId, ok: true, key: { in: [...ABSENCE_KEYS] }, createdAt: { gte: new Date(Date.now() - 30 * DAY) } }, select: { key: true, dedupeKey: true, createdAt: true },
+    });
+    const memberOf = (dedupeKey: string) => dedupeKey.split(':')[0]!;
+    const last = await this.lastSeen(organizationId, [...new Set(sends.map((s) => memberOf(s.dedupeKey)))]);
+    const out = new Map<string, number>();
+    for (const s of sends) if ((last.get(memberOf(s.dedupeKey)) ?? 0) > s.createdAt.getTime()) out.set(s.key, (out.get(s.key) ?? 0) + 1);
+    return out;
   }
 
   private check(key: AutomationKey, input: UpdateAutomationInput): void {
@@ -169,7 +197,7 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
-    // ABSENT e BIRTHDAY: só quem tem plano em vigor
+    // Sumidos e BIRTHDAY: só quem tem plano em vigor
     const live = await this.prisma.member.findMany({
       where: { organizationId, deletedAt: null, status: { not: 'BLOCKED' }, subscriptions: { some: { deletedAt: null, status: 'ACTIVE', OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gte: now } }] } } },
       select: { ...PERSON, createdAt: true, subscriptions: { where: { deletedAt: null, status: 'ACTIVE' }, select: { startsAt: true, importedAt: true, plan: { select: { billingCycle: true } } } } },
@@ -182,25 +210,32 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
 
     const regular = live.filter((m) => m.subscriptions.some((s) => s.plan.billingCycle !== 'DAILY'));
     const ids = regular.map((m) => m.id);
-    const [checkIns, sessions, access] = await Promise.all([
-      this.prisma.auditLog.groupBy({ by: ['resourceId'], where: { organizationId, resourceType: 'member', action: { in: CHECK_IN }, resourceId: { in: ids } }, _max: { createdAt: true } }),
-      this.prisma.workoutSession.groupBy({ by: ['memberId'], where: { organizationId, memberId: { in: ids } }, _max: { performedAt: true } }),
+    const [last, access, first] = await Promise.all([
+      this.lastSeen(organizationId, ids),
       this.access.summarize(organizationId, ids, now),
+      key === 'ABSENT_AGAIN'
+        ? this.prisma.waAutomationSend.findMany({ where: { organizationId, key: 'ABSENT', ok: true, createdAt: { lte: new Date(now.getTime() - ABSENCE_LIMITS.gapDays * DAY) } }, select: { dedupeKey: true } })
+        : null,
     ]);
-    const last = new Map<string, number>();
-    for (const r of checkIns) if (r.resourceId && r._max.createdAt) last.set(r.resourceId, r._max.createdAt.getTime());
-    for (const r of sessions) if (r._max.performedAt) last.set(r.memberId, Math.max(last.get(r.memberId) ?? 0, r._max.performedAt.getTime()));
-    const out: Candidate[] = [];
+    // Catraca parada ou entrada que ninguém registra: "faz dias que você não vem" sairia para quem treinou ontem
+    if (![...last.values()].some((at) => at >= now.getTime() - PRESENCE_DAYS * DAY)) return [];
+    const warned = first && new Set(first.map((f) => f.dedupeKey));
+    const out: Array<Candidate & { away: number }> = [];
     for (const m of regular) {
       // Quem está devendo recebe a cobrança, não o "sentimos sua falta"
       if (access.get(m.id)?.status !== 'ACTIVE') continue;
       // Importado: a frequência antiga não veio junto, então a contagem começa na importação
-      const since = last.get(m.id) ?? Math.max(...m.subscriptions.map((s) => (s.importedAt ?? s.startsAt).getTime()));
+      const seenAt = last.get(m.id);
+      const since = seenAt ?? Math.max(...m.subscriptions.map((s) => (s.importedAt ?? s.startsAt).getTime()));
       const seen = businessDateOf(new Date(since), tz);
       const away = diffDays(seen, today);
-      if (away >= config.days && away <= config.days + LAG_DAYS) out.push(of(m, `${m.id}:${seen}`, { dias: String(away) }));
+      // Sem nenhuma visita registrada: só no dia certo, porque não dá para saber há quanto tempo a pessoa não vem
+      const until = seenAt === undefined ? config.days + LAG_DAYS : Math.max(ABSENCE_LIMITS.maxDays, config.days + LAG_DAYS);
+      if (away < config.days || away > until) continue;
+      const candidate = of(m, `${m.id}:${seen}`, { dias: String(away) });
+      if (!warned || warned.has(candidate.dedupeKey)) out.push({ ...candidate, away });
     }
-    return out;
+    return out.sort((a, b) => a.away - b.away);
   }
 
   /** Tira quem já recebeu este aviso, quem pediu para parar, quem já recebeu algum hoje e quem está sem telefone. */
@@ -249,7 +284,8 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
     await this.leads.syncWon(organizationId);
     const all: Candidate[] = [];
     const configs = await this.configs(organizationId);
-    for (const [key, config] of configs) if (config.enabled) all.push(...await this.candidates(organizationId, key, config, clock));
+    const absenceToday = await this.prisma.waAutomationSend.count({ where: { organizationId, key: { in: [...ABSENCE_KEYS] }, createdAt: { gte: startOfBusinessDay(clock.today, clock.tz) } } });
+    for (const [key, config] of configs) if (config.enabled && !(isAbsenceKey(key) && absenceToday >= ABSENCE_LIMITS.perDay)) all.push(...await this.candidates(organizationId, key, config, clock));
     const next = (await this.pending(organizationId, all))[0];
     if (!next) { this.nextAt.set(organizationId, now.getTime() + 5 * 60_000); return 'idle'; }
 

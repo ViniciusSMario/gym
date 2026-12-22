@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   PERMISSIONS, type BusinessRuleValues, type CheckAccessResponse, type CheckInInput,
-  type CheckInResponse, type MemberAccessSummary, type SubscriptionStatus,
+  type CheckInResponse, type MemberAccessSummary, type PlanBillingCycle, type SubscriptionStatus,
 } from '@shapeiro/contracts';
 import { ApiException } from '../../common/exceptions/api.exception';
 import { businessDateOf, dateColumnToBusinessDate } from '../../common/utils/business-time';
@@ -13,7 +13,7 @@ import { BusinessRulesService } from '../business-rules/business-rules.service';
 import { evaluateAccess, type AccessDecision, type AccessSubscription } from './access-evaluator';
 
 const SUBSCRIPTION_INCLUDE = {
-  plan: { select: { name: true, allUnitsAccess: true, maxDependents: true, autoRenew: true } },
+  plan: { select: { name: true, allUnitsAccess: true, maxDependents: true, autoRenew: true, billingCycle: true } },
   unit: { select: { timezone: true } },
   contracts: { where: { deletedAt: null, signedAt: { not: null } }, select: { id: true }, take: 1 },
 } as const;
@@ -23,7 +23,7 @@ interface LoadedSubscription {
   discountStatus: 'NONE' | 'APPROVED' | 'PENDING' | 'REJECTED';
   startsAt: Date; currentPeriodEnd: Date | null; frozenAt: Date | null; frozenUntil: Date | null;
   createdAt: Date;
-  plan: { name: string; allUnitsAccess: boolean; maxDependents: number; autoRenew: boolean };
+  plan: { name: string; allUnitsAccess: boolean; maxDependents: number; autoRenew: boolean; billingCycle: PlanBillingCycle };
   unit: { timezone: string };
   contracts: { id: string }[];
 }
@@ -129,7 +129,9 @@ export class AccessService {
     return {
       id: s.id, unitId: s.unitId, status: s.status, discountStatus: s.discountStatus,
       startsAt: s.startsAt, currentPeriodEnd: s.currentPeriodEnd, frozenAt: s.frozenAt, frozenUntil: s.frozenUntil,
-      planAllUnitsAccess: s.plan.allUnitsAccess, planAutoRenew: s.plan.autoRenew, hasSignedContract: s.contracts.length > 0,
+      planAllUnitsAccess: s.plan.allUnitsAccess, planAutoRenew: s.plan.autoRenew,
+      // Diária não assina contrato: a regra não pode barrar quem veio treinar um dia
+      hasSignedContract: s.contracts.length > 0 || s.plan.billingCycle === 'DAILY',
       timeZone: rules.businessTimezoneSource === 'ORGANIZATION' ? organizationTz : s.unit.timezone,
     };
   }

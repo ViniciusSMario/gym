@@ -1,4 +1,5 @@
 import {
+  buildPixCode, ChargeListResponseSchema, ChargeSchema, PixSettingsResponseSchema,
   ApiErrorEnvelopeSchema, DEFAULT_ROLE_PERMISSIONS, MemberAccountSchema, MemberClassesResponseSchema, weekdayOf, MemberDetailSchema, MemberAppAccessSchema, MemberAppInviteResponseSchema, MemberAppProgressSchema,
   MemberAuthResponseSchema, MemberInviteInfoSchema, MemberTodaySchema, MemberWodSchema, ResolvedCheckinCodeSchema,
   WorkoutPlanSchema, WorkoutSessionListResponseSchema, WorkoutSessionSchema, type PermissionKey,
@@ -489,6 +490,65 @@ describe('App do aluno (MA-01..MA-07)', () => {
       // A mensalidade que vence hoje não entra na soma do que já venceu
       expect(due).toEqual({ overdue: true, count: 1, totalCents: 5_000, dueDate: addDays(today, -4) });
       await request(ctx.httpServer).get('/api/v1/member-app/account').expect(401);
+    });
+
+    it('MA-13: Pix no app — chave só do dono, código com o valor, "já paguei" avisa sem dar baixa nem liberar a entrada', async () => {
+      const organizationId = ctx.fixtures.orgA.id;
+      const account = async (token: string) => MemberAccountSchema.parse((await app(token).get('/account').expect(200)).body);
+      const row = { organizationId, unitId, kind: 'OTHER' as const, status: 'OPEN' as const, amountCents: 15_990, dueDate: businessDateToDateColumn(addDays(today, 5)) };
+      const mine = (await ctx.prisma.charge.create({ data: { ...row, memberId: members.ana!, description: 'Mensalidade Pix' } })).id;
+      const his = (await ctx.prisma.charge.create({ data: { ...row, memberId: members.bruno!, description: 'Do Bruno' } })).id;
+
+      // Sem chave cadastrada, nada muda no app
+      const off = await account(memberToken);
+      expect(off.pixReceiverName).toBeNull();
+      expect(off.open.every((c) => c.pixCode === null)).toBe(true);
+      await app(memberToken).post(`/charges/${mine}/pix-notice`).expect(409);
+
+      // A chave decide para onde vai o dinheiro: recepção não lê nem troca
+      const settings = { keyType: 'PHONE', key: '(11) 91234-5678', receiverName: 'Academia São Teste', city: 'São Paulo' };
+      await staff(reception).get('/organization/pix').expect(403);
+      await staff(reception).put('/organization/pix', settings).expect(403);
+      expect(detail(await staff(owner).put('/organization/pix', { ...settings, keyType: 'CPF' }).expect(400))).toBeTruthy();
+      const saved = PixSettingsResponseSchema.parse((await staff(owner).put('/organization/pix', settings).expect(200)).body);
+      expect(saved.pix).toMatchObject({ key: '+5511912345678', receiverName: 'Academia São Teste' });
+      const log = await ctx.prisma.auditLog.findFirstOrThrow({ where: { organizationId, action: 'organization.pix_updated' } });
+      expect(JSON.stringify(log.metadata)).not.toContain('912345678');
+      expect(PixSettingsResponseSchema.parse((await staff(ownerB).get('/organization/pix').expect(200)).body).pix).toBeNull();
+
+      const on = await account(memberToken);
+      const charge = on.open.find((c) => c.id === mine)!;
+      expect(on.pixReceiverName).toBe('Academia São Teste');
+      expect(charge.pixCode).toBe(buildPixCode({ key: '+5511912345678', receiverName: 'Academia São Teste', city: 'São Paulo', amountCents: 15_990, reference: mine }));
+      expect(charge.pixCode).toContain('5406159.90');
+      expect(charge.pixCode).toContain(mine);
+
+      // "Já paguei" só vale para a própria cobrança, uma vez, e não mexe na situação dela
+      await app(memberToken).post(`/charges/${his}/pix-notice`).expect(404);
+      const noticed = MemberAccountSchema.parse((await app(memberToken).post(`/charges/${mine}/pix-notice`).expect(200)).body).open.find((c) => c.id === mine)!;
+      expect(noticed.pixNoticeAt).not.toBeNull();
+      const again = MemberAccountSchema.parse((await app(memberToken).post(`/charges/${mine}/pix-notice`).expect(200)).body).open.find((c) => c.id === mine)!;
+      expect(again.pixNoticeAt).toBe(noticed.pixNoticeAt);
+      expect(await ctx.prisma.auditLog.count({ where: { organizationId, action: 'finance.pix_notice', resourceId: mine } })).toBe(1);
+      expect((await ctx.prisma.charge.findUniqueOrThrow({ where: { id: mine } })).status).toBe('OPEN');
+
+      // Recepção: acha o aviso, tira quando não caiu e recebe quando caiu
+      const warned = async () => ChargeListResponseSchema.parse((await staff(reception).get('/charges?status=pix').expect(200)).body).items;
+      expect((await warned()).map((c) => c.id)).toEqual([mine]);
+      await staff(ownerB).post(`/charges/${mine}/pix-notice/dismiss`).expect(404);
+      expect(ChargeSchema.parse((await staff(reception).post(`/charges/${mine}/pix-notice/dismiss`).expect(200)).body).pixNoticeAt).toBeNull();
+      expect(await warned()).toHaveLength(0);
+      expect((await account(memberToken)).open.find((c) => c.id === mine)!.pixNoticeAt).toBeNull();
+      await app(memberToken).post(`/charges/${mine}/pix-notice`).expect(200);
+      const paid = ChargeSchema.parse((await staff(reception).post(`/charges/${mine}/payments`, { method: 'PIX' }).expect(201)).body);
+      expect(paid).toMatchObject({ status: 'PAID', pixNoticeAt: null });
+      expect(await warned()).toHaveLength(0);
+      expect((await account(memberToken)).paid.find((c) => c.id === mine)).toMatchObject({ method: 'PIX', pixCode: null });
+
+      // Estorno: volta a ficar em aberto, sem o aviso antigo
+      expect(ChargeSchema.parse((await staff(owner).post(`/payments/${paid.payment!.id}/refund`, { reason: 'Pix devolvido' }).expect(201)).body)).toMatchObject({ status: 'OPEN', pixNoticeAt: null });
+      expect(PixSettingsResponseSchema.parse((await staff(owner).del('/organization/pix').expect(200)).body).pix).toBeNull();
+      expect((await account(memberToken)).pixReceiverName).toBeNull();
     });
 
     it('MA-10: trocar a senha exige a atual e derruba os outros aparelhos', async () => {

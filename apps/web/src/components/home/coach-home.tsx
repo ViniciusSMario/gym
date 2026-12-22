@@ -2,9 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { HOME_COACH_CODES, PERMISSIONS, percentChange, type HomeCheckIns, type HomeCoach, type HomeCoachCode } from '@shapeiro/contracts';
 import { ActivityIcon, StatTile, UsersIcon } from '@shapeiro/ui';
 import { ptBR } from '../../i18n';
+import { whatsappApi } from '../../lib/api-crm';
+import { apiErrorFeedback } from '../../lib/form-errors';
 import { fillTemplate } from '../../lib/i18n-format';
 import { brDate } from '../../lib/ops-format';
 import { hasPermission } from '../../lib/permissions';
@@ -20,6 +23,8 @@ const TONE = {
 } as const;
 const ASSESS: HomeCoachCode[] = ['NO_ASSESSMENT', 'REASSESSMENT_DUE'];
 const TRAIN: HomeCoachCode[] = ['NO_WORKOUT', 'WORKOUT_RENEWAL'];
+const AWAY: HomeCoachCode[] = ['ABSENT', 'NEVER_CAME'];
+const actionClass = 'shrink-0 rounded-full border border-[var(--shapeiro-border)] px-3 py-1.5 text-[12px] font-medium text-[var(--shapeiro-ink)] hover:bg-[var(--shapeiro-hover)] disabled:opacity-60';
 
 export const alertText = (code: HomeCoachCode, days?: number) => fillTemplate(copy.code[code], { days: days ?? 0 });
 
@@ -29,6 +34,14 @@ export function AttentionList({ coach, className = '', compact = false }: { coac
   const [filter, setFilter] = useState<HomeCoachCode | null>(null);
   const [page, setPage] = useState(1);
   const canAssess = hasPermission(user, PERMISSIONS.ASSESSMENTS_WRITE);
+  const canChat = Boolean(user?.enabledModules.includes('crm')) && hasPermission(user, PERMISSIONS.CRM_WRITE);
+  const router = useRouter();
+  const [calling, setCalling] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const call = async (memberId: string) => {
+    setCalling(memberId); setFailure(null);
+    try { router.push(`/admin/conversas?c=${(await whatsappApi.start({ memberId })).id}`); } catch (err) { setFailure(apiErrorFeedback(err).message); setCalling(null); }
+  };
   const list = useMemo(() => (filter ? coach.attention.filter((a) => a.alerts.some((x) => x.code === filter)) : coach.attention), [coach, filter]);
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const shown = list.slice((page - 1) * PAGE, page * PAGE);
@@ -49,9 +62,12 @@ export function AttentionList({ coach, className = '', compact = false }: { coac
           </button>
         ))}
       </div>
+      {failure && <p role="alert" className="text-[13px] text-[var(--shapeiro-accent)]">{failure}</p>}
       {shown.length === 0 ? <Empty text={copy.attentionEmpty} /> : (
         <ul>{shown.map((a) => {
           const codes = a.alerts.map((x) => x.code);
+          // Filtrando os sumidos, ou quando sumir é o único aviso, o que resolve é a conversa
+          const chat = canChat && codes.some((c) => AWAY.includes(c)) && (AWAY.includes(filter as HomeCoachCode) || codes.every((c) => AWAY.includes(c)));
           const action = canAssess && codes.some((c) => ASSESS.includes(c))
             ? { href: `/admin/avaliacoes/nova?aluno=${a.member.id}`, label: copy.actAssess }
             : codes.some((c) => TRAIN.includes(c)) ? { href: `/admin/alunos/${a.member.id}?aba=treino`, label: copy.actWorkout }
@@ -65,7 +81,9 @@ export function AttentionList({ coach, className = '', compact = false }: { coac
                   ))}
                 </span>
               )}
-              right={<Link href={action.href} className="shrink-0 rounded-full border border-[var(--shapeiro-border)] px-3 py-1.5 text-[12px] font-medium text-[var(--shapeiro-ink)] hover:bg-[var(--shapeiro-hover)]">{action.label}</Link>} />
+              right={chat
+                ? <button type="button" className={actionClass} disabled={calling !== null} onClick={() => void call(a.member.id)} data-testid="home-attention-call">{copy.actCall}</button>
+                : <Link href={action.href} className={actionClass}>{action.label}</Link>} />
           );
         })}</ul>
       )}

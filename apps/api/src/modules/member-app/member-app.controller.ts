@@ -1,11 +1,11 @@
 import {
-  Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req, Res, UseGuards,
+  Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Post, Put, Query, Req, Res, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
-  LogWorkoutSessionSchema, MemberActivateSchema, MemberBookClassSchema, MemberChangePasswordSchema, MemberLoginSchema, PERMISSIONS, ResolveCheckinCodeSchema, WodListQuerySchema,
-  type CheckinCode, type MannequinLook, type MemberAccount, type MemberBookClassInput, type MemberChangePasswordInput, type MemberCheckInStatus, type MemberClassesResponse, type MemberAppAccess, type MemberAppInviteResponse, type MemberAppProgress, type MemberAuthResponse,
+  LogWorkoutSessionSchema, MemberActivateSchema, MemberBookClassSchema, MemberCertificateUploadSchema, SignMemberContractSchema, MemberChangePasswordSchema, MemberLoginSchema, PERMISSIONS, ResolveCheckinCodeSchema, WodListQuerySchema,
+  type CheckinCode, type MannequinLook, type MemberAccount, type MemberBookClassInput, type MemberCertificates, type MemberChangePasswordInput, type MemberContract, type MemberCheckInStatus, type MemberClassesResponse, type MemberAppAccess, type MemberAppInviteResponse, type MemberAppProgress, type MemberAuthResponse,
   type MemberInviteInfo, type MemberProfile, type MemberToday, type MemberWod, type ResolvedCheckinCode, type WodListResponse,
   type WorkoutSession, type WorkoutSessionListResponse,
 } from '@shapeiro/contracts';
@@ -21,6 +21,8 @@ import type { AuthenticatedMember, AuthenticatedUser, RequestWithContext, Tenant
 import { buildMemberRefreshCookieOptions, MEMBER_REFRESH_COOKIE_NAME } from '../auth/auth.constants';
 import { TokenService } from '../auth/token.service';
 import { metaOf } from '../members/members.controller';
+import { CertificatesService } from '../certificates/certificates.service';
+import { ContractsService } from '../contracts/contracts.service';
 import { CurrentMember, MemberAuthGuard } from './member-auth.guard';
 import { MemberAppService, type IssuedMemberSession } from './member-app.service';
 import { RequireModule } from '../../common/guards/module-enabled.guard';
@@ -104,7 +106,7 @@ export class MemberAuthController {
 @UseGuards(MemberAuthGuard)
 @Controller('member-app')
 export class MemberAppController {
-  constructor(private readonly app: MemberAppService) {}
+  constructor(private readonly app: MemberAppService, private readonly contracts: ContractsService, private readonly certificates: CertificatesService) {}
 
   @Get('me')
   me(@CurrentMember() member: AuthenticatedMember): Promise<MemberProfile> {
@@ -158,6 +160,44 @@ export class MemberAppController {
   @ApiOperation({ summary: 'Plano, mensalidades e contato do próprio aluno' })
   account(@CurrentMember() member: AuthenticatedMember): Promise<MemberAccount> {
     return this.app.account(member);
+  }
+
+  @Post('charges/:id/pix-notice')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'O aluno avisa que pagou por Pix (a recepção confere e dá baixa)' })
+  pixNotice(@CurrentMember() member: AuthenticatedMember, @Param('id') id: string, @Req() req: RequestWithContext): Promise<MemberAccount> {
+    return this.app.pixNotice(member, id, metaOf(req));
+  }
+
+  @Get('contract')
+  @ApiOperation({ summary: 'Contrato do próprio aluno: o texto para aceitar e os já assinados' })
+  contract(@CurrentMember() member: AuthenticatedMember): Promise<MemberContract> {
+    return this.contracts.forMember(member.organizationId, member.memberId);
+  }
+
+  @Post('contract/sign')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Aceita o contrato lido (o texto precisa ser o mesmo; menor de idade: assina o responsável)' })
+  signContract(@CurrentMember() member: AuthenticatedMember, @Req() req: RequestWithContext,
+    @Body(new ZodValidationPipe(SignMemberContractSchema)) body: z.output<typeof SignMemberContractSchema>): Promise<MemberContract> {
+    return this.contracts.sign(member.organizationId, member.memberId, body, metaOf(req));
+  }
+
+  @Get('certificate')
+  @ApiOperation({ summary: 'Atestados do próprio aluno e a situação deles' })
+  certificate(@CurrentMember() member: AuthenticatedMember): Promise<MemberCertificates> {
+    return this.certificates.forMember(member.organizationId, member.memberId);
+  }
+
+  @Post('certificate')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'O aluno envia a foto ou o PDF do atestado (cru no corpo) para a equipe conferir' })
+  sendCertificate(@CurrentMember() member: AuthenticatedMember, @Req() req: RequestWithContext, @Headers('content-type') type: string | undefined,
+    @Query(new ZodValidationPipe(MemberCertificateUploadSchema)) query: z.output<typeof MemberCertificateUploadSchema>): Promise<MemberCertificates> {
+    return this.certificates.sendFromMember(member.organizationId, member.memberId, query.issuedOn, type, req.body, metaOf(req));
   }
 
   @Post('password')

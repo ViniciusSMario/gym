@@ -31,6 +31,8 @@ import { HomeModule } from './modules/home/home.module';
 import { TeamChatModule } from './modules/team-chat/team-chat.module';
 import { ScheduleModule } from './modules/schedule/schedule.module';
 import { CrossfitModule } from './modules/crossfit/crossfit.module';
+import { CertificatesModule } from './modules/certificates/certificates.module';
+import { ContractsModule } from './modules/contracts/contracts.module';
 import { MemberAppModule } from './modules/member-app/member-app.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { TurnstileModule } from './modules/turnstile/turnstile.module';
@@ -103,6 +105,8 @@ import { PrismaModule } from './prisma/prisma.module';
     AssessmentsModule,
     ProgressModule,
     CrossfitModule,
+    ContractsModule,
+    CertificatesModule,
     MemberAppModule,
     FinanceModule,
     HomeModule,

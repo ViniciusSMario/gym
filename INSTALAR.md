@@ -134,7 +134,14 @@ Outras marcas: um relé de rede (Shelly, por exemplo) ligado por um eletricista 
 ## 8.2 WhatsApp
 Com o dono: **WhatsApp → Conexão → Conectar número** e leia o QR com o celular da academia. Depois de restaurar um backup, leia de novo. Não é a API oficial da Meta: o número pode ser bloqueado se for usado para disparo em massa.
 
-## 8.3 Demonstração
+**Avisos para quem sumiu** (WhatsApp → Avisos): "Aluno sumido" e "Sumido: segunda tentativa" nascem desligados. Ao ligar, quem já estava sumido há até 90 dias também recebe, no máximo 15 por dia. O sistema precisa registrar as entradas (recepção, app ou catraca): se ninguém entrou nos últimos 3 dias, nenhum aviso desses sai.
+
+## 8.3 Pix, contrato e atestado
+- **Pix:** Academia → Dados → Pix no app. O dinheiro cai direto na conta da academia. O "já paguei" do aluno é só um recado: confira no banco antes de dar baixa.
+- **Contrato:** Academia → Contrato. O texto que vem pronto é um ponto de partida: complete os trechos entre colchetes e peça a um advogado para revisar. Depois, se quiser, ligue em Regras a exigência de contrato assinado para entrar. Quem não assinou passa a ser barrado na hora.
+- **Atestado:** o aluno manda pelo app e a equipe confere em Alunos → Atestados para conferir. A recepção também pode guardar o papel entregue no balcão. É dado de saúde: só vê o arquivo quem tem permissão de documentos.
+
+## 8.4 Demonstração
 `./deploy/demo.sh` sobe uma academia inventada, separada da de verdade: outro banco, outros arquivos e outro endereço (`http://127.0.0.1:8090`). Use para apresentar o sistema.
 - As contas (dono, recepção, professor e aluna) e a senha ficam em `deploy/.env.demo`, criado na primeira vez.
 - Rode de novo para apagar o que mexeram e trazer as datas para hoje. `./deploy/demo.sh parar` desliga e apaga.

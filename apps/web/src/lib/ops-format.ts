@@ -1,3 +1,4 @@
+import type { PixKeyType } from '@shapeiro/contracts';
 import type { StatusTone } from '@shapeiro/ui';
 
 /** Centavos inteiros → "R$ 1.250,00". */
@@ -44,6 +45,13 @@ export function addDaysTo(date: string, days: number): string {
   return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }
 
+/** Soma meses; dia que não existe no mês de chegada vira o último dia (31/01 + 1 mês = 28 ou 29/02). */
+export function addMonthsTo(date: string, months: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const last = new Date(Date.UTC(y!, m! + months, 0)).getUTCDate();
+  return new Date(Date.UTC(y!, m! - 1 + months, Math.min(d!, last))).toISOString().slice(0, 10);
+}
+
 export function daysBetweenInclusive(from: string, to: string): number {
   const a = Date.parse(`${from}T00:00:00Z`);
   const b = Date.parse(`${to}T00:00:00Z`);
@@ -72,6 +80,13 @@ export function formatCpf(value: string | null | undefined): string {
   const d = onlyDigits(value ?? '');
   if (d.length !== 11) return value ?? '';
   return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
+/** Chave Pix como a pessoa reconhece; e-mail e aleatória saem como estão. */
+export function formatPixKey(type: PixKeyType, key: string): string {
+  if (type === 'CPF') return formatCpf(key);
+  if (type === 'PHONE') return formatPhone(key);
+  return type === 'CNPJ' ? key.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5') : key;
 }
 
 /** Telefone brasileiro para exibição: (38) 99100-0000 ou (38) 3221-0000. Outros formatos saem como vieram. */

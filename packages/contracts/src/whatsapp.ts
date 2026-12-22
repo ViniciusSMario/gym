@@ -154,7 +154,7 @@ export type SaveQuickReplyInput = z.infer<typeof SaveQuickReplySchema>;
 
 // --- Avisos automáticos -----------------------------------------------------------------------
 
-export const AUTOMATION_KEYS = ['WELCOME', 'DUE_SOON', 'OVERDUE', 'PLAN_ENDING', 'ABSENT', 'BIRTHDAY', 'TRIAL_REMINDER'] as const;
+export const AUTOMATION_KEYS = ['WELCOME', 'DUE_SOON', 'OVERDUE', 'PLAN_ENDING', 'ABSENT', 'ABSENT_AGAIN', 'BIRTHDAY', 'TRIAL_REMINDER'] as const;
 export const AutomationKeySchema = z.enum(AUTOMATION_KEYS);
 export type AutomationKey = z.infer<typeof AutomationKeySchema>;
 
@@ -180,6 +180,8 @@ export const AUTOMATIONS: readonly AutomationDefinition[] = [
     template: 'Oi, {nome}! Seu plano {plano} vai até {vencimento}. Quer renovar para não perder o ritmo?' },
   { key: 'ABSENT', name: 'Aluno sumido', when: 'Dias sem aparecer na academia', days: { default: 10, min: 3, max: 60 }, variables: ['nome', 'academia', 'dias'],
     template: 'Oi, {nome}! Faz {dias} dias que você não aparece na {academia}. Está tudo bem? Se precisar ajustar o horário ou o treino, fala com a gente.' },
+  { key: 'ABSENT_AGAIN', name: 'Sumido: segunda tentativa', when: 'Dias sem aparecer, para quem recebeu o primeiro aviso e não voltou', days: { default: 25, min: 10, max: 60 }, variables: ['nome', 'academia', 'dias'],
+    template: 'Oi, {nome}! Aqui é da {academia}. Sentimos sua falta: já são {dias} dias. Quer que a gente monte um treino mais curto para você voltar com calma? É só responder por aqui.' },
   { key: 'BIRTHDAY', name: 'Aniversário', when: 'No dia do aniversário', days: null, variables: ['nome', 'academia'],
     template: 'Parabéns, {nome}! Toda a equipe da {academia} deseja um feliz aniversário.' },
   { key: 'TRIAL_REMINDER', name: 'Lembrete da aula experimental', when: 'Nas 24 horas antes da aula', days: null, variables: ['nome', 'academia', 'dia', 'hora'],
@@ -189,6 +191,15 @@ export const automationDefinition = (key: AutomationKey): AutomationDefinition =
 
 /** Freios para o número da academia não ser bloqueado pelo WhatsApp. */
 export const AUTOMATION_LIMITS = { startHour: 9, endHour: 19, perDay: 60, minGapSeconds: 25, maxGapSeconds: 70 } as const;
+
+/** Avisos para quem parou de vir. */
+export const ABSENCE_KEYS = ['ABSENT', 'ABSENT_AGAIN'] as const satisfies readonly AutomationKey[];
+export const isAbsenceKey = (key: AutomationKey): boolean => (ABSENCE_KEYS as readonly AutomationKey[]).includes(key);
+/**
+ * Ao ligar, quem já estava sumido também recebe, aos poucos: poucos por dia, começando por quem parou há menos tempo.
+ * Depois de `maxDays` o contato é da equipe, não de mensagem pronta. A segunda tentativa espera `gapDays` da primeira.
+ */
+export const ABSENCE_LIMITS = { perDay: 15, maxDays: 90, gapDays: 7 } as const;
 
 /** Avisos só de segunda a sábado, das 9h às 19h. `weekday`: 0 = domingo. */
 export function canSendNow(hour: number, weekday: number): boolean {
@@ -212,6 +223,8 @@ export function isOptOutMessage(text: string): boolean {
 
 export const WaAutomationSchema = z.object({
   key: AutomationKeySchema, enabled: z.boolean(), template: z.string(), days: z.number().int().min(0), sentLast30Days: z.number().int(),
+  /** Só nos avisos de sumido: de quem recebeu nos últimos 30 dias, quantos já voltaram a treinar. */
+  returnedLast30Days: z.number().int().nullable(),
 });
 export type WaAutomation = z.infer<typeof WaAutomationSchema>;
 export const WaAutomationListSchema = z.object({ items: z.array(WaAutomationSchema), sentToday: z.number().int() });

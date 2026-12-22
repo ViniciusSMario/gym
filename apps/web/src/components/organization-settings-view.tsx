@@ -30,6 +30,7 @@ import { AdminAccessDenied, AdminErrorState, AdminLoadingState } from './admin/p
 import { useSession } from './session-provider';
 import { AcademyTabs } from './admin/section-tabs';
 import { AcademyContactDrawer } from './admin/academy-contact-drawer';
+import { PixCard } from './admin/pix-card';
 
 const TIMEZONES = [
   'America/Sao_Paulo',
@@ -109,6 +110,7 @@ export function OrganizationSettingsView() {
           </div>
 
           <ContactCard />
+          <PixCard academyName={data.branding.brandName || data.name} />
 
           <InnerCard className="flex flex-col gap-4">
             <SectionHeader

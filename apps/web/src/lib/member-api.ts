@@ -4,6 +4,7 @@ import {
   type CheckinCode, type LogWorkoutSessionInput, type MannequinLook, type MemberActivateInput, type MemberAppProgress, type MemberAuthResponse,
   type MemberInviteInfo, type MemberLoginInput, type MemberProfile, type MemberToday, type MemberWod, type SaveWodResultInput,
   type WodListResponse, type WorkoutSession, type WorkoutSessionListResponse,
+  MemberCertificatesSchema, MemberContractSchema, type MemberCertificates, type MemberContract, type SignMemberContractInput,
   MemberAccountSchema, MemberCheckInStatusSchema, MemberClassesResponseSchema, type MemberAccount, type MemberBookClassInput, type MemberChangePasswordInput, type MemberCheckInStatus, type MemberClassesResponse,
 } from '@shapeiro/contracts';
 import { ptBR } from '../i18n';
@@ -23,14 +24,15 @@ export function onMemberUnauthorized(listener: () => void): () => void {
 }
 export function setMemberAccessToken(token: string | null) { accessToken = token; }
 
-async function rawFetch(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal; auth?: boolean }): Promise<Response> {
+async function rawFetch(path: string, init: { method?: string; body?: unknown; file?: Blob; signal?: AbortSignal; auth?: boolean }): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (init.file) headers['Content-Type'] = init.file.type;
   if (init.auth !== false && accessToken) headers.Authorization = `Bearer ${accessToken}`;
   try {
     return await fetch(`${API_BASE_URL}/member-app${path}`, {
       method: init.method ?? 'GET', credentials: 'include', headers, signal: init.signal,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      body: init.file ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
@@ -64,7 +66,7 @@ export function refreshMemberSession(): Promise<MemberAuthResponse | null> {
   return inflight;
 }
 
-async function request<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+async function request<T>(path: string, init: { method?: string; body?: unknown; file?: Blob; signal?: AbortSignal } = {}): Promise<T> {
   let response = await rawFetch(path, init);
   if (response.status === 401) {
     const renewed = await refreshMemberSession();
@@ -113,6 +115,13 @@ export const memberApi = {
   cancelClass: async (bookingId: string): Promise<MemberClassesResponse> =>
     MemberClassesResponseSchema.parse(await request(`/class-bookings/${encodeURIComponent(bookingId)}/cancel`, { method: 'POST' })),
   account: async (signal?: AbortSignal): Promise<MemberAccount> => MemberAccountSchema.parse(await request('/account', { signal })),
+  pixNotice: async (chargeId: string): Promise<MemberAccount> =>
+    MemberAccountSchema.parse(await request(`/charges/${encodeURIComponent(chargeId)}/pix-notice`, { method: 'POST' })),
+  contract: async (signal?: AbortSignal): Promise<MemberContract> => MemberContractSchema.parse(await request('/contract', { signal })),
+  signContract: async (input: SignMemberContractInput): Promise<MemberContract> => MemberContractSchema.parse(await request('/contract/sign', { method: 'POST', body: input })),
+  certificate: async (signal?: AbortSignal): Promise<MemberCertificates> => MemberCertificatesSchema.parse(await request('/certificate', { signal })),
+  sendCertificate: async (file: Blob, issuedOn: string): Promise<MemberCertificates> =>
+    MemberCertificatesSchema.parse(await request(`/certificate?${new URLSearchParams({ issuedOn, consent: '1' })}`, { method: 'POST', file })),
   changePassword: async (input: MemberChangePasswordInput): Promise<void> => { await request('/password', { method: 'POST', body: input }); },
   checkInStatus: async (signal?: AbortSignal): Promise<MemberCheckInStatus> => MemberCheckInStatusSchema.parse(await request('/checkin-status', { signal })),
   checkinCode: async (signal?: AbortSignal): Promise<CheckinCode> => CheckinCodeSchema.parse(await request('/checkin-code', { signal })),

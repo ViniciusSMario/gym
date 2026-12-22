@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AUTOMATIONS, AUTOMATION_LIMITS, PERMISSIONS, automationDefinition, renderTemplate, unknownVariables,
+  ABSENCE_LIMITS, AUTOMATIONS, AUTOMATION_LIMITS, PERMISSIONS, automationDefinition, isAbsenceKey, renderTemplate, unknownVariables,
   type AutomationKey, type WaAutomation, type WaAutomationPreview,
 } from '@shapeiro/contracts';
 import { BandCard, Button, Drawer, Input, SkeletonBlock, Switch } from '@shapeiro/ui';
@@ -64,7 +64,8 @@ export function AutomationsView() {
                     <div>
                       <h2 className="font-display text-[18px] font-semibold tracking-[-0.01em] text-[var(--shapeiro-ink)]">{def.name}</h2>
                       <p className="mt-0.5 text-[13px] text-[var(--shapeiro-ink-muted)]">{def.days ? `${a.days} ${def.when.charAt(0).toLowerCase()}${def.when.slice(1)}` : def.when}</p>
-                      {a.sentLast30Days > 0 && <p className="mt-2 text-[13px] font-medium tabular-nums text-[var(--shapeiro-ink-soft)]">{fillTemplate(copy.sent, { count: a.sentLast30Days })}</p>}
+                      {a.sentLast30Days > 0 && <p className="mt-2 text-[13px] font-medium tabular-nums text-[var(--shapeiro-ink-soft)]">{fillTemplate(copy.sent, { count: a.sentLast30Days })}{a.returnedLast30Days !== null && `, ${fillTemplate(copy.returned, { count: a.returnedLast30Days })}`}</p>}
+                      {def.key === 'ABSENT_AGAIN' && a.enabled && !list.data!.items.find((x) => x.key === 'ABSENT')?.enabled && <p className="mt-2 text-[13px] font-medium text-[var(--shapeiro-warning)]">{copy.needsFirst}</p>}
                     </div>
                     <p className={`order-3 col-span-2 w-fit max-w-[620px] whitespace-pre-wrap rounded-[18px] rounded-bl-[6px] px-4 py-3 text-[14.5px] leading-[1.5] md:order-none md:col-span-1 ${a.enabled ? 'bg-[var(--shapeiro-tint-brand)] text-[var(--shapeiro-ink)]' : 'bg-[var(--shapeiro-field)] text-[var(--shapeiro-ink-muted)]'}`}>
                       {renderTemplate(a.template, values)}
@@ -133,6 +134,7 @@ function EditAutomation({ automation, turnOn, values, onClose, onSaved }: {
       <div className="flex flex-col gap-5">
         {error && <FormAlert message={error} />}
         {def.days && <Input label={def.when} type="number" min={def.days.min} max={def.days.max} value={days} onChange={(e) => setDays(e.target.value)} className="max-w-[140px]" />}
+        {isAbsenceKey(def.key) && <p className="text-[13.5px] text-[var(--shapeiro-ink-soft)]" data-testid="automation-absence-hint">{fillTemplate(def.key === 'ABSENT' ? copy.absentHint : copy.absentAgainHint, { limit: ABSENCE_LIMITS.perDay, max: ABSENCE_LIMITS.maxDays, gap: ABSENCE_LIMITS.gapDays })}</p>}
         <div className="flex flex-col gap-2">
           <label htmlFor="automation-text" className="text-[13px] font-medium text-[var(--shapeiro-ink-soft)]">{copy.message}</label>
           <textarea id="automation-text" ref={areaRef} rows={6} maxLength={1000} value={template} onChange={(e) => setTemplate(e.target.value)} className={textareaClass} data-testid="automation-template" />
@@ -146,7 +148,7 @@ function EditAutomation({ automation, turnOn, values, onClose, onSaved }: {
           <h3 className="font-display text-[16px] font-semibold text-[var(--shapeiro-ink)]">{copy.previewTitle}</h3>
           {preview && (
             <p className="text-[14px] text-[var(--shapeiro-ink-soft)]">
-              {preview.total === 0 ? copy.previewNone : fillTemplate(copy.previewCount, { count: preview.total })}{preview.withoutPhone > 0 && ` · ${fillTemplate(copy.withoutPhone, { count: preview.withoutPhone })}`}
+              {preview.total === 0 ? copy.previewNone : fillTemplate(isAbsenceKey(def.key) && preview.total > ABSENCE_LIMITS.perDay ? copy.previewQueue : copy.previewCount, { count: preview.total, limit: ABSENCE_LIMITS.perDay })}{preview.withoutPhone > 0 && ` · ${fillTemplate(copy.withoutPhone, { count: preview.withoutPhone })}`}
             </p>
           )}
           {(preview?.items ?? []).map((p) => (

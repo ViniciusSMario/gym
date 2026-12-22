@@ -12,6 +12,7 @@ export function AcademyTabs() {
     <RouteTabs tabs={[
       { href: '/admin/organizacao', label: t.academyData, permission: PERMISSIONS.ORGANIZATION_READ, testId: 'academy-tab-data' },
       { href: '/admin/regras', label: t.academyRules, permission: PERMISSIONS.ORGANIZATION_READ, testId: 'academy-tab-rules' },
+      { href: '/admin/organizacao/contrato', label: t.academyContract, permission: PERMISSIONS.CONTRACTS_READ, testId: 'academy-tab-contract' },
       { href: '/admin/modulos', label: t.academyModules, permission: PERMISSIONS.ORGANIZATION_READ, testId: 'academy-tab-modules' },
     ]} />
   );

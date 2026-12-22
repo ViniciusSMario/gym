@@ -24,6 +24,8 @@ import { useMemberProfile } from '../member/use-member-profile';
 import { ObjectiveForm } from '../progress/member-progress-view';
 import { Empty, Panel, PanelHead } from '../home/home-parts';
 import { AccessCredentialsCard } from '../turnstile/access-credentials-card';
+import { MemberCertificateCard } from '../documents/member-certificate-card';
+import { MemberContractCard } from '../documents/member-contract-card';
 import { MemberAppAccessCard } from './member-app-access-card';
 import { MemberChargesCard } from '../finance/member-charges-card';
 import { useApiResource } from '../../lib/use-api-resource';
@@ -323,6 +325,8 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
                 </Panel>
               )}
               {hasPermission(user, PERMISSIONS.ACCESS_CHECKIN) && <AccessCredentialsCard kind="member" personId={member.id} canEdit={canWrite} onNotice={setNotice} />}
+              {hasPermission(user, PERMISSIONS.CONTRACTS_READ) && <MemberContractCard memberId={member.id} timeZone={tz} onNotice={setNotice} />}
+              {hasPermission(user, PERMISSIONS.DOCUMENTS_READ) && <MemberCertificateCard memberId={member.id} memberName={name} timeZone={tz} onNotice={setNotice} />}
               {user?.enabledModules.includes('portals') && <MemberAppAccessCard memberId={member.id} onNotice={setNotice} />}
             </div>
             {canWrite && (

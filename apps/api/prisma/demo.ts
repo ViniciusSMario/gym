@@ -4,11 +4,14 @@
  *
  * Os telefones usam o DDD 39, que não existe no Brasil: nenhum botão de WhatsApp cai em alguém de verdade.
  */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { PrismaClient, type PaymentMethod, type Prisma } from '@prisma/client';
-import { MODULE_CATALOG, benchmarkKey, weekdayOf } from '@shapeiro/contracts';
+import { CERTIFICATE_CONSENT_VERSION, DEFAULT_CONTRACT_BODY, DEFAULT_CONTRACT_TITLE, MODULE_CATALOG, automationDefinition, benchmarkKey, isValidCpf, weekdayOf, type AutomationKey } from '@shapeiro/contracts';
 import { addDays, addMonths, businessDateOf, businessDateToDateColumn, diffDays, expiryInstant, zonedInstant } from '../src/common/utils/business-time';
 import { PasswordService } from '../src/modules/auth/password.service';
+import { ContractsService } from '../src/modules/contracts/contracts.service';
 import { OnboardingService } from '../src/modules/onboarding/onboarding.service';
 import { periodEndDate } from '../src/modules/subscriptions/subscription-rules';
 
@@ -54,7 +57,8 @@ async function main() {
   const organizationId = base.organizationId;
   const unitId = base.unitId;
   await prisma.organization.update({ where: { id: organizationId }, data: {
-    brandName: 'Academia Modelo', primaryColor: '#f2701d', portalTagline: 'Seu treino, do seu jeito', supportPhone: '3932210000', createdAt: at(addMonths(today, -16), 9),
+    // CNPJ com dígito verificador errado de propósito: não é de nenhuma empresa
+    brandName: 'Academia Modelo', document: '00000000000100', primaryColor: '#f2701d', portalTagline: 'Seu treino, do seu jeito', supportPhone: '3932210000', pixKeyType: 'EMAIL', pixKey: 'pix@academiamodelo.demo.test', pixReceiverName: 'Academia Modelo', pixCity: 'Cidade Modelo', createdAt: at(addMonths(today, -16), 9),
   } });
   await prisma.unit.update({ where: { id: unitId }, data: { phone: '3932210000', instagram: 'academiamodelo.demo', openingHours: 'Seg a sex, 6h às 22h. Sáb, 8h às 14h.',
     addressLine1: 'Rua das Palmeiras, 100', neighborhood: 'Centro', city: 'Cidade Modelo', state: 'MG' } });
@@ -412,6 +416,62 @@ async function main() {
     { organizationId, title: 'Horários', body: 'Segunda a sexta, das 6h às 22h. Sábado, das 8h às 14h.' },
     { organizationId, title: 'Aula experimental', body: 'A primeira aula é por nossa conta! Qual dia fica melhor para você?' },
   ] });
+
+  // --- Pix no app: uma mensalidade com "já paguei" e uma cobrança para a aluna da demonstração ver ------------------
+  const late = people.filter((p) => p.fate === 'overdue' && p.id !== overdue.id);
+  await prisma.charge.updateMany({ where: { organizationId, memberId: late[0]!.id, status: 'OPEN' }, data: { pixNoticeAt: hoursAgo(2) } });
+  await prisma.charge.create({ data: { organizationId, unitId, memberId: star.id, kind: 'OTHER', description: 'Camiseta da academia', amountCents: 5_990, dueDate: col(addDays(today, 4)), createdAt: hoursAgo(20) } });
+
+  // --- Contrato: quase todos já aceitaram; a aluna da demonstração ainda não ----------------------------------------
+  const contractBody = DEFAULT_CONTRACT_BODY
+    .replace(/\[Descreva[^\]]*\]/, 'O pedido vale a partir do próximo vencimento.')
+    .replace(/\[Acrescente[^\]]*\]/, 'Crianças só entram acompanhadas de um responsável.');
+  await prisma.contractTemplate.create({ data: { organizationId, name: DEFAULT_CONTRACT_TITLE, slug: 'contrato-de-adesao', version: 1, bodyMarkdown: contractBody, isDefault: true, isActive: true, createdAt: at(addMonths(today, -14), 10) } });
+  // CPF de exemplo, conhecido de documentação; os demais têm dígito verificador errado de propósito: não são de ninguém
+  await prisma.member.update({ where: { id: star.id }, data: { documentNumber: '52998224725' } });
+  const contracts = new ContractsService(prisma as never, { resolve: async () => ({ requireSignedContract: false, minorAgeYears: 18 }) } as never, { record: async () => undefined } as never);
+  let cpfCount = 0;
+  const fakeCpf = () => { let cpf: string; do cpf = `000${10_010_000 + (cpfCount += 37)}`; while (isValidCpf(cpf)); return cpf; };
+  for (const p of people.filter((x) => x.live && x.plan && x !== star && chance(0.84))) {
+    if (chance(0.15)) await contracts.registerPaper(organizationId, { userId: desk } as never, p.id, { signedByName: p.name }, {});
+    else await contracts.sign(organizationId, p.id, { hash: (await contracts.forMember(organizationId, p.id)).pending!.hash, accepted: true, document: fakeCpf() }, {});
+    const signedAt = at(p.start, 8, 20);
+    await prisma.contract.updateMany({ where: { organizationId, memberId: p.id }, data: { signedAt: past(signedAt) ? signedAt : now } });
+  }
+
+  // --- Atestado: dois enviados pelo app esperando conferência -------------------------------------------------------
+  const sample = await readFile(join(__dirname, 'demo-atestado.jpg'));
+  const uploads = resolve(process.env.STORAGE_LOCAL_DIR || './uploads');
+  for (const [i, p] of people.filter((x) => x.fate === 'new' && !won.includes(x)).slice(0, 2).entries()) {
+    const storageKey = `org/${organizationId}/documents/${randomUUID()}.jpg`;
+    await mkdir(dirname(join(uploads, storageKey)), { recursive: true });
+    await writeFile(join(uploads, storageKey), sample);
+    await prisma.memberDocument.create({ data: { organizationId, memberId: p.id, category: 'MEDICAL_CERTIFICATE', title: 'Atestado médico', fileName: 'atestado.jpg', mimeType: 'image/jpeg', sizeBytes: sample.length,
+      checksumSha256: createHash('sha256').update(sample).digest('hex'), storageKey, status: 'PENDING_REVIEW', issuedAt: at(addDays(today, -4 - i), 0), consentAcceptedAt: hoursAgo(4 + i * 21), consentVersion: CERTIFICATE_CONSENT_VERSION, createdAt: hoursAgo(4 + i * 21) } });
+  }
+
+  // --- Avisos ligados e quem sumiu: parte voltou depois da mensagem --------------------------------------------------
+  const automations: AutomationKey[] = ['WELCOME', 'OVERDUE', 'ABSENT', 'ABSENT_AGAIN'];
+  await prisma.waAutomation.createMany({ data: automations.map((key) => ({ organizationId, key, enabled: true, template: automationDefinition(key).template, days: automationDefinition(key).days?.default ?? 0 })) });
+  const lastEntry = new Map<string, string>();
+  for (const e of entries) { const d = businessDateOf(e.createdAt as Date, TZ); if (d > (lastEntry.get(e.resourceId!) ?? '')) lastEntry.set(e.resourceId!, d); }
+  const notice = (key: AutomationKey, p: Person, seen: string, ago: number): Prisma.WaAutomationSendCreateManyInput => {
+    const number = phoneOf(p);
+    return { organizationId, key, dedupeKey: `${p.id}:${seen}`, phoneKey: number.slice(0, 2) + number.slice(3), personName: p.name, ok: true, createdAt: at(addDays(today, -ago), int(9, 18), int(0, 59)) };
+  };
+  const steady = people.filter((p) => p.fate === 'ok');
+  const gone = steady.filter((p) => { const seen = lastEntry.get(p.id); return seen !== undefined && diffDays(seen, today) >= 12; });
+  const sends: Prisma.WaAutomationSendCreateManyInput[] = [];
+  for (const p of gone) {
+    const seen = lastEntry.get(p.id)!; const away = diffDays(seen, today);
+    if (away - 10 <= 28) sends.push(notice('ABSENT', p, seen, away - 10));
+    if (away >= 26 && away - 25 <= 28) sends.push(notice('ABSENT_AGAIN', p, seen, away - 25));
+  }
+  for (const p of steady.filter((x) => !gone.includes(x) && (lastEntry.get(x.id) ?? '') >= addDays(today, -4)).slice(0, 6)) { const ago = int(8, 24); sends.push(notice('ABSENT', p, addDays(today, -ago - 10), ago)); }
+  await prisma.waAutomationSend.createMany({ data: sends, skipDuplicates: true });
+  const back = steady.find((p) => sends.some((s) => s.personName === p.name && s.key === 'ABSENT') && !gone.includes(p))!;
+  await chat(back.name, phoneOf(back), { memberId: back.id }, 0, [['OUT', 8 * 24, `Oi, ${back.name.split(' ')[0]}! Faz 10 dias que você não aparece na Academia Modelo. Está tudo bem? Se precisar ajustar o horário ou o treino, fala com a gente.`, 'ABSENT'],
+    ['IN', 8 * 24 - 2, 'Oi! Estava viajando a trabalho. Volto na segunda.'], ['OUT', 8 * 24 - 2.2, 'Que bom! O Rafael já deixou seu treino ajustado para a volta.']]);
 
   await prisma.teamMessage.createMany({ data: [
     { organizationId, authorUserId: owner, body: 'Bom dia, time! Semana cheia de aluno novo, vamos caprichar na recepção.', createdAt: hoursAgo(28) },

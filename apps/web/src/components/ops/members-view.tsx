@@ -19,6 +19,7 @@ import { AdminNoticeCard, useAdminShell } from '../admin-shell';
 import { AdminPageHeader } from '../admin/page-header';
 import { AdminAccessDenied, AdminErrorState, AdminLoadingState } from '../admin/page-states';
 import { useSession } from '../session-provider';
+import { PendingCertificatesBanner } from '../documents/certificate-review';
 import { MemberFormDrawer } from './member-form-drawer';
 
 const copy = ptBR.ops.members;
@@ -87,6 +88,8 @@ export function MembersView() {
         actions={<>{importButton}{newButton}</>}
       />
       {notice && <AdminNoticeCard message={notice} onDismiss={() => setNotice(null)} />}
+
+      <PendingCertificatesBanner />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" data-testid="members-summary">
         {STATUS_TILES.map((t) => (

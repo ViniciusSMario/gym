@@ -191,6 +191,12 @@ model Organization {
   supportEmail  String? @map("support_email")
   supportPhone  String? @map("support_phone")
 
+  /// Pix da academia (chave já no formato do banco). Nulo = não oferece Pix no app do aluno.
+  pixKeyType      String? @map("pix_key_type")
+  pixKey          String? @map("pix_key")
+  pixReceiverName String? @map("pix_receiver_name")
+  pixCity         String? @map("pix_city")
+
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -1759,6 +1765,8 @@ model Charge {
   periodEnd        DateTime?    @map("period_end") @db.Date
   status           ChargeStatus @default(OPEN)
   paidAt           DateTime?    @map("paid_at")
+  /// O aluno avisou no app que pagou por Pix; a baixa continua sendo da recepção.
+  pixNoticeAt      DateTime?    @map("pix_notice_at")
   canceledAt       DateTime?    @map("canceled_at")
   cancelReason     String?      @map("cancel_reason")
   canceledByUserId String?      @map("canceled_by_user_id")

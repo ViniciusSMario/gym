@@ -1,14 +1,19 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  maskPixKey,
   ModuleKey,
   ModuleKeySchema,
   Organization,
   OrganizationSchema,
+  type PixSettings,
+  type PixSettingsResponse,
+  PixSettingsResponseSchema,
   UpdateOrganizationInput,
 } from '@shapeiro/contracts';
 import { ApiException } from '../../common/exceptions/api.exception';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import type { MutationMeta } from '../members/members.service';
 import { BrandingService } from './branding.service';
 
 @Injectable()
@@ -47,6 +52,23 @@ export class OrganizationsService {
       metadata: { fields: Object.keys(input), brandingFields: branding ? Object.keys(branding) : [] },
     });
     return this.getCurrentOrganization(organizationId);
+  }
+
+  async getPix(organizationId: string): Promise<PixSettingsResponse> {
+    const org = await this.prisma.organization.findFirst({ where: { id: organizationId, deletedAt: null },
+      select: { pixKeyType: true, pixKey: true, pixReceiverName: true, pixCity: true } });
+    return PixSettingsResponseSchema.parse({ pix: org?.pixKey
+      ? { keyType: org.pixKeyType, key: org.pixKey, receiverName: org.pixReceiverName, city: org.pixCity } : null });
+  }
+
+  /** Nulo tira a chave. O histórico guarda a troca com a chave mascarada (pode ser CPF ou celular). */
+  async savePix(organizationId: string, actorUserId: string, pix: PixSettings | null, meta: MutationMeta): Promise<PixSettingsResponse> {
+    const before = (await this.getPix(organizationId)).pix;
+    await this.prisma.organization.update({ where: { id: organizationId }, data: {
+      pixKeyType: pix?.keyType ?? null, pixKey: pix?.key ?? null, pixReceiverName: pix?.receiverName ?? null, pixCity: pix?.city ?? null } });
+    await this.audit.record({ organizationId, actorUserId, action: 'organization.pix_updated', resourceType: 'organization', resourceId: organizationId,
+      metadata: { from: before ? maskPixKey(before.key) : null, to: pix ? maskPixKey(pix.key) : null, receiverName: pix?.receiverName ?? null }, ...meta });
+    return this.getPix(organizationId);
   }
 
   async getCurrentOrganization(organizationId: string): Promise<Organization> {

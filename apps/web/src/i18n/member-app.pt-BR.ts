@@ -1,4 +1,6 @@
 /** Textos do app do aluno (Fase 7). */
+import { memberDocumentsPtBR } from './documents.pt-BR';
+
 /** "1 treino" / "2 treinos". */
 export const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
@@ -100,6 +102,26 @@ export const memberAppPtBR = {
     dueToday: 'Vence hoje',
     overdue: 'Venceu em {date}, há {days} {days|dia|dias}',
     howToPay: 'O pagamento é feito na recepção.',
+    howToPayPix: 'Pague por Pix aqui mesmo ou na recepção.',
+    payPix: 'Pagar com Pix',
+    pixAgain: 'Ver o Pix de novo',
+    pixSent: 'Você avisou que pagou em {date}. A recepção vai conferir.',
+    pix: {
+      title: 'Pagar com Pix',
+      to: 'Para',
+      steps: ['Copie o código.', 'No app do seu banco, abra o Pix e escolha "Copia e cola".', 'Confira o nome e o valor antes de confirmar.'],
+      copy: 'Copiar código Pix',
+      copied: 'Código copiado',
+      copyByHand: 'O navegador não deixou copiar sozinho. Segure no código, selecione tudo e copie:',
+      showQr: 'Mostrar QR Code',
+      hideQr: 'Esconder QR Code',
+      qrLabel: 'QR Code do Pix com o valor desta cobrança',
+      paid: 'Já paguei',
+      paidHint: 'Avisa a recepção, que confere o pagamento e dá baixa. Até lá a cobrança continua em aberto.',
+      noticed: 'Aviso enviado em {date}. A recepção confere e dá baixa.',
+      sendReceipt: 'Mandar o comprovante pelo WhatsApp',
+      receiptMessage: 'Olá! Aqui é {name}. Paguei {value} por Pix ({what}). Segue o comprovante.',
+    },
     payWhatsapp: 'Combinar pelo WhatsApp',
     payMessage: 'Olá! Aqui é {name}. Quero pagar {value} em aberto. Como faço?',
     paid: 'Pagamentos',
@@ -120,6 +142,7 @@ export const memberAppPtBR = {
       saved: 'Senha trocada.',
     },
   },
+  documents: memberDocumentsPtBR,
   history: {
     title: 'Treinos feitos',
     sets: '{count} {count|série|séries}',

@@ -17,9 +17,10 @@ export const cardTitle = 'font-display text-[17px] font-semibold tracking-[0em] 
 export const bigNumber = STAT_NUMBER;
 
 /** Cartão do painel (tons em `StatTint`). `art` põe um aparelho em traço fino no canto, atrás do conteúdo. */
+// `isolate` só com desenho de fundo: sem ele, gaveta e diálogo abertos dentro do cartão ficam por cima da página
 export function Panel({ tint = 'plain', className = '', children, testId, art }: { tint?: Tint; className?: string; children: ReactNode; testId?: string; art?: MachineName }) {
   return (
-    <section className={`relative isolate flex min-w-0 flex-col gap-4 overflow-hidden rounded-[22px] p-5 ${TINT_SURFACE[tint]} ${className}`} data-testid={testId}>
+    <section className={`relative ${art ? 'isolate ' : ''}flex min-w-0 flex-col gap-4 overflow-hidden rounded-[22px] p-5 ${TINT_SURFACE[tint]} ${className}`} data-testid={testId}>
       {art && <CardArt name={art} width={140} lineOpacity={tint === 'plain' ? 0.22 : tint === 'dark' ? 0.5 : 0.36} />}
       {children}
     </section>

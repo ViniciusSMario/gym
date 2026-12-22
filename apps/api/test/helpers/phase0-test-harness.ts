@@ -437,6 +437,7 @@ export async function removeOperationalData(p: PrismaService, orgIds: string[]):
   await p.charge.deleteMany({ where });
   await p.subscriptionFreeze.deleteMany({ where });
   await p.contract.deleteMany({ where });
+  await p.contractTemplate.deleteMany({ where });
   await p.enrollment.deleteMany({ where });
   await p.subscription.updateMany({ where, data: { previousSubscriptionId: null } });
   await p.subscription.deleteMany({ where });

@@ -161,6 +161,9 @@ export const financeApi = {
   async receive(chargeId: string, method: PaymentMethod): Promise<Charge> {
     return ChargeSchema.parse(await apiRequest<unknown>(`/charges/${id(chargeId)}/payments`, { method: 'POST', body: { method } }));
   },
+  async dismissPixNotice(chargeId: string): Promise<Charge> {
+    return ChargeSchema.parse(await apiRequest<unknown>(`/charges/${id(chargeId)}/pix-notice/dismiss`, { method: 'POST' }));
+  },
   async cancelCharge(chargeId: string, reason: string): Promise<Charge> {
     return ChargeSchema.parse(await apiRequest<unknown>(`/charges/${id(chargeId)}/cancel`, { method: 'POST', body: { reason } }));
   },

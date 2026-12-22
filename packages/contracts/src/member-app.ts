@@ -2,6 +2,7 @@
  * App do aluno (Fase 7): acesso por convite, login próprio (separado da equipe), treino do dia,
  * WOD, evolução e QR de check-in.
  */
+import { CertificateSituationSchema } from './medical-certificate';
 import { z } from 'zod';
 import { EntityIdSchema, IsoDateSchema, IsoDateTimeSchema } from './common';
 import { MemberWodHistorySchema, WodDetailSchema, WodListItemSchema } from './crossfit';
@@ -152,6 +153,10 @@ export const MemberChargeSchema = z.object({
   daysLate: z.number().int(),
   paidAt: IsoDateTimeSchema.nullable(),
   method: PaymentMethodSchema.nullable(),
+  /** Pix copia e cola desta cobrança (só em aberto e com a chave da academia cadastrada). */
+  pixCode: z.string().nullable(),
+  /** Quando o aluno avisou que pagou por Pix. */
+  pixNoticeAt: IsoDateTimeSchema.nullable(),
 });
 export type MemberCharge = z.infer<typeof MemberChargeSchema>;
 
@@ -171,6 +176,8 @@ export const MemberAccountSchema = z.object({
     modalities: z.array(z.string()),
   }).nullable(),
   open: z.array(MemberChargeSchema),
+  /** Nome para o aluno conferir no app do banco. Nulo = academia sem Pix cadastrado. */
+  pixReceiverName: z.string().nullable(),
   paid: z.array(MemberChargeSchema),
 });
 export type MemberAccount = z.infer<typeof MemberAccountSchema>;
@@ -213,6 +220,10 @@ export const MemberTodaySchema = z.object({
   /** Pagamentos que pedem atenção: os vencidos ou, sem nenhum, os que vencem em até 3 dias. */
   dueCharge: z.object({ count: z.number().int(), totalCents: z.number().int(), dueDate: IsoDateSchema, overdue: z.boolean() }).nullable(),
   wods: z.array(WodListItemSchema.extend({ myScore: z.string().nullable() })),
+  /** Contrato esperando o aceite do aluno; `required` = sem ele a entrada é barrada. */
+  contractPending: z.object({ required: z.boolean() }).nullable(),
+  /** Atestado que pede algo do aluno (faltando, recusado, vencido ou perto de vencer). */
+  certificateNotice: z.object({ situation: CertificateSituationSchema, validUntil: IsoDateSchema.nullable() }).nullable(),
 });
 export type MemberToday = z.infer<typeof MemberTodaySchema>;
 

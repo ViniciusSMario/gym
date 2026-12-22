@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import {
   BusinessRuleOverridesSchema, BusinessRuleValuesSchema, DEFAULT_BUSINESS_RULES,
   type BusinessRuleHistoryResponse, type BusinessRuleKey, type BusinessRuleOverrides,
   type BusinessRulesView, type BusinessRuleValues,
 } from '@shapeiro/contracts';
+import { ApiException } from '../../common/exceptions/api.exception';
 import type { AuthenticatedUser } from '../../common/types/request-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -96,6 +97,13 @@ export class BusinessRulesService {
       const effectiveBefore = BusinessRuleValuesSchema.parse({ ...DEFAULT_BUSINESS_RULES, ...before });
       // Valida o conjunto final (ex.: lista de motivos de cancelamento não pode ficar vazia)
       const effectiveAfter = BusinessRuleValuesSchema.parse({ ...DEFAULT_BUSINESS_RULES, ...next });
+
+      // Sem modelo de contrato ninguém teria como assinar: a regra barraria a academia inteira
+      if (effectiveAfter.requireSignedContract && !effectiveBefore.requireSignedContract
+        && !(await tx.contractTemplate.count({ where: { organizationId, isActive: true, deletedAt: null } }))) {
+        throw new ApiException(HttpStatus.CONFLICT, 'CONFLICT', 'Cadastre primeiro o texto do contrato, em Configurações → Academia → Contrato.',
+          [{ field: 'requireSignedContract', code: 'contract_model_missing', message: 'Falta o modelo do contrato.' }]);
+      }
 
       const existing = await tx.businessRuleSettings.findFirst({ where: { organizationId, unitId: null } });
       if (existing) {

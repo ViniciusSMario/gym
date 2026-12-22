@@ -12,6 +12,7 @@ import { useApiResource } from '../../lib/use-api-resource';
 import { AcademyContactDrawer } from '../admin/academy-contact-drawer';
 import { AdminErrorState, AdminLoadingState } from '../admin/page-states';
 import { AdminNoticeCard, useAdminShell } from '../admin-shell';
+import { PendingCertificatesBanner } from '../documents/certificate-review';
 import { InstallCard } from '../install/install-app';
 import { useSession } from '../session-provider';
 import { BusinessHome } from './business-home';
@@ -71,6 +72,7 @@ export function HomeView() {
 
       <InstallCard where="painel" className="lg:hidden" />
       {notice && <AdminNoticeCard message={notice} onDismiss={() => setNotice(null)} />}
+      <PendingCertificatesBanner />
       {home.error && <AdminErrorState error={home.error} onRetry={() => void home.reload()} />}
       {!d && !home.error && <AdminLoadingState />}
 

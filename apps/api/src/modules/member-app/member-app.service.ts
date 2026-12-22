@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
-  chargeDisplayStatus, daysBetween, MannequinLookSchema, mannequinEntry, MEMBER_INVITE_TTL_DAYS, MEMBER_WOD_RESULT_WINDOW_DAYS, MemberAccountSchema, MemberActivateSchema, MemberAppProgressSchema, MemberTodaySchema, MemberWodSchema,
+  buildPixCode, chargeDisplayStatus, daysBetween, MannequinLookSchema, mannequinEntry, MEMBER_INVITE_TTL_DAYS, MEMBER_WOD_RESULT_WINDOW_DAYS, MemberAccountSchema, MemberActivateSchema, MemberAppProgressSchema, MemberTodaySchema, MemberWodSchema,
   SaveWodResultSchema, shortName,
   type Assessment, type CheckinCode, type MannequinLook, type MemberAccount, type MemberAppAccess, type MemberBookClassInput,
   type MemberChangePasswordInput, type MemberCharge, type MemberCheckInStatus, type MemberClassesResponse, type MemberExerciseHistory,
@@ -19,6 +19,8 @@ import { AuditService } from '../audit/audit.service';
 import { PasswordService } from '../auth/password.service';
 import { TokenService } from '../auth/token.service';
 import { BusinessRulesService } from '../business-rules/business-rules.service';
+import { CertificatesService } from '../certificates/certificates.service';
+import { ContractsService } from '../contracts/contracts.service';
 import { CrossfitService } from '../crossfit/crossfit.service';
 import { ExercisesService } from '../exercises/exercises.service';
 import { FinanceService } from '../finance/finance.service';
@@ -70,6 +72,8 @@ export class MemberAppService {
     private readonly schedule: ScheduleService,
     private readonly finance: FinanceService,
     private readonly rules: BusinessRulesService,
+    private readonly contracts: ContractsService,
+    private readonly certificates: CertificatesService,
   ) {}
 
   // --- Equipe: liberar e revogar o acesso ------------------------------------------------------
@@ -356,17 +360,19 @@ export class MemberAppService {
       wods = list.items.map((w) => ({ ...w, myScore: scores.get(w.id) ?? null }));
     }
     const exercises = plan ? await this.exercises.many(organizationId, plan.days.flatMap((d) => d.items.map((i) => i.exercise.id))) : [];
-    const [history, classes, open, checkIn] = await Promise.all([
+    const [history, classes, open, checkIn, contractPending, certificateNotice] = await Promise.all([
       this.exerciseHistory(organizationId, memberId, exercises.map((e) => e.id)),
       on.has('schedule') ? this.schedule.memberClasses(organizationId, memberId) : Promise.resolve(null),
       this.openCharges(organizationId, memberId),
       this.checkInStatus(m),
+      this.contracts.pendingFor(organizationId, memberId),
+      this.certificates.noticeFor(organizationId, memberId),
     ]);
     // Com algo vencido, o aviso fala só do vencido; senão, do que está para vencer
     const overdue = open.items.filter((c) => c.displayStatus === 'OVERDUE');
     const due = overdue.length ? overdue : open.items.filter((c) => c.dueDate <= addDays(open.today, DUE_SOON_DAYS));
     return MemberTodaySchema.parse({
-      history, checkIn,
+      history, checkIn, contractPending, certificateNotice,
       nextClass: classes?.classes.find((c) => c.canCancel && !c.canceled) ?? null,
       dueCharge: due.length
         ? { count: due.length, totalCents: due.reduce((sum, c) => sum + c.amountCents, 0), dueDate: due[0]!.dueDate, overdue: overdue.length > 0 }
@@ -419,21 +425,26 @@ export class MemberAppService {
 
   // --- Aluno: conta ------------------------------------------------------------------------------
 
-  private async openCharges(organizationId: string, memberId: string): Promise<{ today: string; tz: string; items: MemberCharge[] }> {
+  private async openCharges(organizationId: string, memberId: string): Promise<{ today: string; tz: string; pixReceiverName: string | null; items: MemberCharge[] }> {
     const { today, tz } = await this.finance.context(organizationId, null);
     await this.finance.syncRenewals(organizationId, [memberId]); // a mensalidade seguinte nasce perto do vencimento
-    const rows = await this.prisma.charge.findMany({ where: { organizationId, memberId, status: 'OPEN' }, orderBy: [{ dueDate: 'asc' }, { id: 'asc' }] });
-    return { today, tz, items: rows.map((row) => {
+    const [rows, org] = await Promise.all([
+      this.prisma.charge.findMany({ where: { organizationId, memberId, status: 'OPEN' }, orderBy: [{ dueDate: 'asc' }, { id: 'asc' }] }),
+      this.prisma.organization.findUnique({ where: { id: organizationId }, select: { pixKey: true, pixReceiverName: true, pixCity: true } }),
+    ]);
+    const pix = org?.pixKey && org.pixReceiverName && org.pixCity ? { key: org.pixKey, receiverName: org.pixReceiverName, city: org.pixCity } : null;
+    return { today, tz, pixReceiverName: pix?.receiverName ?? null, items: rows.map((row) => {
       const dueDate = dateColumnToBusinessDate(row.dueDate);
       const displayStatus = chargeDisplayStatus('OPEN', dueDate, today);
       return { id: row.id, kind: row.kind, description: row.description, amountCents: row.amountCents, dueDate, displayStatus,
-        daysLate: displayStatus === 'OVERDUE' ? daysBetween(dueDate, today) : 0, paidAt: null, method: null };
+        daysLate: displayStatus === 'OVERDUE' ? daysBetween(dueDate, today) : 0, paidAt: null, method: null,
+        pixCode: pix ? buildPixCode({ ...pix, amountCents: row.amountCents, reference: row.id }) : null, pixNoticeAt: row.pixNoticeAt?.toISOString() ?? null };
     }) };
   }
 
   async account(m: AuthenticatedMember): Promise<MemberAccount> {
     const { organizationId, memberId } = m;
-    const { today, tz, items: open } = await this.openCharges(organizationId, memberId);
+    const { today, tz, pixReceiverName, items: open } = await this.openCharges(organizationId, memberId);
     const [member, account, subs, paid] = await Promise.all([
       this.prisma.member.findFirst({ where: { organizationId, id: memberId }, select: { phone: true } }),
       this.prisma.memberAppAccount.findUnique({ where: { id: m.accountId }, select: { email: true } }),
@@ -460,12 +471,30 @@ export class MemberAppService {
     // O plano que vale hoje; na falta dele, o que ainda vai começar e, por último, o vencido
     const plan = plans.find((p) => !['EXPIRED', 'NOT_STARTED'].includes(p.situation)) ?? plans.find((p) => p.situation === 'NOT_STARTED') ?? plans.at(-1) ?? null;
     return MemberAccountSchema.parse({
-      today, email: account?.email ?? '', phone: member?.phone ?? null, plan, open,
+      today, email: account?.email ?? '', phone: member?.phone ?? null, plan, open, pixReceiverName,
       paid: paid.map((row) => ({
         id: row.id, kind: row.kind, description: row.description, amountCents: row.amountCents, dueDate: dateColumnToBusinessDate(row.dueDate),
-        displayStatus: 'PAID', daysLate: 0, paidAt: row.paidAt?.toISOString() ?? null, method: row.payments[0]?.method ?? null,
+        displayStatus: 'PAID', daysLate: 0, paidAt: row.paidAt?.toISOString() ?? null, method: row.payments[0]?.method ?? null, pixCode: null, pixNoticeAt: null,
       })),
     });
+  }
+
+  /**
+   * "Já paguei": só avisa a recepção, que confere no extrato. Não dá baixa nem libera a entrada.
+   * Tocar de novo não muda a hora do primeiro aviso.
+   */
+  async pixNotice(m: AuthenticatedMember, chargeId: string, meta: MutationMeta): Promise<MemberAccount> {
+    const { organizationId, memberId } = m;
+    const org = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { pixKey: true } });
+    if (!org?.pixKey) throw new ApiException(HttpStatus.CONFLICT, 'CONFLICT', 'O pagamento por Pix está desligado nesta academia. Fale com a recepção.');
+    const charge = await this.prisma.charge.findFirst({ where: { organizationId, memberId, id: chargeId }, select: { status: true, amountCents: true } });
+    if (!charge) throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Cobrança não encontrada.');
+    const marked = await this.prisma.charge.updateMany({ where: { organizationId, memberId, id: chargeId, status: 'OPEN', pixNoticeAt: null }, data: { pixNoticeAt: new Date() } });
+    if (marked.count) {
+      await this.audit.record({ organizationId, actorUserId: null, action: 'finance.pix_notice', resourceType: 'charge', resourceId: chargeId,
+        metadata: { memberId, amountCents: charge.amountCents }, ...meta });
+    }
+    return this.account(m);
   }
 
   /** Troca a senha e encerra a sessão dos outros aparelhos. */

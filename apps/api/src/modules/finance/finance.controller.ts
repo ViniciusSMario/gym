@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CancelChargeSchema, CashMovementInputSchema, CashSessionListQuerySchema, ChargeListQuerySchema, CloseCashSessionSchema,
@@ -45,6 +45,15 @@ export class FinanceController {
   receive(@Param('id') id: string, @Body(new ZodValidationPipe(ReceivePaymentSchema)) body: z.output<typeof ReceivePaymentSchema>,
     @CurrentTenant() tenant: TenantContext, @CurrentUser() user: AuthenticatedUser, @Req() req: RequestWithContext): Promise<Charge> {
     return this.finance.receive(tenant.organizationId, tenant.unitId, user, id, body.method, metaOf(req));
+  }
+
+  @Post('charges/:id/pix-notice/dismiss')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSIONS.FINANCE_WRITE)
+  @ApiOperation({ summary: 'Tira o aviso de Pix do aluno quando o pagamento não está no extrato' })
+  dismissPixNotice(@Param('id') id: string, @CurrentTenant() tenant: TenantContext, @CurrentUser() user: AuthenticatedUser,
+    @Req() req: RequestWithContext): Promise<Charge> {
+    return this.finance.dismissPixNotice(tenant.organizationId, tenant.unitId, user, id, metaOf(req));
   }
 
   @Post('charges/:id/cancel')
