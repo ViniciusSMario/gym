@@ -138,7 +138,7 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
 
     if (key === 'WELCOME') {
       const rows = await this.prisma.subscription.findMany({
-        where: { organizationId, deletedAt: null, status: 'ACTIVE', previousSubscriptionId: null, startsAt: { lte: now }, createdAt: { gte: new Date(now.getTime() - DAY) } },
+        where: { organizationId, deletedAt: null, status: 'ACTIVE', previousSubscriptionId: null, importedAt: null, startsAt: { lte: now }, createdAt: { gte: new Date(now.getTime() - DAY) } },
         include: { member: { select: { ...PERSON, _count: { select: { subscriptions: true } } } }, plan: { select: { name: true, billingCycle: true } } },
       });
       // Quem está voltando ou só comprou a diária não é recém-chegado
@@ -172,7 +172,7 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
     // ABSENT e BIRTHDAY: só quem tem plano em vigor
     const live = await this.prisma.member.findMany({
       where: { organizationId, deletedAt: null, status: { not: 'BLOCKED' }, subscriptions: { some: { deletedAt: null, status: 'ACTIVE', OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gte: now } }] } } },
-      select: { ...PERSON, createdAt: true, subscriptions: { where: { deletedAt: null, status: 'ACTIVE' }, select: { startsAt: true, plan: { select: { billingCycle: true } } } } },
+      select: { ...PERSON, createdAt: true, subscriptions: { where: { deletedAt: null, status: 'ACTIVE' }, select: { startsAt: true, importedAt: true, plan: { select: { billingCycle: true } } } } },
     });
     if (key === 'BIRTHDAY') {
       const leap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -194,7 +194,8 @@ export class AutomationsService implements OnModuleInit, OnModuleDestroy {
     for (const m of regular) {
       // Quem está devendo recebe a cobrança, não o "sentimos sua falta"
       if (access.get(m.id)?.status !== 'ACTIVE') continue;
-      const since = last.get(m.id) ?? Math.max(...m.subscriptions.map((s) => s.startsAt.getTime()));
+      // Importado: a frequência antiga não veio junto, então a contagem começa na importação
+      const since = last.get(m.id) ?? Math.max(...m.subscriptions.map((s) => (s.importedAt ?? s.startsAt).getTime()));
       const seen = businessDateOf(new Date(since), tz);
       const away = diffDays(seen, today);
       if (away >= config.days && away <= config.days + LAG_DAYS) out.push(of(m, `${m.id}:${seen}`, { dias: String(away) }));

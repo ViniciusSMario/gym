@@ -9,6 +9,7 @@ export * from './session';
 export * from './auth';
 export * from './teams';
 export * from './members';
+export * from './member-import';
 export * from './plans';
 export * from './contracts';
 export * from './users';

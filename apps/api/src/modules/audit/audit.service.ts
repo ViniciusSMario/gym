@@ -26,6 +26,7 @@ export type AuditAction =
   | 'business_rules.updated'
   | 'member.created'
   | 'member.updated'
+  | 'member.imported'
   | 'member.blocked'
   | 'member.unblocked'
   | 'plan.created'

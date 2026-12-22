@@ -40,6 +40,7 @@ Abre no navegador do celular e instala na tela inicial, sem loja de aplicativos.
 ## O que o sistema reúne
 
 - **Recepção:** cadastro, venda do plano num fluxo só, check-in por nome ou QR, congelamento, cancelamento e troca de plano.
+- **Importação:** traz os alunos do sistema antigo por planilha (.xlsx ou .csv), com plano, valor e vencimento, e mostra tudo para conferir antes de gravar.
 - **Catraca:** Control iD com rosto, digital, cartão e QR do app; outras marcas por relé de rede. Quem está devendo é barrado e a tela diz o motivo. Sem internet, segue com a última lista.
 - **WhatsApp:** conversas com a ficha do aluno ao lado, respostas prontas, foto e PDF, funil de interessados e avisos automáticos.
 - **Mensalidades:** cobranças geradas sozinhas, quem venceu, quem está em aberto e o "Fechar o dia" com o dinheiro da gaveta conferido.
@@ -124,6 +125,17 @@ Na pasta do projeto:
 git pull
 cd deploy && docker compose up -d --build
 ```
+
+### Demonstração
+
+Para mostrar o sistema a alguém sem abrir os dados de verdade:
+
+```bash
+./deploy/demo.sh          # cria, ou recria com as datas de hoje
+./deploy/demo.sh parar    # desliga e apaga
+```
+
+Sobe uma academia inventada em `http://127.0.0.1:8090`, com outro banco e outros arquivos. As contas e a senha ficam em `deploy/.env.demo`. Mais no [guia](INSTALAR.md).
 
 ### Desenvolvimento
 

@@ -18,3 +18,4 @@ backups/
 *.dump
 shapeiro-backup-*.tar.gz
 whatsapp-sessoes/
+deploy/.env.demo

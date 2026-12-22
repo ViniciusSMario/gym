@@ -59,6 +59,21 @@ No Android e no computador, a instalação completa **exige HTTPS** (ou `localho
 
 O nome do produto, que aparece só antes de a academia ser cadastrada, fica em `packages/contracts/src/product.ts`.
 
+## 5.3 Trazer os alunos de outro sistema
+Com o dono: **Alunos → Importar planilha**. Aceita `.xlsx` e `.csv`, até 5.000 alunos por vez.
+
+1. Exporte a lista de alunos do sistema antigo. Não precisa mudar nada nela: as colunas são reconhecidas pelo título e dá para ajustar na tela. Quem não tem de onde exportar usa o botão **Baixar modelo**.
+2. Crie antes os planos em **Planos**, ou diga na tela a qual plano cada nome da planilha corresponde.
+3. Confira quem entra, quem fica de fora e por quê. Nada é gravado antes de **Importar**.
+
+Como o sistema trata cada caso:
+- **Em dia:** entra com o plano valendo até o vencimento da planilha. A próxima mensalidade sai dessa data. Não cobra matrícula, não entra no caixa nem conta como venda do mês.
+- **Vencido há até 60 dias:** entra como inadimplente, com a mensalidade em aberto.
+- **Vencido há mais tempo, cancelado, inativo ou trancado:** entra só com o cadastro, sem plano e sem dívida.
+- **Já cadastrado ou repetido:** fica de fora. Dá para corrigir a planilha e mandar de novo.
+
+Faça um backup antes: a importação não se desfaz de uma vez. O arquivo é lido no navegador e não fica guardado no servidor. Não traga informação de saúde pela planilha: ela depende da autorização do aluno.
+
 ## 6. Backup e restauração
 ### Backup
 ```sh
@@ -118,6 +133,14 @@ Outras marcas: um relé de rede (Shelly, por exemplo) ligado por um eletricista 
 
 ## 8.2 WhatsApp
 Com o dono: **WhatsApp → Conexão → Conectar número** e leia o QR com o celular da academia. Depois de restaurar um backup, leia de novo. Não é a API oficial da Meta: o número pode ser bloqueado se for usado para disparo em massa.
+
+## 8.3 Demonstração
+`./deploy/demo.sh` sobe uma academia inventada, separada da de verdade: outro banco, outros arquivos e outro endereço (`http://127.0.0.1:8090`). Use para apresentar o sistema.
+- As contas (dono, recepção, professor e aluna) e a senha ficam em `deploy/.env.demo`, criado na primeira vez.
+- Rode de novo para apagar o que mexeram e trazer as datas para hoje. `./deploy/demo.sh parar` desliga e apaga.
+- Usa a imagem já montada da instalação. Depois de atualizar o sistema, rode de novo.
+- Os telefones têm um DDD que não existe, para nenhum botão de WhatsApp cair em alguém. Não conecte um número de verdade na demonstração.
+- Para pôr na internet, mude `SHAPEIRO_URL`, `SHAPEIRO_SITE` e as portas no `deploy/.env.demo`, apague a linha `COOKIE_SECURE=false` e troque a senha.
 
 ## 9. Problemas comuns
 | Sintoma | O que fazer |

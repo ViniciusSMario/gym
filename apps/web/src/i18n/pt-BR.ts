@@ -369,6 +369,7 @@ export const ptBR = {
         'business_rules.updated': 'Regras da academia alteradas',
         'member.created': 'Aluno cadastrado',
         'member.updated': 'Cadastro de aluno alterado',
+        'member.imported': 'Alunos importados por planilha',
         'member.blocked': 'Aluno bloqueado',
         'member.unblocked': 'Aluno desbloqueado',
         'plan.created': 'Plano criado',

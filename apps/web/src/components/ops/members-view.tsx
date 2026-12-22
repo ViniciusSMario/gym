@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { MemberDisplayStatusSchema, PERMISSIONS, type MemberDisplayStatus } from '@shapeiro/contracts';
 import {
-  BandCard, Button, EmptyState, InnerCard, Pagination, PlusIcon, SearchIcon, StatTile, StatusPill, 
+  BandCard, Button, EmptyState, InnerCard, Pagination, PlusIcon, SearchIcon, StatTile, StatusPill, UploadIcon,
   type MachineName, type StatTint,
 } from '@shapeiro/ui';
 import { Avatar } from '../member/parts';
@@ -69,6 +69,10 @@ export function MembersView() {
   const data = members.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   // Aluno novo entra já no plano (dados → plano → pagamento); sem permissão de vender, só o cadastro.
+  const canImport = canWrite && canSell && hasPermission(user, PERMISSIONS.SUBSCRIPTIONS_DISCOUNT_APPROVE);
+  const importButton = canImport ? (
+    <Button leftIcon={<UploadIcon size={15} />} data-testid="open-import-members" onClick={() => router.push('/admin/alunos/importar')}>{copy.import}</Button>
+  ) : null;
   const newButton = canWrite ? (
     <Button variant="primary" leftIcon={<PlusIcon size={15} />} data-testid="open-create-member"
       onClick={() => (canSell ? router.push('/admin/alunos/novo') : setCreating(true))}>
@@ -80,7 +84,7 @@ export function MembersView() {
     <>
       <AdminPageHeader
         title={copy.title}
-        actions={newButton}
+        actions={<>{importButton}{newButton}</>}
       />
       {notice && <AdminNoticeCard message={notice} onDismiss={() => setNotice(null)} />}
 

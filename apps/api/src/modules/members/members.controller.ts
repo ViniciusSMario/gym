@@ -1,15 +1,16 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
-  CreateMemberSchema, MemberDuplicateCheckSchema, MemberListQuerySchema, PERMISSIONS, SetMemberBlockSchema,
+  CreateMemberSchema, MemberDuplicateCheckSchema, MemberImportRequestSchema, MemberListQuerySchema, PERMISSIONS, SetMemberBlockSchema,
   UpdateMemberSchema, type CreateMemberInput, type Member, type MemberDetail, type MemberDuplicateCheckInput,
-  type MemberDuplicateResponse, type MemberListResponse, type UpdateMemberInput,
+  type MemberDuplicateResponse, type MemberImportPreview, type MemberImportResult, type MemberListResponse, type UpdateMemberInput,
 } from '@shapeiro/contracts';
 import type { z } from 'zod';
 import { CurrentTenant, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthenticatedUser, RequestWithContext, TenantContext } from '../../common/types/request-context';
+import { MemberImportService } from './member-import.service';
 import { MembersService } from './members.service';
 
 export const metaOf = (req: RequestWithContext) => ({
@@ -20,7 +21,7 @@ export const metaOf = (req: RequestWithContext) => ({
 @ApiBearerAuth()
 @Controller('members')
 export class MembersController {
-  constructor(private readonly members: MembersService) {}
+  constructor(private readonly members: MembersService, private readonly imports: MemberImportService) {}
 
   @Get()
   @RequirePermissions(PERMISSIONS.MEMBERS_READ)
@@ -45,6 +46,25 @@ export class MembersController {
   create(@Body(new ZodValidationPipe(CreateMemberSchema)) body: CreateMemberInput, @CurrentTenant() tenant: TenantContext,
     @CurrentUser() user: AuthenticatedUser, @Req() req: RequestWithContext): Promise<Member> {
     return this.members.create(tenant.organizationId, user, body, metaOf(req));
+  }
+
+  /** Importar cria planos com o valor da planilha, sem passar pelo limite de desconto: só quem aprova desconto. */
+  @Post('import/preview')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSIONS.MEMBERS_WRITE, PERMISSIONS.SUBSCRIPTIONS_WRITE, PERMISSIONS.SUBSCRIPTIONS_DISCOUNT_APPROVE)
+  @ApiOperation({ summary: 'Confere a planilha de alunos sem gravar nada' })
+  previewImport(@Body(new ZodValidationPipe(MemberImportRequestSchema)) body: z.output<typeof MemberImportRequestSchema>,
+    @CurrentTenant() tenant: TenantContext, @CurrentUser() user: AuthenticatedUser): Promise<MemberImportPreview> {
+    return this.imports.preview(tenant.organizationId, tenant.unitId, user, body);
+  }
+
+  @Post('import')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSIONS.MEMBERS_WRITE, PERMISSIONS.SUBSCRIPTIONS_WRITE, PERMISSIONS.SUBSCRIPTIONS_DISCOUNT_APPROVE)
+  @ApiOperation({ summary: 'Importa os alunos da planilha, com plano e vencimento' })
+  import(@Body(new ZodValidationPipe(MemberImportRequestSchema)) body: z.output<typeof MemberImportRequestSchema>, @CurrentTenant() tenant: TenantContext,
+    @CurrentUser() user: AuthenticatedUser, @Req() req: RequestWithContext): Promise<MemberImportResult> {
+    return this.imports.run(tenant.organizationId, tenant.unitId, user, body, metaOf(req));
   }
 
   @Get(':id')

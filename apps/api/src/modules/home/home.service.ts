@@ -60,7 +60,7 @@ export class HomeService {
   private async liveSubscriptions(organizationId: string) {
     return this.prisma.subscription.findMany({
       where: { organizationId, deletedAt: null, member: { deletedAt: null } },
-      select: { memberId: true, status: true, startsAt: true, endsAt: true, currentPeriodEnd: true, canceledAt: true, autoRenew: true,
+      select: { memberId: true, status: true, startsAt: true, importedAt: true, endsAt: true, currentPeriodEnd: true, canceledAt: true, autoRenew: true,
         plan: { select: { name: true, planModalities: { select: { modality: { select: { category: true } } } } } } },
     });
   }
@@ -299,7 +299,8 @@ export class HomeService {
     // Aluno novo = primeiro plano da vida começou no período
     const firstStart = new Map<string, string>();
     for (const s of subs) {
-      const d = businessDateOf(s.startsAt, tz);
+      // Quem veio por planilha já era aluno: não é novo em mês nenhum
+      const d = s.importedAt ? '0001-01-01' : businessDateOf(s.startsAt, tz);
       const cur = firstStart.get(s.memberId);
       if (!cur || d < cur) firstStart.set(s.memberId, d);
     }

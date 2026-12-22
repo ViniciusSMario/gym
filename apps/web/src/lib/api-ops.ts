@@ -13,7 +13,7 @@ import type {
 import {
   BusinessRuleHistoryResponseSchema, BusinessRulesViewSchema, CancelSubscriptionResponseSchema,
   CheckAccessResponseSchema, CheckInResponseSchema, FreezeResultSchema, MemberDetailSchema,
-  MemberDuplicateResponseSchema, MemberListResponseSchema, MemberSchema, OnboardingStatusSchema,
+  MemberDuplicateResponseSchema, MemberImportPreviewSchema, MemberImportResultSchema, MemberListResponseSchema, MemberSchema, OnboardingStatusSchema,
   PendingDiscountListSchema, PlanListResponseSchema, PlanSchema, SellPlanResponseSchema, SubscriptionSchema,
   MemberAppAccessSchema, MemberAppInviteResponseSchema, ResolvedCheckinCodeSchema,
   TeamChatPageSchema, TeamChatUnreadSchema, TeamMessageSchema,
@@ -22,7 +22,7 @@ import type {
   BusinessRuleHistoryResponse, BusinessRuleKey, BusinessRuleOverrides, BusinessRulesView,
   CancelSubscriptionInput, CancelSubscriptionResponse, CheckAccessResponse, CheckInInput, CheckInResponse,
   CreateMemberInput, CreatePlanInput, FreezeResult, Member, MemberDetail, MemberDuplicateCheckInput,
-  MemberDisplayStatus, MemberDuplicateResponse, MemberListResponse, OnboardingRequest, OnboardingStatus, PendingDiscountList,
+  MemberDisplayStatus, MemberDuplicateResponse, MemberImportPreview, MemberImportRequest, MemberImportResult, MemberListResponse, OnboardingRequest, OnboardingStatus, PendingDiscountList,
   Plan, ReviewDiscountInput, SellPlanInput, SellPlanResponse, Subscription, UpdateMemberInput, UpdatePlanInput,
   MemberAppAccess, MemberAppInviteResponse, ResolvedCheckinCode, TeamChatPage, TeamMessage,
 } from '@shapeiro/contracts';
@@ -69,6 +69,12 @@ export const membersApi = {
   },
   async duplicates(input: MemberDuplicateCheckInput): Promise<MemberDuplicateResponse> {
     return MemberDuplicateResponseSchema.parse(await apiRequest<unknown>('/members/duplicates', { method: 'POST', body: input }));
+  },
+  async previewImport(input: MemberImportRequest): Promise<MemberImportPreview> {
+    return MemberImportPreviewSchema.parse(await apiRequest<unknown>('/members/import/preview', { method: 'POST', body: input }));
+  },
+  async runImport(input: MemberImportRequest): Promise<MemberImportResult> {
+    return MemberImportResultSchema.parse(await apiRequest<unknown>('/members/import', { method: 'POST', body: input }));
   },
   async create(input: CreateMemberInput): Promise<Member> {
     return MemberSchema.parse(await apiRequest<unknown>('/members', { method: 'POST', body: input }));

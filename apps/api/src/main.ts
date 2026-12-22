@@ -85,6 +85,8 @@ export function configureApp(app: NestExpressApplication): void {
 
   app.use(cookieParser());
   const apiPrefix = process.env.API_PREFIX || 'api/v1';
+  // Planilha de alunos: milhares de linhas, só nesta rota.
+  app.use(`/${apiPrefix.replace(/^\/+|\/+$/g, '')}/members/import`, json({ limit: '8mb' }));
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));
   // Envio de imagem/GIF/vídeo de exercício: o arquivo vai cru no corpo, só nesta rota.

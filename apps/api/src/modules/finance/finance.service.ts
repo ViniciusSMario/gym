@@ -610,7 +610,7 @@ export class FinanceService {
         dueDate: { gte: businessDateToDateColumn(first), lt: businessDateToDateColumn(next) } },
         select: { amountCents: true, status: true, dueDate: true } }),
       this.prisma.charge.findMany({ where: { organizationId, status: 'OPEN', dueDate: { lt: todayCol } }, select: { memberId: true, amountCents: true } }),
-      this.prisma.subscription.count({ where: { organizationId, deletedAt: null, createdAt: { gte: from, lt: to }, discountStatus: { not: 'REJECTED' } } }),
+      this.prisma.subscription.count({ where: { organizationId, deletedAt: null, createdAt: { gte: from, lt: to }, importedAt: null, discountStatus: { not: 'REJECTED' } } }),
       this.prisma.subscription.findMany({ where: { organizationId, status: 'CANCELED', canceledAt: { gte: from, lt: to },
         NOT: { cancelReason: { startsWith: 'DISCOUNT_REJECTED' } } }, select: { cancelReason: true } }),
       this.prisma.cashSession.findMany({ where: { organizationId, openedAt: { gte: from, lt: to } },
